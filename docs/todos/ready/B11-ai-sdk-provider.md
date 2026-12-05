@@ -5,7 +5,7 @@
 | ID | `B11` |
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D8 |
-| Depends on | B8, B9 |
+| Depends on | B8b, B9, R1 |
 | ADRs | None |
 | Branch | `feat/b11-ai-sdk` |
 | PR title | `feat(ai-sdk): add a LanguageModelV4 provider` |
@@ -14,7 +14,9 @@
 
 ## Goal
 
-`webllmBridge(engine).languageModel(modelId)` implements the AI SDK's `LanguageModelV4`, so `generateText`, `streamText` and `ToolLoopAgent` use a local model with tool choice and streamed tool input, which the fetch route cannot express as well.
+**Release: 0.2.** Plan §5 moved this todo out of 0.1; start it after R1 unless M0 or M3b says otherwise.
+
+`webllmBridge(engine).languageModel(modelId)` implements the AI SDK's `LanguageModelV4`, so `generateText`, `streamText` and `ToolLoopAgent` use a local model with tool choice and streamed tool input, which the fetch route cannot express as well. In 0.1, AI SDK users reach the bridge through `createOpenAI({ fetch }).chat(id)`; this provider adds native tool choice and typed stream parts.
 
 ## Context
 
@@ -44,7 +46,7 @@
 ## Steps
 
 - [ ] Write the provider and the converters from the pinned `.d.ts`.
-- [ ] Map stream parts from B8's events.
+- [ ] Map stream parts from B8a's events.
 - [ ] Test with `ai` 7.1.x end to end.
 
 ## Edge cases (must be covered)

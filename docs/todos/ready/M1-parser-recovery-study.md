@@ -5,7 +5,7 @@
 | ID | `M1` |
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §6, report measurement 4 |
-| Depends on | B5, B6 |
+| Depends on | B4, B5a |
 | ADRs | None |
 | Branch | `docs/m1-parser-recovery` |
 | PR title | `docs(research): measure parser recovery on recorded outputs` |
@@ -14,7 +14,7 @@
 
 ## Goal
 
-buildanagent recorded 1,439 runs with each raw model output. This todo replays every `no-tool-call` and `unparseable-call` failure through the new handlers' tolerant parsers, offline, and reports how many would have become valid calls. It tells us how much reliability comes from parsing alone, at no model cost.
+buildanagent recorded 1,439 runs with each raw model output. This todo replays every `no-tool-call` and `unparseable-call` failure through the envelope's and hermes-json's tolerant parsers, offline, and reports how many would have become valid calls under plan D12's guard. B6 reruns the script for qwen-xml outputs.
 
 ## Context
 
@@ -26,12 +26,12 @@ buildanagent recorded 1,439 runs with each raw model output. This todo replays e
 
 **In scope:**
 
-- `scripts/parser-recovery.ts`: reads the JSONL files, picks failures, runs the matching handler's parser and records the result.
-- `docs/research/parser-recovery/README.md` with a table per model and failure class: total, recovered, recovered-but-wrong-tool, still failing.
+- `scripts/parser-recovery.ts`: reads the JSONL files, picks failures, runs the matching parser and records the result.
+- `docs/research/parser-recovery/README.md` with a table per model and failure class: total, recovered, recovered-but-wrong-tool, recovered-but-bad-arguments, still failing.
 
 **Out of scope** (name the todo that covers it):
 
-- Re-running models (M3).
+- Re-running models (M3a, M3b).
 
 ## Target files
 
@@ -47,13 +47,13 @@ buildanagent recorded 1,439 runs with each raw model output. This todo replays e
 - [ ] Copy the JSONL files into `test/fixtures/recorded/` with an attribution note.
 - [ ] Write the script.
 - [ ] Run it and write the report.
-- [ ] If a recovered call targets the wrong tool, count it as a failure.
+- [ ] Count a recovered call that targets the wrong tool or fails B8b's validation as a failure.
 
 ## Edge cases (must be covered)
 
 | Input | Expected |
 |---|---|
-| Output that is prose mentioning a tool name | still failing, not recovered |
+| Output that is prose mentioning a tool name | still failing |
 | Envelope answer whose text contains a JSON call | reported separately as a judgement call |
 
 ## Acceptance criteria

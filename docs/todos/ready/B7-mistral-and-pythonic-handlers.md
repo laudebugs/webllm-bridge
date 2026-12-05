@@ -5,7 +5,7 @@
 | ID | `B7` |
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D4 |
-| Depends on | B5 |
+| Depends on | B5b, M0 |
 | ADRs | None |
 | Branch | `feat/b7-mistral-pythonic` |
 | PR title | `feat(handlers): add mistral-bracket and pythonic handlers` |
@@ -13,6 +13,8 @@
 | PR | — |
 
 ## Goal
+
+**Release: 0.2.** Plan §5 moved this todo out of 0.1; start it after R1 unless M0 or M3b says otherwise.
 
 Ministral 3 calls tools as `[TOOL_CALLS]name[ARGS]{json}` and takes results in `[TOOL_RESULTS]…[/TOOL_RESULTS]`; LFM2 and LFM2.5 write Python calls such as `<|tool_call_start|>[f(a='x')]<|tool_call_end|>`. This todo adds both handlers, including a small parser for the Python call subset.
 
@@ -49,6 +51,7 @@ Ministral 3 calls tools as `[TOOL_CALLS]name[ARGS]{json}` and takes results in `
 - [ ] Write the literal parser with tests for each literal type and for rejection of expressions.
 - [ ] Build the grammars.
 - [ ] Oracle tests for each preset.
+- [ ] Add the registry entries for each preset.
 
 ## Edge cases (must be covered)
 
@@ -81,7 +84,7 @@ None.
 
 ## Risks and open questions
 
-No recorded outputs exist for these formats, so parser fixtures are hand-written until M3 records real ones.
+No recorded outputs exist for these formats, so parser fixtures are hand-written until M0 or a later measurement records real ones.
 
 ## Definition of done
 

@@ -1,25 +1,25 @@
-# B5: Add the hermes-json handler
+# B5a: Render and parse the hermes-json format
 
 | Field | Value |
 |---|---|
-| ID | `B5` |
+| ID | `B5a` |
 | Status | `ready` |
-| Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D4, D5 |
+| Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D4, D12 |
 | Depends on | B2, B3 |
 | ADRs | None |
-| Branch | `feat/b5-hermes-json` |
-| PR title | `feat(handlers): add the hermes-json format handler` |
+| Branch | `feat/b5a-hermes-json` |
+| PR title | `feat(handlers): render and parse the hermes-json format` |
 | Size | M |
 | PR | — |
 
 ## Goal
 
-Most small tool-capable models (Qwen2.5, Qwen3, Hermes, SmolLM3 in XML-tools mode, Granite 4) call tools as `<tool_call>{"name":…,"arguments":{…}}</tool_call>` and take results in `<tool_response>`. This handler renders that prompt, parses those calls while streaming, and builds the lazy `structural_tag` constraint.
+Most small tool-capable models (Qwen2.5, Qwen3, Hermes, SmolLM3 in XML-tools mode, Granite 4) call tools as `<tool_call>{"name":…,"arguments":{…}}</tool_call>` and take results in `<tool_response>`. This todo writes the prompts for those presets and the streaming parser; B5b adds the constraints.
 
 ## Context
 
 - [Report, format families](../../research/open-model-tool-calling/README.md#open-models-use-seven-tool-call-formats-that-need-four-or-five-parsers), family A.
-- buildanagent's `apps/manual/spikes/tool-calling/native-bridge.ts` has the Qwen3 and SmolLM3 writers and the Hermes forced-choice tree.
+- buildanagent's `apps/manual/spikes/tool-calling/native-bridge.ts` has the Qwen3 and SmolLM3 writers.
 - `<tool_call>` is one added token with `special: false`, so detection is by string.
 
 ## Scope
@@ -27,12 +27,11 @@ Most small tool-capable models (Qwen2.5, Qwen3, Hermes, SmolLM3 in XML-tools mod
 **In scope:**
 
 - `src/handlers/hermes-json.ts` with presets `qwen3`, `qwen2.5`, `hermes`, `smollm3`, `granite4` for the per-model differences (tool list wrapper, result role, thinking switch).
-- Constraint for `auto`: `triggered_tags` with trigger `<tool_call>`, one tag per tool whose body is that tool's `{name, arguments}` JSON schema, free text elsewhere. For `required`: the same tags with no free path. For a named tool: one tag.
-- Parser: repeated `<tool_call>` blocks give parallel calls; a tag-less `{name, arguments}` object as the whole reply counts as a call.
+- Parser: repeated `<tool_call>` blocks give parallel calls; a tag-less `{name, arguments}` object as the whole reply counts as a call under the same D12 guard as B4.
 
 **Out of scope** (name the todo that covers it):
 
-- qwen-xml (B6); tool choice planning (B8) only consumes `constraint()`.
+- Constraints (B5b).
 
 ## Target files
 
@@ -45,9 +44,8 @@ Most small tool-capable models (Qwen2.5, Qwen3, Hermes, SmolLM3 in XML-tools mod
 ## Steps
 
 - [ ] Port the Qwen3 and SmolLM3 writers from the spike.
-- [ ] Add presets for Qwen2.5, Hermes and Granite 4 from their pinned templates (add those templates to B3's fixtures in this PR if missing).
+- [ ] Add presets for Qwen2.5, Hermes and Granite 4 from their pinned templates (pin Granite 4's in this PR if B3 did not).
 - [ ] Write the streaming parser on B2's holdback.
-- [ ] Write the `structural_tag` builder for `auto`, `required` and named choice.
 - [ ] Test each preset's prompt against the oracle.
 
 ## Edge cases (must be covered)
@@ -62,11 +60,11 @@ Most small tool-capable models (Qwen2.5, Qwen3, Hermes, SmolLM3 in XML-tools mod
 
 ## Acceptance criteria
 
-Each preset's prompt equals the oracle render for at least three conversations (no tools, one call with result, two parallel calls). Recorded outputs parse as expected.
+Each preset's prompt equals the oracle render for three conversations (no tools, one call with result, two parallel calls); recorded outputs parse as expected.
 
 ## Tests
 
-Vitest, at least 30 cases.
+Vitest, at least 25 cases.
 
 ## Verification
 
@@ -81,7 +79,7 @@ None.
 
 ## Risks and open questions
 
-Granite 4 and Hermes 3 3B are untested on real hardware; their presets ship marked unmeasured in B12.
+Granite 4 and Hermes 3 3B are untested on real hardware; their registry entries stay unmeasured until M3b.
 
 ## Definition of done
 

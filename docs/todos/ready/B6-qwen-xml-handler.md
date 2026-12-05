@@ -5,7 +5,7 @@
 | ID | `B6` |
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D4 |
-| Depends on | B5 |
+| Depends on | B5b, M0 |
 | ADRs | None |
 | Branch | `feat/b6-qwen-xml` |
 | PR title | `feat(handlers): add the qwen-xml format handler` |
@@ -13,6 +13,8 @@
 | PR | — |
 
 ## Goal
+
+**Release: 0.2.** Plan §5 moved this todo out of 0.1; start it after R1 unless M0 or M3b says otherwise.
 
 Qwen3.5 calls tools as `<tool_call><function=NAME><parameter=P>value</parameter></function></tool_call>`, and MiniCPM5 uses a close cousin, `<function name="N"><param name="P">v</param></function>` with CDATA. This handler covers both, including turning XML parameter text back into JSON values typed by the tool's schema.
 
@@ -48,6 +50,8 @@ Qwen3.5 calls tools as `<tool_call><function=NAME><parameter=P>value</parameter>
 - [ ] Write value typing with a test per JSON type.
 - [ ] Build the constraint; check it compiles with web-xgrammar's `compileStructuralTag` in Node if the WASM build loads there, else record that it is checked only in M2.
 - [ ] Oracle tests for both presets.
+- [ ] Rerun M1's `scripts/parser-recovery.ts` on the Qwen3.5 and MiniCPM5 failures and add the rows to its report.
+- [ ] Add the registry entries for both presets.
 
 ## Edge cases (must be covered)
 
@@ -80,7 +84,7 @@ None.
 
 ## Risks and open questions
 
-If `qwen_xml_parameter` is unavailable in the web build, the grammar fallback is larger and may be slower to compile; M3 records grammar init time.
+If `qwen_xml_parameter` is unavailable in the web build, the grammar fallback is larger and may be slower to compile; M0 and M3b record grammar init time.
 
 ## Definition of done
 
