@@ -33,7 +33,7 @@ The measurement harness in buildanagent drives 19 example programs of its own SD
 
 Every mature server keeps a registry of small per-family handlers. llama.cpp picks a handler by matching substrings of the template and falls back to a generic JSON handler. vLLM names about 35 parsers and lets users add their own. Ollama gives every parser one streaming interface that holds back a partial opener such as `<tool_call` until it knows what follows. vLLM and SGLang force a call with a grammar only for `tool_choice: "required"` or a named tool. They leave `auto` unconstrained or lazily constrained ([report §Prior art](../research/open-model-tool-calling/README.md#llamacpp-vllm-and-ollama-already-solved-the-per-family-registry)). In JavaScript, `@browser-ai/web-llm` 3.0.4 prompts every model for one fenced JSON block, one call at a time, and ignores `toolChoice` except `auto`; LangChain's `ChatWebLLM` has no tools at all.
 
-Two 2026 papers, read only by abstract, report that hard output constraints raise format validity and lower answer accuracy on models under 4B. Their advice, "reason free, constrain late", matches xgrammar's `triggered_tags`, which WebLLM 0.2.89 exposes through `response_format: { type: "structural_tag" }`.
+Two 2026 papers, read in full during the fact-check, report that hard output constraints raise format validity and lower answer accuracy on models under 4B. Their advice, "reason free, constrain late", matches xgrammar's `triggered_tags`, which WebLLM 0.2.89 exposes through `response_format: { type: "structural_tag" }`.
 
 ## 4. Decisions
 
@@ -91,7 +91,7 @@ S2, B3 and B9 can run in parallel once their dependencies land, and so can B6 an
 - **The models may not cooperate.** If no model besides Qwen3 passes in M3, 0.1 still ships, with an honest table, and the native strategy stays opt-in. The 2×2 in M3 tells us whether the format or the forced choice is to blame.
 - **WebLLM may change under us.** Open pull request #795 adds a Qwen parser to WebLLM. The adapter should detect a WebLLM that handles a model's tools natively and still route through the bridge unless the caller opts in. The peer range stays narrow, and each new WebLLM release reruns the offline suite before the range widens.
 - **`GrammarMatcherInitError` and timeouts are unexplained.** Qwen3.5 0.8B and 2B failed to start a grammar, and SmolLM3 runs timed out after replying. B9 maps the error to a named failure; S2 and M3 record grammar timings from `usage.extra` to find the cause.
-- **Licences limit the registry.** Llama, Gemma, Hermes and LFM carry their own terms. The owner decides which families the registry lists by default before B12 merges; the bridge's code works for any of them.
+- **Licences limit the registry.** Llama, Hermes, Gemma 3, FunctionGemma and LFM carry their own terms; Qwen, SmolLM3, MiniCPM5, Ministral 3 and Gemma 4 are Apache-2.0, and Phi-4-mini is MIT. The owner decides which families the registry lists by default before B12 merges; the bridge's code works for any of them.
 - **Streaming and constraints may conflict.** Real streaming needs the parser to release text before the reply ends. B10 must prove with recorded outputs that no partial call leaks into `content`.
 - **The research has gaps.** Phi-4-mini's and Gemma 3's call formats, the BFCL scores for small models and the 2026 papers' full methods are unverified. None of them blocks 0.1, and M3 fills the most important one with our own numbers.
 
