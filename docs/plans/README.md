@@ -10,4 +10,5 @@ A plan is the design: what we build and why, the current state, the decisions, a
 
 | Plan | Status |
 |---|---|
+| [build-the-bridge.md](build-the-bridge.md) | Draft |
 | [bootstrap.md](bootstrap.md) | Done |
