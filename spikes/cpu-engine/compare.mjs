@@ -26,8 +26,10 @@ const maxTokens = Number(args["max-tokens"]);
 const modelsDir = resolve(args["models-dir"]);
 const onnxCache = join(modelsDir, "onnx");
 mkdirSync(modelsDir, { recursive: true });
-const wanted = new Set(args.models.split(","));
-const models = MODELS.filter((m) => wanted.has(m.id));
+const wanted = args.models.split(",");
+const unknownModels = wanted.filter((id) => !MODELS.some((m) => m.id === id));
+if (unknownModels.length > 0) throw new Error(`unknown --models: ${unknownModels.join(", ")}`);
+const models = MODELS.filter((m) => wanted.includes(m.id));
 
 const sha256 = async (path) => {
   const hash = createHash("sha256");
@@ -56,6 +58,11 @@ const factories = {
   "transformers.js": () => transformersJs(onnxCache),
 };
 
+// Checked before any model loads, so a typo cannot end a long run halfway with nothing written.
+const engineNames = args.engines.split(",");
+const unknownEngines = engineNames.filter((name) => !(name in factories));
+if (unknownEngines.length > 0) throw new Error(`unknown --engines: ${unknownEngines.join(", ")}`);
+
 const results = {
   date: new Date().toISOString(),
   host: { node: process.version, cpus: cpus().length, cpu: cpus()[0]?.model, memGb: Math.round(totalmem() / 1e9) },
@@ -73,7 +80,7 @@ for (const model of models) {
   const download = { file: basename(gguf.path), downloadMs: Math.round(gguf.downloadMs), cached: gguf.cached };
   const entry = { id: model.id, licence: model.licence, download, prompts, engines: [] };
   results.models.push(entry);
-  for (const engineName of args.engines.split(",")) {
+  for (const engineName of engineNames) {
     const engine = await factories[engineName]();
     const row = { engine: engineName, info: engine.info };
     // Transformers.js loads from a Hugging Face repo and revision; the llama.cpp engines load the local GGUF.
@@ -88,8 +95,14 @@ for (const model of models) {
       // The first line of a stack is the message, which summarise() prints.
       row.error = String(error?.stack ?? error);
     } finally {
-      await loaded?.close();
-      await engine.close();
+      // Each close is attempted even if the other fails; a failure is recorded, not thrown, so the run goes on.
+      for (const close of [() => loaded?.close(), () => engine.close()]) {
+        try {
+          await close();
+        } catch (error) {
+          row.closeError = String(error?.stack ?? error);
+        }
+      }
     }
     entry.engines.push(row);
     console.log(summarise(model.id, row));

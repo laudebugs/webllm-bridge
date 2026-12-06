@@ -87,5 +87,5 @@ jobs:
       - name: Print the results
         run: |
           for f in results/runner-pass1.json results/runner-pass2.json; do
-            echo "=== $f"; node -e 'const r=require("./"+process.argv[1]); for (const m of r.models) { console.log(m.id, JSON.stringify(m.download)); for (const e of m.engines) console.log(" ", e.engine, e.info ? JSON.stringify(e.info) : "", e.error ? "ERROR " + e.error.split("\n")[0] : JSON.stringify({ loadMs: e.loadMs, cases: e.cases.map((c) => ({ id: c.id, same: c.identical, tps: c.tokensPerSecond, promptTokens: c.promptTokens, ms: c.runs.map((x) => x.ms), tokens: c.runs.map((x) => x.tokens), text: c.runs[0].text.slice(0, 120) })) })); }' "$f"
+            echo "=== $f"; node -e 'const r=require("./"+process.argv[1]); for (const m of r.models) { console.log(m.id, JSON.stringify(m.download)); for (const e of m.engines) console.log(" ", e.engine, e.info ? JSON.stringify(e.info) : "", e.error ? "ERROR " + e.error.split("\n")[0] : JSON.stringify({ loadMs: e.loadMs, cases: e.cases.map((c) => ({ id: c.id, same: c.identical, tps: c.endToEndTokensPerSecond, promptTokens: c.promptTokens, ms: c.runs.map((x) => x.ms), tokens: c.runs.map((x) => x.tokens), text: c.runs[0].text.slice(0, 120) })) })); }' "$f"
           done

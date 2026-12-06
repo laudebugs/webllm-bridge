@@ -45,6 +45,7 @@ export async function nodeLlamaCpp() {
           const prependsBos = model.tokens.shouldPrependBosToken;
           const input = prependsBos && tokens[0] === model.tokens.bos ? tokens.slice(1) : tokens;
           const sequence = context.getSequence();
+          const evaluatedBefore = sequence.tokenMeter.usedInputTokens;
           const completion = new LlamaCompletion({ contextSequence: sequence });
           let generated = 0;
           const t0 = now();
@@ -57,9 +58,12 @@ export async function nodeLlamaCpp() {
             },
           });
           const ms = now() - t0;
+          // Measured, not computed, so a doubled BOS would show. The meter leaves out the last prompt token, which runs
+          // in the first generation step: an 8-token prompt reads 7, and a prompt of 10 with a doubled BOS reads 9.
+          const evaluated = sequence.tokenMeter.usedInputTokens - evaluatedBefore + 1;
           completion.dispose();
           sequence.dispose();
-          return { text: out, tokens: generated, promptEvaluated: input.length + (prependsBos ? 1 : 0), ms };
+          return { text: out, tokens: generated, promptEvaluated: evaluated, ms };
         },
         async close() {
           await context.dispose();
@@ -89,13 +93,21 @@ export async function llamaServer(serverBin) {
         env,
         stdio: ["ignore", "ignore", "pipe"],
       });
+      // A missing or unrunnable binary is reported as an 'error' event, not an exit; without a listener it would crash
+      // the whole comparison.
+      const failure = { error: null };
+      child.on("error", (error) => {
+        failure.error = error;
+      });
       const stderr = { tail: "" };
       child.stderr.on("data", (d) => {
         stderr.tail = (stderr.tail + d).slice(-4000);
       });
       const base = `http://127.0.0.1:${port}`;
       try {
-        await waitForHealth(base, child, stderr);
+        // Rejects with the spawn error (such as ENOENT) when the binary cannot start.
+        await once(child, "spawn");
+        await waitForHealth(base, child, stderr, failure);
       } catch (error) {
         await stop(child);
         throw error;
@@ -139,17 +151,26 @@ async function freePort() {
   return port;
 }
 
-const exited = (child) => child.exitCode !== null || child.signalCode !== null;
+const STOP_TIMEOUT_MS = 10_000;
 
+// A child that never started (spawn error) has no pid and nothing to stop.
+const exited = (child) => child.pid === undefined || child.exitCode !== null || child.signalCode !== null;
+
+/** Stops the server with SIGTERM, then SIGKILL if it has not exited within STOP_TIMEOUT_MS. */
 async function stop(child) {
   if (exited(child)) return;
+  // Listen before signalling, so an exit between the check and the kill is not missed.
+  const exit = once(child, "exit");
   child.kill("SIGTERM");
-  await once(child, "exit");
+  const timer = setTimeout(() => child.kill("SIGKILL"), STOP_TIMEOUT_MS);
+  await exit;
+  clearTimeout(timer);
 }
 
-async function waitForHealth(base, child, stderr) {
+async function waitForHealth(base, child, stderr, failure) {
   const deadline = now() + HEALTH_TIMEOUT_MS;
   while (now() < deadline) {
+    if (failure.error) throw new Error(`llama-server did not start: ${failure.error.message}`);
     if (exited(child)) {
       throw new Error(`llama-server exited (${child.exitCode ?? child.signalCode}): ${stderr.tail}`);
     }
