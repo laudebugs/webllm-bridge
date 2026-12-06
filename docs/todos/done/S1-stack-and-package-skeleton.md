@@ -58,7 +58,7 @@ The repository builds, type-checks, lints and tests an empty `webllm-bridge` pac
 - [x] Write ADR 0002 from plan D9 with the alternatives (Bun, Jest, ESLint+Prettier) and why they lost.
 - [x] Pick dependency versions at least one week old; pin them exactly.
 - [x] Add the config files and the empty package; run `pnpm install`.
-- [ ] Fill the Makefile targets and the CI setup steps; push and confirm the `gate` job passes.
+- [x] Fill the Makefile targets and the CI setup steps; push and confirm the `gate` job passes.
 - [x] Update `docs/agents/commands.md`, `layout.md` and the layout block in `AGENTS.md`.
 
 ## Edge cases (must be covered)
@@ -101,7 +101,7 @@ None beyond choosing versions old enough under the one-week rule.
 - [x] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
 - [x] If code changed: `write-readable-code` readability review run; findings fixed or explained
 - [x] `/writing-review` run on any prose
-- [ ] `make check` and `make test` green
+- [x] `make check` and `make test` green
 - [x] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
 
 ## Implementation Record (2026-12-06)
@@ -126,6 +126,7 @@ None beyond choosing versions old enough under the one-week rule.
 - A failing test fails `make test`.
 - A clean clone passes `make install`, `make check` and `make test`.
 
+**Gate:** CI run 47590294624 passed on 05ed07d (`changes`, `docs`, `code` and `gate` all green).
+
 **Still open:**
-- The `gate` job's result on this pull request.
 - The duplication and dead-code checks named in `docs/guidelines/maintainability.md`, until the package has enough code to need them.
