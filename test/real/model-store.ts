@@ -54,7 +54,8 @@ export async function ensureLlamaServer(pins: ModelPins, cacheDir: string): Prom
   }
   const url = `https://github.com/ggml-org/llama.cpp/releases/download/${buildTag}/${tarball.file}`;
   const archive = await ensureFile(url, tarball, cacheDir);
-  const unpackDir = join(cacheDir, `llama-${buildTag}-${platform}`);
+  // Keyed on the archive's hash, so a changed pin never reuses a folder unpacked from an older archive.
+  const unpackDir = join(cacheDir, `llama-${buildTag}-${platform}-${tarball.sha256.slice(0, 12)}`);
   // Every tarball of a build unpacks to one folder named after the build tag.
   const serverBin = join(unpackDir, `llama-${buildTag}`, "llama-server");
   if (existsSync(serverBin)) {

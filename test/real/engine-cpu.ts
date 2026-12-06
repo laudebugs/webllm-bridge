@@ -89,7 +89,7 @@ export class LlamaServerEngine implements Engine {
     return this.#generate(input, signal);
   }
 
-  /** Stops the server: SIGTERM, then SIGKILL if it has not exited within ten seconds. */
+  /** Stops the server: SIGTERM, then SIGKILL if it has not exited within ten seconds; throws if even that fails. */
   close(): Promise<void> {
     return stopProcess(this.#server);
   }
@@ -185,7 +185,8 @@ async function waitForHealth(baseUrl: string, server: ChildProcess, stderr: { ta
       throw new Error(`llama-server exited (${server.exitCode ?? server.signalCode}): ${stderr.tail}`);
     }
     try {
-      const response = await fetch(`${baseUrl}/health`);
+      // Bounded, so one hung request cannot carry the wait past its deadline.
+      const response = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(HEALTH_POLL_MS * 10) });
       if (response.ok) {
         return;
       }
@@ -205,7 +206,24 @@ async function stopProcess(child: ChildProcess): Promise<void> {
   // Listen before signalling, so an exit between the check and the kill is not missed.
   const exit = once(child, "exit");
   child.kill("SIGTERM");
-  const timer = setTimeout(() => child.kill("SIGKILL"), STOP_TIMEOUT_MS);
-  await exit;
-  clearTimeout(timer);
+  if (await exitsWithin(exit, STOP_TIMEOUT_MS)) {
+    return;
+  }
+  child.kill("SIGKILL");
+  if (!(await exitsWithin(exit, STOP_TIMEOUT_MS))) {
+    throw new Error(`llama-server (pid ${child.pid}) did not exit after SIGKILL`);
+  }
+}
+
+/** Whether `exit` settles within `ms`. */
+async function exitsWithin(exit: Promise<unknown>, ms: number): Promise<boolean> {
+  let timer: NodeJS.Timeout | undefined;
+  const timedOut = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), ms);
+  });
+  try {
+    return await Promise.race([exit.then(() => true), timedOut]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
