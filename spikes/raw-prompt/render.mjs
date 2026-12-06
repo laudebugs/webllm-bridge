@@ -3,6 +3,7 @@
 //   node render.mjs            fetch the pinned files (cached in .hf/), render, write prompts.json
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Template } from "@huggingface/jinja";
 import { Tokenizer } from "@huggingface/tokenizers";
 import { CONVERSATIONS, FIXED_DATE, MODELS, SPECIAL_STRINGS } from "./cases.mjs";
@@ -54,9 +55,15 @@ export function pythonRepr(value) {
   if (value === true) return "True";
   if (value === false) return "False";
   if (typeof value === "string") {
-    return value.includes("'") && !value.includes('"')
-      ? `"${value}"`
-      : `'${value.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`;
+    // Python quotes with ' unless the string holds ' and no ", then escapes backslashes, that quote and control
+    // characters.
+    const quote = value.includes("'") && !value.includes('"') ? '"' : "'";
+    const escaped = value
+      .replaceAll("\\", "\\\\")
+      .replaceAll(quote, `\\${quote}`)
+      .replaceAll("\n", "\\n")
+      .replaceAll("\t", "\\t");
+    return `${quote}${escaped}${quote}`;
   }
   if (Array.isArray(value)) return `[${value.map(pythonRepr).join(", ")}]`;
   if (typeof value === "object") {
@@ -110,6 +117,6 @@ async function main() {
   writeFileSync(join(HERE, "prompts.json"), `${JSON.stringify(out, null, 2)}\n`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }

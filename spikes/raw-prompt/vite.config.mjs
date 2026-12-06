@@ -16,7 +16,14 @@ function saveResults() {
           body += chunk;
         });
         request.on("end", () => {
-          const results = JSON.parse(body);
+          let results;
+          try {
+            results = JSON.parse(body);
+          } catch (error) {
+            response.statusCode = 400;
+            response.end(`not JSON: ${error.message}`);
+            return;
+          }
           mkdirSync(RESULTS_DIR, { recursive: true });
           const path = join(RESULTS_DIR, `${results.startedAt.replaceAll(":", "-")}.json`);
           writeFileSync(path, `${JSON.stringify(results, null, 2)}\n`);

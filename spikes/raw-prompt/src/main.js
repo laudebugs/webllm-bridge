@@ -208,8 +208,20 @@ async function main() {
     }
   }
   run.finishedAt = new Date().toISOString();
-  const saved = await fetch("/save", { method: "POST", body: JSON.stringify(run) }).then((r) => r.text());
-  statusLine.textContent = `Done. Saved ${saved}`;
+  // A failed save would lose a run that took gigabytes of downloads, so the results also go to the page and console.
+  const json = JSON.stringify(run);
+  console.log(json);
+  const response = await fetch("/save", { method: "POST", body: json }).catch((caught) => ({
+    ok: false,
+    statusText: String(caught),
+  }));
+  if (!response.ok) {
+    logBox.textContent += `\nSave failed (${response.statusText}); the results are below and in the console.\n${json}\n`;
+    statusLine.textContent = "Done, but the save failed";
+    document.title = "Raw-prompt spike save failed";
+    return;
+  }
+  statusLine.textContent = `Done. Saved ${await response.text()}`;
   document.title = "S2 done";
 }
 

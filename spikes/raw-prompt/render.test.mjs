@@ -25,3 +25,8 @@ test("pythonRepr prints a tool the way Python's str(dict) does", () => {
     `{'name': 'f', 'required': ['city'], 'strict': True, 'x': None, 'quote': "it's"}`,
   );
 });
+
+test("pythonRepr escapes backslashes, quotes and newlines as Python does", () => {
+  assert.equal(pythonRepr("a\\b\nc"), String.raw`'a\\b\nc'`);
+  assert.equal(pythonRepr("it's\na"), String.raw`"it's\na"`);
+});

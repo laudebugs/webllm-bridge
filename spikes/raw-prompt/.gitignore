@@ -1,2 +1,4 @@
 .hf/
 node_modules/
+# Written by the page through the dev server; copy a run worth keeping into docs/research/raw-prompt-path/.
+results/
