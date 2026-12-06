@@ -14,7 +14,15 @@ export type {
   GenerationOptions,
 } from "./engine.js";
 export { BridgeError, type BridgeErrorKind } from "./errors.js";
-export { type FoundMarker, type HoldbackResult, MarkerHoldback, partialMarkerLength } from "./handlers/holdback.js";
+export {
+  assertStreamableMarkers,
+  type FoundMarker,
+  findFirstMarker,
+  type HoldbackResult,
+  MarkerHoldback,
+  type MarkerMatch,
+  partialMarkerLength,
+} from "./handlers/holdback.js";
 export { type ReasoningEvent, ReasoningSplitter, type ReasoningSplitterOptions } from "./handlers/reasoning.js";
 export {
   createHandlerRegistry,
@@ -27,10 +35,10 @@ export type {
   FormatHandler,
   ParsedEvent,
   ReasoningMarkers,
+  ReasoningSpec,
   RenderInput,
   ResultTurn,
   StreamParser,
-  ThinkingSpec,
 } from "./handlers/types.js";
 export type {
   ChatCompletion,

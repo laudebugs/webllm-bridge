@@ -1,26 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { MarkerHoldback, partialMarkerLength } from "../../src/index.js";
-import { allSplits, joinEvents, type TextEvent } from "./streaming.js";
+import { assertStreamableMarkers, MarkerHoldback, partialMarkerLength } from "../../src/index.js";
+import {
+  allSplits,
+  expectSameAtEverySplit,
+  feedHoldback,
+  flushHoldback,
+  joinEvents,
+  type TextEvent,
+} from "./streaming.js";
 
 const TOOL_CALL = "<tool_call>";
 
-// Reads deltas the way a handler would: released text is content, a found marker is an event, and the text after a
-// marker goes back into the holdback.
 function read(deltas: readonly string[], markers: readonly string[] = [TOOL_CALL]): TextEvent[] {
   const holdback = new MarkerHoldback(markers);
   const events: TextEvent[] = [];
-  const feed = (delta: string) => {
-    let result = holdback.push(delta);
-    for (;;) {
-      if (result.released !== "") events.push({ type: "content", text: result.released });
-      if (result.found === undefined) return;
-      events.push({ type: "marker", text: result.found.marker });
-      result = holdback.push(result.found.after);
-    }
-  };
-  for (const delta of deltas) feed(delta);
-  const rest = holdback.flush();
-  if (rest !== "") events.push({ type: "content", text: rest });
+  for (const delta of deltas) feedHoldback(holdback, delta, events);
+  flushHoldback(holdback, events);
   return joinEvents(events);
 }
 
@@ -72,11 +67,20 @@ describe("MarkerHoldback", () => {
     expect(holdback.flush()).toBe("");
   });
 
-  it("finds the earliest marker, and the longest at the same position", () => {
-    const holdback = new MarkerHoldback(["<tool", TOOL_CALL, "[CALL]"]);
+  it("finds the earliest of several markers", () => {
+    const holdback = new MarkerHoldback([TOOL_CALL, "[CALL]"]);
 
     expect(holdback.push("a [CALL] <tool_call>").found?.marker).toBe("[CALL]");
     expect(holdback.push("b <tool_call> [CALL]").found?.marker).toBe(TOOL_CALL);
+  });
+
+  it("rejects a marker that occurs inside another, since a split reply could find either", () => {
+    expect(() => new MarkerHoldback(["<tool", TOOL_CALL])).toThrow('"<tool" occurs inside "<tool_call>"');
+    expect(() => new MarkerHoldback(["abc", "b"])).toThrow(RangeError);
+  });
+
+  it("accepts markers that overlap without one containing the other", () => {
+    expect(() => assertStreamableMarkers([TOOL_CALL, "</tool_call>", "ab", "bc"])).not.toThrow();
   });
 
   it("rejects an empty marker list or an empty marker", () => {
@@ -89,12 +93,9 @@ describe("MarkerHoldback", () => {
     ["a near miss", "Hello <today>"],
     ["a reply ending mid-opener", "Hello <tool_ca"],
     ["two calls in a row", "<tool_call>{}</tool_call>\n<tool_call>{}"],
+    ["markers that overlap", "xabcab"],
   ])("gives the same events at every split of %s", (_name, text) => {
-    const whole = read([text]);
-
-    for (const pieces of allSplits(text)) {
-      expect(read(pieces), JSON.stringify(pieces)).toEqual(whole);
-    }
+    expectSameAtEverySplit((deltas) => read(deltas, [TOOL_CALL, "</tool_call>", "ab", "bc"]), text);
   });
 
   it("never lets any part of an opener reach content", () => {

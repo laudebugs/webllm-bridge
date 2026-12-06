@@ -1,3 +1,5 @@
+// Handlers are found by id, so the bridge can pick one for a model and an app can add its own.
+
 import type { FormatHandler } from "./types.js";
 
 /** Options for {@link HandlerRegistry.register}. */

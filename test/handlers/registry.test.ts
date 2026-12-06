@@ -7,7 +7,7 @@ function handler(id: string): FormatHandler {
     render: () => [],
     createParser: () => ({ push: () => [], end: () => [] }),
     constraint: () => undefined,
-    thinking: { canDisable: false },
+    reasoning: { canDisable: false },
     resultTurn: "tool",
   };
 }

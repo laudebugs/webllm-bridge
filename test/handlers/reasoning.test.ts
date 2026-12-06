@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ReasoningMarkers, ReasoningSplitter, type ReasoningSplitterOptions } from "../../src/index.js";
-import { allSplits, joinEvents, type TextEvent } from "./streaming.js";
+import { expectSameAtEverySplit, joinEvents, type TextEvent } from "./streaming.js";
 
 const THINK: ReasoningMarkers = { open: "<think>", close: "</think>" };
 
@@ -54,6 +54,24 @@ describe("ReasoningSplitter", () => {
     ]);
   });
 
+  it("ends an unclosed block at an endsAt marker, which starts the content", () => {
+    expect(split(["<think>I will call it\n<tool_call>{}"], { endsAt: ["<tool_call>"] })).toEqual([
+      { type: "reasoning", text: "I will call it" },
+      { type: "content", text: "<tool_call>{}" },
+    ]);
+  });
+
+  it("drops an opening marker the model repeats when the reply starts inside the block", () => {
+    expect(split(["<think>Let me check</think>Answer"], { startsInside: true })).toEqual([
+      { type: "reasoning", text: "Let me check" },
+      { type: "content", text: "Answer" },
+    ]);
+  });
+
+  it("makes a reply that starts inside the block and never closes it all reasoning", () => {
+    expect(split(["  Still going"], { startsInside: true })).toEqual([{ type: "reasoning", text: "Still going" }]);
+  });
+
   it("streams reasoning before the block closes", () => {
     const splitter = new ReasoningSplitter(THINK);
 
@@ -72,8 +90,9 @@ describe("ReasoningSplitter", () => {
     ]);
   });
 
-  it("rejects empty markers", () => {
+  it("rejects empty markers, and an endsAt marker that occurs inside another", () => {
     expect(() => new ReasoningSplitter({ open: "", close: "</think>" })).toThrow(RangeError);
+    expect(() => new ReasoningSplitter(THINK, { endsAt: ["</think"] })).toThrow(RangeError);
   });
 
   it.each([
@@ -83,10 +102,20 @@ describe("ReasoningSplitter", () => {
     ["no block", " Hello <thank> you"],
     ["whitespace inside the block", "<think> a \n b </think> c "],
   ])("gives the same events at every split of %s", (_name, text) => {
-    const whole = split([text]);
+    expectSameAtEverySplit((deltas) => split(deltas), text);
+  });
 
-    for (const pieces of allSplits(text)) {
-      expect(split(pieces), JSON.stringify(pieces)).toEqual(whole);
-    }
+  it.each([
+    ["a call in an unclosed block", "<think>I will call it <tool_call>{}"],
+    ["a call after a closed block", "<think>a</think><tool_call>{}"],
+  ])("gives the same events at every split of %s with endsAt", (_name, text) => {
+    expectSameAtEverySplit((deltas) => split(deltas, { endsAt: ["<tool_call>"] }), text);
+  });
+
+  it.each([
+    ["a reply that starts inside the block", "Why\n</think>\nAnswer"],
+    ["a repeated opening marker", " <think>Why</think>Answer"],
+  ])("gives the same events at every split of %s when the reply starts inside", (_name, text) => {
+    expectSameAtEverySplit((deltas) => split(deltas, { startsInside: true }), text);
   });
 });

@@ -101,24 +101,26 @@ The contract may grow when B6 or B7 meet a format it cannot express; change it t
 
 ## Implementation Record (2026-12-06)
 
-**Outcome:** the format handler contract, its registry and the two streaming helpers are in place, and they give the same events however a reply is split into deltas, on synthetic edge cases and on 187 real model outputs.
+**Outcome:** the format handler contract, its registry and the two streaming helpers are in place, and they give the same events however a reply is split into deltas, on synthetic edge cases and on 198 real model outputs.
 
 **What was built:**
-- `src/handlers/types.ts`: `FormatHandler`, `RenderInput`, `ThinkingSpec`, `ReasoningMarkers`, `ResultTurn`, `StreamParser` and `ParsedEvent`.
-- `src/handlers/holdback.ts`: `MarkerHoldback`, which releases text that cannot become a marker and holds back a tail that can, and `partialMarkerLength`, the measure it holds back by. When several markers match, the earliest wins, then the longest.
-- `src/handlers/reasoning.ts`: `ReasoningSplitter`, which takes a leading reasoning block off the reply with any pair of markers. It trims the whitespace around the block and at the start of the content after it.
+- `src/handlers/types.ts`: `FormatHandler`, `RenderInput`, `ReasoningSpec`, `ReasoningMarkers`, `ResultTurn`, `StreamParser` and `ParsedEvent`.
+- `src/handlers/holdback.ts`: `MarkerHoldback`, which releases text that cannot become a marker and holds back a tail that can, with its helpers `partialMarkerLength` and `findFirstMarker`. `assertStreamableMarkers` rejects a marker set in which one marker occurs inside another, such as `<tool` beside `<tool_call>`, because a split reply could find either; with that rule, the earliest marker is the one found, however the reply is split.
+- `src/handlers/reasoning.ts`: `ReasoningSplitter`, which takes a leading reasoning block off the reply with any pair of markers. It trims the whitespace around the block and at the start of the content after it. Its `endsAt` option lists markers, such as the format's tool-call opener, that also end the block, so a call a model starts without closing its reasoning still reaches the parser.
 - `src/handlers/registry.ts`: `createHandlerRegistry`, and `registerHandler` and `getHandler` on a default registry.
-- `test/fixtures/webllm-spike-outputs.json`: 187 raw outputs from eleven models in buildanagent's WebLLM spike, written by `scripts/extract-webllm-outputs.mjs`. Every output with a `<tool_call>` opener or a closing `</think>` with no opening one is kept, and at most 12 others per model.
-- 39 tests in `test/handlers/`.
+- `test/fixtures/webllm-spike-outputs.json`: 198 raw outputs from eleven model builds in buildanagent's in-browser spike, ten under WebLLM and one under Transformers.js, written by `scripts/extract-webllm-outputs.mjs`. Every output with a `<tool_call>` opener or a closing `</think>` with no opening one is kept, plus up to 12 others per model. Each entry names its model, revision, engine and date (plan D14).
+- 52 tests in `test/handlers/`.
 
 **Changes from the Scope sketch, and additions:**
 - `render` returns `readonly EngineMessage[] | string`, and `constraint` returns B1's `EngineConstraint`.
-- `ThinkingSpec` holds the markers and a `canDisable` flag. `render` applies the switch itself, through `RenderInput.thinking`, because each family switches reasoning off its own way.
-- `ReasoningSplitter` takes a `startsInside` option for templates that open the reasoning block in the prompt, so the reply starts inside it.
+- The handler's `thinking` part is `reasoning: ReasoningSpec`, so the contract says "reasoning" throughout. It holds the markers and a `canDisable` flag. `render` applies the switch itself, through `RenderInput.enableReasoning`, because each family switches reasoning off its own way.
+- `ResultTurn` keeps `ipython`, but an engine's chat messages have no such role, so a handler that needs one renders a raw prompt.
+- `ReasoningSplitter` takes a `startsInside` option for templates that open the reasoning block in the prompt, so the reply starts inside it. An opening marker the model repeats there is dropped.
+- A reply that ends inside the reasoning block is all reasoning, whatever the finish reason. `StreamParser.end` takes no finish reason, because the reasoning it would reclassify has already streamed; `endsAt` catches a call inside the block instead.
 - Only a leading reasoning block counts. A `<think>` block later in the reply stays content, as in buildanagent's `reasoning.ts`. SmolLM3 sometimes writes `</think>` after an answer; that stays content too.
 - A duplicate id throws a plain `Error`, since registering twice is a programming mistake, not a failed request.
 - Each edge case has one test that tries every two-piece split, and every three-piece split for strings of 40 characters or fewer.
 
-**Checked locally:** `make check` and `make test` pass. Turning the holdback off fails 9 tests, and removing the reasoning splitter's whitespace holdback fails 3, so the split tests catch both bugs.
+**Checked locally:** `make check` and `make test` pass. Turning the holdback off fails 9 tests, and removing the reasoning splitter's whitespace holdback fails 3, so the split tests catch both bugs. The recorded-output tests also check what the whole reply parses to: every `<tool_call>` is found, and each closed leading block's trimmed text is the reasoning.
 
 **Still open:** C1's recorded Qwen3 0.6B outputs replace or join the spike fixture once C1 lands. B6 or B7 may grow the contract.

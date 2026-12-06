@@ -10,7 +10,7 @@ export interface RenderInput {
   readonly tools: readonly ChatTool[];
   readonly toolChoice: ChatToolChoice;
   /** Whether the model should reason before it answers, for formats whose reasoning can be switched off. */
-  readonly thinking: boolean;
+  readonly enableReasoning: boolean;
 }
 
 /** The pair of strings around a reasoning block, such as `<think>` and `</think>`. */
@@ -23,16 +23,16 @@ export interface ReasoningMarkers {
  * How a format marks reasoning, and whether it can be switched off. `render` applies the switch, so this only says
  * what the parser should expect.
  */
-export interface ThinkingSpec {
+export interface ReasoningSpec {
   /** The markers around a reasoning block, or undefined for a format that never reasons in the open. */
   readonly markers?: ReasoningMarkers;
-  /** Whether `RenderInput.thinking: false` turns reasoning off. */
+  /** Whether `RenderInput.enableReasoning: false` turns reasoning off. */
   readonly canDisable: boolean;
 }
 
 /**
  * Where the format puts a tool's result: a `tool` turn, a `user` turn, or an `ipython` turn as Llama 3's template
- * does.
+ * does. An engine's chat messages have no `ipython` role, so a handler that needs one renders a raw prompt.
  */
 export type ResultTurn = "tool" | "user" | "ipython";
 
@@ -65,6 +65,8 @@ export interface FormatHandler {
   createParser(tools: readonly ChatTool[]): StreamParser;
   /** The decoding constraint that holds the model to the format for this tool choice, if the format has one. */
   constraint(tools: readonly ChatTool[], choice: ChatToolChoice): EngineConstraint | undefined;
-  readonly thinking: ThinkingSpec;
+  /** How the format marks reasoning, and whether it can be switched off. */
+  readonly reasoning: ReasoningSpec;
+  /** Where the format puts a tool's result when it renders the history. */
   readonly resultTurn: ResultTurn;
 }

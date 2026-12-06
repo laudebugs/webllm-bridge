@@ -1,12 +1,15 @@
-// The holdback and the reasoning splitter on real model outputs, which buildanagent's WebLLM spike recorded; see
-// test/fixtures/README.md for their source and licence.
+// The holdback and the reasoning splitter on real model outputs, which buildanagent's in-browser tool-calling spike
+// recorded; see test/fixtures/README.md for their source and licence.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MarkerHoldback, ReasoningSplitter } from "../../src/index.js";
-import { deltasOf, joinEvents, type TextEvent } from "./streaming.js";
+import { deltasOf, feedHoldback, flushHoldback, joinEvents, type TextEvent } from "./streaming.js";
 
 interface RecordedOutput {
   readonly model: string;
+  readonly revision: string;
+  readonly engine: string;
+  readonly date: string;
   readonly source: string;
   readonly raw: string;
 }
@@ -15,32 +18,58 @@ const fixture = JSON.parse(readFileSync(new URL("../fixtures/webllm-spike-output
   readonly outputs: readonly RecordedOutput[];
 };
 
-// The two stages a handler runs: split off the reasoning block, then look for tool-call openers in the content.
+const TOOL_CALL = "<tool_call>";
+
+// The two stages a handler runs: split off the reasoning block, then look for tool-call markers in the content.
 function read(deltas: readonly string[]): TextEvent[] {
-  const splitter = new ReasoningSplitter({ open: "<think>", close: "</think>" });
-  const holdback = new MarkerHoldback(["<tool_call>", "</tool_call>"]);
+  const splitter = new ReasoningSplitter({ open: "<think>", close: "</think>" }, { endsAt: [TOOL_CALL] });
+  const holdback = new MarkerHoldback([TOOL_CALL, "</tool_call>"]);
   const events: TextEvent[] = [];
-  const feedContent = (text: string) => {
-    let result = holdback.push(text);
-    for (;;) {
-      if (result.released !== "") events.push({ type: "content", text: result.released });
-      if (result.found === undefined) return;
-      events.push({ type: "marker", text: result.found.marker });
-      result = holdback.push(result.found.after);
-    }
+  const route = (event: TextEvent) => {
+    if (event.type === "content") feedHoldback(holdback, event.text, events);
+    else events.push(event);
   };
-  const route = (event: TextEvent) => (event.type === "content" ? feedContent(event.text) : events.push(event));
   for (const delta of deltas) splitter.push(delta).forEach(route);
   splitter.end().forEach(route);
-  const rest = holdback.flush();
-  if (rest !== "") events.push({ type: "content", text: rest });
+  flushHoldback(holdback, events);
   return joinEvents(events);
 }
 
-describe("recorded WebLLM outputs", () => {
+// Floors that keep the fixture from shrinking unnoticed if the extraction rule changes.
+const MIN_OUTPUTS = 150;
+const MIN_TOOL_CALL_OUTPUTS = 40;
+
+describe("recorded outputs", () => {
   it("holds enough real outputs to be worth testing", () => {
-    expect(fixture.outputs.length).toBeGreaterThan(100);
-    expect(fixture.outputs.filter((output) => output.raw.includes("<tool_call>")).length).toBeGreaterThan(20);
+    expect(fixture.outputs.length).toBeGreaterThanOrEqual(MIN_OUTPUTS);
+    expect(fixture.outputs.filter((output) => output.raw.includes(TOOL_CALL)).length).toBeGreaterThanOrEqual(
+      MIN_TOOL_CALL_OUTPUTS,
+    );
+  });
+
+  it("finds a tool-call marker in every output that writes one", () => {
+    for (const output of fixture.outputs.filter((candidate) => candidate.raw.includes(TOOL_CALL))) {
+      expect(read([output.raw]), output.source).toContainEqual({ type: "marker", text: TOOL_CALL });
+    }
+  });
+
+  it("takes every leading reasoning block off as reasoning, never content", () => {
+    const leading = fixture.outputs.filter((output) => output.raw.trimStart().startsWith("<think>"));
+    expect(leading.length).toBeGreaterThan(0);
+    for (const output of leading) {
+      const content = read([output.raw]).filter((event) => event.type === "content");
+      expect(content[0]?.text.startsWith("<think>") ?? false, output.source).toBe(false);
+    }
+  });
+
+  it("reads each closed leading block's trimmed text as the reasoning", () => {
+    const closed = fixture.outputs.filter((output) => /^\s*<think>[\s\S]*?<\/think>/.test(output.raw));
+    expect(closed.length).toBeGreaterThan(0);
+    for (const output of closed) {
+      const block = /^\s*<think>([\s\S]*?)<\/think>/.exec(output.raw)?.[1]?.trim() ?? "";
+      const reasoning = read([output.raw]).filter((event) => event.type === "reasoning");
+      expect(reasoning, output.source).toEqual(block === "" ? [] : [{ type: "reasoning", text: block }]);
+    }
   });
 
   it.each([1, 3, 17])("gives the same events in deltas of %i as fed whole, for every output", (size) => {

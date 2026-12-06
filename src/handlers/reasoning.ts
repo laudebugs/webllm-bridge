@@ -2,7 +2,7 @@
 // splitter takes that leading block off the stream as reasoning, so the tool-call parser only sees the rest.
 // Only a leading block counts: a marker later in the reply is the model's own text.
 
-import { partialMarkerLength } from "./holdback.js";
+import { assertStreamableMarkers, findFirstMarker, partialMarkerLength } from "./holdback.js";
 import type { ParsedEvent, ReasoningMarkers } from "./types.js";
 
 /** A piece of the reply that the splitter has classed as reasoning or as content. */
@@ -12,12 +12,21 @@ export type ReasoningEvent = Extract<ParsedEvent, { readonly type: "content" | "
 export interface ReasoningSplitterOptions {
   /**
    * Whether the reply starts inside a reasoning block, because the prompt already opened it, as some chat templates
-   * do. Then everything up to the first closing marker is reasoning. Defaults to false.
+   * do. Then everything up to the first closing marker is reasoning, and an opening marker the model repeats at the
+   * start is dropped. Defaults to false.
    */
   readonly startsInside?: boolean;
+  /**
+   * Markers that also end the block and start the content, such as the format's tool-call opener. A small model
+   * sometimes starts its call without closing its reasoning; the marker and what follows it are then content, so
+   * the call still reaches the parser. Defaults to none.
+   */
+  readonly endsAt?: readonly string[];
 }
 
-type State =
+// The states run start → reasoning → after-block → content, and start may skip either middle state:
+// a reply with no block goes from start straight to content, and a bare closing marker from start to after-block.
+type ReasoningState =
   | "start" // only whitespace or a possible marker seen so far
   | "reasoning" // inside the leading block
   | "after-block" // after the block, skipping the whitespace that follows it
@@ -25,21 +34,27 @@ type State =
 
 /**
  * Splits a leading reasoning block off a streamed reply. Reasoning is trimmed of the whitespace around it, as is the
- * start of the content after the block. A reply cut off inside the block, at a length stop, is all reasoning. A
- * closing marker at the very start, with no opening one, is an empty block, as Qwen3 and SmolLM3 sometimes write.
+ * start of the content after the block. A reply that ends inside the block is all reasoning, whatever the finish
+ * reason, so give `endsAt` the format's tool-call opener. A closing marker at the very start, with no opening one, is
+ * an empty block, as Qwen3 and SmolLM3 sometimes write.
  */
 export class ReasoningSplitter {
   readonly #markers: ReasoningMarkers;
-  #state: State;
+  readonly #startsInside: boolean;
+  // The markers that end the block: the closing marker first, then `endsAt`.
+  readonly #enders: readonly string[];
+  #state: ReasoningState = "start";
+  // Text held back until a later delta settles it. In `start` it is all the text so far; in `reasoning` it is a tail
+  // that may still become an ending marker, with the whitespace before it, which is trimmed if the block ends there.
   #pending = "";
   #reasoningStarted = false;
 
+  /** Throws a `RangeError` for an empty marker, or for a marker that occurs inside another. */
   constructor(markers: ReasoningMarkers, options: ReasoningSplitterOptions = {}) {
-    if (markers.open === "" || markers.close === "") {
-      throw new RangeError("ReasoningSplitter markers may not be empty");
-    }
+    this.#enders = [markers.close, ...(options.endsAt ?? [])];
+    assertStreamableMarkers([markers.open, ...this.#enders]);
     this.#markers = markers;
-    this.#state = options.startsInside === true ? "reasoning" : "start";
+    this.#startsInside = options.startsInside === true;
   }
 
   /** Reads one delta and returns the reasoning and content it settles. */
@@ -53,8 +68,10 @@ export class ReasoningSplitter {
   end(): ReasoningEvent[] {
     const held = this.#pending;
     this.#pending = "";
-    if (this.#state === "reasoning") {
-      return reasoningEvents(this.#reasoningStarted ? held.trimEnd() : held.trim());
+    if (this.#state === "reasoning" || (this.#state === "start" && this.#startsInside)) {
+      const events: ReasoningEvent[] = [];
+      this.#emitReasoning(held.trimEnd(), events);
+      return events;
     }
     return held === "" ? [] : [{ type: "content", text: held }];
   }
@@ -97,24 +114,28 @@ export class ReasoningSplitter {
       return;
     }
     this.#pending = "";
+    if (this.#startsInside) {
+      this.#state = "reasoning";
+      this.#readReasoning(text, events);
+      return;
+    }
     this.#state = "content";
     events.push({ type: "content", text });
   }
 
   #readReasoning(delta: string, events: ReasoningEvent[]): void {
     const text = this.#pending + delta;
-    const { close } = this.#markers;
-    const closeIndex = text.indexOf(close);
-    if (closeIndex !== -1) {
+    const ender = findFirstMarker(text, this.#enders);
+    if (ender !== undefined) {
       this.#pending = "";
-      this.#emitReasoning(text.slice(0, closeIndex).trimEnd(), events);
+      this.#emitReasoning(text.slice(0, ender.index).trimEnd(), events);
       this.#state = "after-block";
-      this.#readAfterBlock(text.slice(closeIndex + close.length), events);
+      // The closing marker is dropped; any other ender begins the content.
+      const contentStart = ender.marker === this.#markers.close ? ender.index + ender.marker.length : ender.index;
+      this.#readAfterBlock(text.slice(contentStart), events);
       return;
     }
-    // Hold back a tail that may still become the closing marker, and the whitespace before it, which is trimmed
-    // if the block closes there.
-    let cut = text.length - partialMarkerLength(text, [close]);
+    let cut = text.length - partialMarkerLength(text, this.#enders);
     while (cut > 0 && /\s/.test(text.charAt(cut - 1))) cut--;
     this.#pending = text.slice(cut);
     this.#emitReasoning(text.slice(0, cut), events);
@@ -133,8 +154,4 @@ export class ReasoningSplitter {
     this.#reasoningStarted = true;
     events.push({ type: "reasoning", text: released });
   }
-}
-
-function reasoningEvents(text: string): ReasoningEvent[] {
-  return text === "" ? [] : [{ type: "reasoning", text }];
 }
