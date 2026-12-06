@@ -13,7 +13,7 @@ import type {
   EngineUsage,
 } from "../engine.js";
 import { BridgeError } from "../errors.js";
-import { toBridgeError } from "./errors.js";
+import { fromWebLLMError } from "./errors.js";
 
 /** A message in the shape WebLLM's chat API takes. */
 export type WebLLMMessage =
@@ -68,7 +68,8 @@ export interface WebLLMChatEngine {
   readonly chat: {
     readonly completions: { create(request: WebLLMChatRequest): Promise<AsyncIterable<WebLLMChunk>> };
   };
-  interruptGenerate(): void;
+  /** `MLCEngine` returns a promise here and the worker engines return nothing. */
+  interruptGenerate(): void | Promise<void>;
   resetChat(): Promise<void>;
 }
 
@@ -130,14 +131,17 @@ class WebLLMEngine implements Engine {
       await waitForTurn(previousTurn, signal);
       yield* this.#stream(request, signal);
     } catch (error) {
-      throw toBridgeError(error);
+      throw fromWebLLMError(error);
     } finally {
       endTurn();
     }
   }
 
   async *#stream(request: WebLLMChatRequest, signal: AbortSignal | undefined): AsyncGenerator<EngineEvent> {
-    const interrupt = (): void => this.#engine.interruptGenerate();
+    const interrupt = (): void => {
+      // A failed interrupt only means the model runs on to its own end; the drain below still waits for it.
+      Promise.resolve(this.#engine.interruptGenerate()).catch(() => {});
+    };
     signal?.addEventListener("abort", interrupt);
     let reader: ChunkReader | undefined;
     try {

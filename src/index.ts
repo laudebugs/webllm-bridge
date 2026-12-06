@@ -51,6 +51,7 @@ export {
   type WebLLMUsage,
   webllmEngine,
 } from "./webllm/engine.js";
+export { fromWebLLMError } from "./webllm/errors.js";
 export type {
   ChatCompletion,
   ChatCompletionChoice,

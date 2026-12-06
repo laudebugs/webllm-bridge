@@ -22,8 +22,12 @@ const KIND_BY_WEBLLM_ERROR: Readonly<Record<string, BridgeErrorKind>> = {
 // "GrammarMatcherInitError: Failed to initialize the grammar matcher …", so its class survives only as this prefix.
 const SERIALIZED_ERROR_NAME = /^(\w+Error): /;
 
-/** Turns anything WebLLM threw into a `BridgeError` whose kind says what failed, keeping the original as its cause. */
-export function toBridgeError(error: unknown): BridgeError {
+/**
+ * Turns anything WebLLM threw into a `BridgeError` whose kind says what failed, keeping the original as its cause.
+ * The adapter applies it to every generation; callers apply it to errors from `CreateMLCEngine` and `reload`, where
+ * a missing WebGPU or a failed model load surfaces before the adapter exists.
+ */
+export function fromWebLLMError(error: unknown): BridgeError {
   if (error instanceof BridgeError) {
     return error;
   }

@@ -9,7 +9,7 @@ import type {
   WebLLMChunk,
   WebLLMUsage,
 } from "../../src/index.js";
-import { BridgeError, webllmEngine } from "../../src/index.js";
+import { BridgeError, fromWebLLMError, webllmEngine } from "../../src/index.js";
 
 /** What one stub generation does. */
 interface StubScript {
@@ -136,6 +136,11 @@ function namedError(name: string, message: string): Error {
   const error = new Error(message);
   error.name = name;
   return error;
+}
+
+/** Lets every pending promise callback and timer run, so a generation reaches its next await. */
+function letPendingWorkRun(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 /** A promise and the function that settles it, for holding a stub generation in prefill. */
@@ -450,5 +455,43 @@ describe("webllmEngine", () => {
     const error = await failureOf(engine.generate(chatInput));
 
     expect(error).toMatchObject({ kind: "engine", message: expect.stringContaining("interrupted") });
+  });
+
+  it("still ends as aborted when WebLLM's interrupt promise rejects, leaving no unhandled rejection", async () => {
+    const prefill = gate();
+    const stub = new StubWebLLMEngine([{ deltas: ["a", "b", "c"], prefill: prefill.promise }]);
+    const engine = webllmEngine(
+      {
+        chat: stub.chat,
+        resetChat: () => stub.resetChat(),
+        interruptGenerate: () => Promise.reject(new Error("the worker is gone")),
+      },
+      OPTIONS,
+    );
+    const controller = new AbortController();
+
+    const outcome = failureOf(engine.generate(chatInput, controller.signal));
+    await letPendingWorkRun();
+    controller.abort();
+    prefill.open();
+    const error = await outcome;
+
+    // Vitest fails the run on an unhandled rejection, so reaching here also shows the rejection was handled.
+    expect(error.kind).toBe("aborted");
+    expect(stub.running).toBe(0);
+  });
+});
+
+describe("fromWebLLMError", () => {
+  it("maps an error thrown while loading a model, before any adapter exists", () => {
+    const error = fromWebLLMError(namedError("WebGPUNotFoundError", "Cannot find WebGPU in the environment"));
+
+    expect(error).toMatchObject({ kind: "no-webgpu", message: "Cannot find WebGPU in the environment" });
+  });
+
+  it("returns a BridgeError unchanged", () => {
+    const original = new BridgeError("aborted", "stopped");
+
+    expect(fromWebLLMError(original)).toBe(original);
   });
 });
