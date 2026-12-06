@@ -8,6 +8,7 @@
 | `test/` | Vitest tests and Node-only test helpers; `test/tsconfig.json` adds Node types |
 | `dist/` | Build output from `make build`; not committed |
 | `docs/` | Everything written down; see [docs/README.md](../README.md) |
+| `spikes/` | Throwaway measurement projects, one folder each with its own pnpm root and results; never imported by `src/` |
 | `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers |
 | `.github/` | Workflows, dependabot, PR and issue templates |
 | `.agents/skills/` | Skills; `.claude/skills` symlinks here |

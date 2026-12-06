@@ -1,0 +1,108 @@
+47594086389
+1 Set up job success 2026-12-06T01:38:16Z 2026-12-06T01:38:17Z
+2 Run actions/checkout@v7.0.1 success 2026-12-06T01:38:17Z 2026-12-06T01:38:18Z
+3 Run actions/setup-node@v7.1.0 success 2026-12-06T01:38:18Z 2026-12-06T01:38:19Z
+4 Runner success 2026-12-06T01:38:19Z 2026-12-06T01:38:19Z
+5 Install the spike (timed) success 2026-12-06T01:38:19Z 2026-12-06T01:38:43Z
+6 Where llama.cpp publishes binaries success 2026-12-06T01:38:43Z 2026-12-06T01:38:43Z
+7 Restore the llama-server build success 2026-12-06T01:38:43Z 2026-12-06T01:38:44Z
+8 Build llama-server v1.0.0 from source (timed) success 2026-12-06T01:38:44Z 2026-12-06T01:47:13Z
+9 Locate llama-server success 2026-12-06T01:47:13Z 2026-12-06T01:47:13Z
+10 Restore the model cache success 2026-12-06T01:47:13Z 2026-12-06T01:47:13Z
+11 First pass (downloads on a cache miss) success 2026-12-06T01:47:13Z 2026-12-06T02:02:40Z
+12 Second pass (models on disk) success 2026-12-06T02:02:40Z 2026-12-06T02:17:49Z
+13 Print the results success 2026-12-06T02:17:49Z 2026-12-06T02:17:49Z
+23 Post Restore the model cache success 2026-12-06T02:17:49Z 2026-12-06T02:18:50Z
+24 Post Restore the llama-server build success 2026-12-06T02:18:50Z 2026-12-06T02:18:53Z
+25 Post Run actions/setup-node@v7.1.0 success 2026-12-06T02:18:53Z 2026-12-06T02:18:53Z
+26 Post Run actions/checkout@v7.0.1 success 2026-12-06T02:18:53Z 2026-12-06T02:18:53Z
+27 Complete job success 2026-12-06T02:18:53Z 2026-12-06T02:18:53Z
+install_seconds=24
+1.4G	node_modules/.pnpm
+b13023 2026-12-05T22:51:14Z assets=38 linux-cpu=llama-b13023-bin-ubuntu-x64.tar.gz
+b13019 2026-12-05T18:27:09Z assets=38 linux-cpu=llama-b13019-bin-ubuntu-x64.tar.gz
+b13018 2026-12-05T18:08:21Z assets=38 linux-cpu=llama-b13018-bin-ubuntu-x64.tar.gz
+b13017 2026-12-05T17:43:11Z assets=38 linux-cpu=llama-b13017-bin-ubuntu-x64.tar.gz
+b13016 2026-12-05T16:19:37Z assets=38 linux-cpu=llama-b13016-bin-ubuntu-x64.tar.gz
+b13007 2026-12-05T12:37:16Z assets=38 linux-cpu=llama-b13007-bin-ubuntu-x64.tar.gz
+b13006 2026-12-05T11:59:00Z assets=38 linux-cpu=llama-b13006-bin-ubuntu-x64.tar.gz
+b13005 2026-12-05T10:54:55Z assets=38 linux-cpu=llama-b13005-bin-ubuntu-x64.tar.gz
+build_seconds=509
+version: 1.0.0-dev (build 1, commit b1b770d)
+23M	/tmp/llama-build/bin
+cache_hit=
+qwen3-0.6b node-llama-cpp: load 1358 ms | call: same, 0.5 tok/s, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 0.2 tok/s, "4"
+qwen3-0.6b llama-server: load 936 ms | call: same, 8 tok/s, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 3.8 tok/s, "2 + 2 = 4"
+qwen3-0.6b transformers.js: load 7892 ms | call: same, 2.8 tok/s, "The weather in Paris right now is sunny with a light breeze." | answer: same, 2 tok/s, "2 + 2 = 4"
+qwen3.5-0.8b node-llama-cpp: load 1702 ms | call: same, 0.4 tok/s, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.1 tok/s, "4"
+qwen3.5-0.8b llama-server: load 971 ms | call: same, 5.2 tok/s, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.5 tok/s, "4"
+qwen3.5-0.8b transformers.js: load 4234 ms | call: same, 2.8 tok/s, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.8 tok/s, "4\n"
+smollm2-360m node-llama-cpp: load 549 ms | call: same, 0.5 tok/s, "I'm sorry, as an AI, I don't have real-time access to current weather data. I ca" | answer: same, 0.5 tok/s, "2 + 2 = 4"
+smollm2-360m llama-server: load 455 ms | call: same, 24.5 tok/s, "I'm sorry, as an AI, I don't have real-time capabilities to provide current weat" | answer: same, 10.2 tok/s, "2 + 2 = 4"
+smollm2-360m transformers.js: load 3760 ms | call: same, 12.6 tok/s, "I'm sorry, but as an AI, I don't have real-time access to current weather data. " | answer: same, 8.3 tok/s, "2 + 2 = 4"
+lfm2.5-350m node-llama-cpp: load 652 ms | call: same, 1 tok/s, "[get_weather(city=\"Paris\")]" | answer: same, 0.4 tok/s, "2"
+lfm2.5-350m llama-server: load 456 ms | call: same, 14.6 tok/s, "[get_weather(city=\"Paris\")]" | answer: same, 2.9 tok/s, "2"
+lfm2.5-350m transformers.js: load 3022 ms | call: same, 8 tok/s, "[get_weather(city=\"Paris\")]" | answer: same, 5.7 tok/s, "The number is 4."
+llama3.2-1b node-llama-cpp: load 1766 ms | call: same, 0.9 tok/s, "{\"type\": \"function\", \"function\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 1 tok/s, "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n     "
+llama3.2-1b llama-server: load 1070 ms | call: same, 3.4 tok/s, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 9.1 tok/s, "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n     "
+llama3.2-1b transformers.js: load 22764 ms | call: same, 2.4 tok/s, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 2.5 tok/s, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}"
+pass1_seconds=927
+5.8G	.models
+qwen3-0.6b node-llama-cpp: load 1373 ms | call: same, 0.5 tok/s, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 0.2 tok/s, "4"
+qwen3-0.6b llama-server: load 944 ms | call: same, 8.1 tok/s, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 3.7 tok/s, "2 + 2 = 4"
+qwen3-0.6b transformers.js: load 7432 ms | call: same, 2.8 tok/s, "The weather in Paris right now is sunny with a light breeze." | answer: same, 2 tok/s, "2 + 2 = 4"
+qwen3.5-0.8b node-llama-cpp: load 1812 ms | call: same, 0.4 tok/s, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.1 tok/s, "4"
+qwen3.5-0.8b llama-server: load 964 ms | call: same, 5.1 tok/s, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.5 tok/s, "4"
+qwen3.5-0.8b transformers.js: load 2722 ms | call: same, 2.6 tok/s, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.8 tok/s, "4\n"
+smollm2-360m node-llama-cpp: load 546 ms | call: same, 0.5 tok/s, "I'm sorry, as an AI, I don't have real-time access to current weather data. I ca" | answer: same, 0.5 tok/s, "2 + 2 = 4"
+smollm2-360m llama-server: load 444 ms | call: same, 24.2 tok/s, "I'm sorry, as an AI, I don't have real-time capabilities to provide current weat" | answer: same, 10 tok/s, "2 + 2 = 4"
+smollm2-360m transformers.js: load 2889 ms | call: same, 11.4 tok/s, "I'm sorry, but as an AI, I don't have real-time access to current weather data. " | answer: same, 7.6 tok/s, "2 + 2 = 4"
+lfm2.5-350m node-llama-cpp: load 682 ms | call: same, 0.9 tok/s, "[get_weather(city=\"Paris\")]" | answer: same, 0.4 tok/s, "2"
+lfm2.5-350m llama-server: load 451 ms | call: same, 15 tok/s, "[get_weather(city=\"Paris\")]" | answer: same, 2.9 tok/s, "2"
+lfm2.5-350m transformers.js: load 910 ms | call: same, 7.8 tok/s, "[get_weather(city=\"Paris\")]" | answer: same, 5.5 tok/s, "The number is 4."
+llama3.2-1b node-llama-cpp: load 1669 ms | call: same, 0.8 tok/s, "{\"type\": \"function\", \"function\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 1 tok/s, "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n     "
+llama3.2-1b llama-server: load 1061 ms | call: same, 3.4 tok/s, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 8.2 tok/s, "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n     "
+llama3.2-1b transformers.js: load 5827 ms | call: same, 2.4 tok/s, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 2.5 tok/s, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}"
+pass2_seconds=908
+=== results/runner-pass1.json
+qwen3-0.6b {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/Qwen3-0.6B-Q4_K_M.gguf","downloadMs":1522.353601,"cached":false}
+  node-llama-cpp {"loadMs":1358,"cases":[{"id":"call","same":true,"tps":0.5,"promptTokens":169,"ms":[34975,35610],"tokens":[19,19],"text":"<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>"},{"id":"answer","same":true,"tps":0.2,"promptTokens":174,"ms":[4868,4996],"tokens":[1,1],"text":"4"}]}
+  llama-server {"loadMs":936,"cases":[{"id":"call","same":true,"tps":8,"promptTokens":169,"ms":[2497,2502],"tokens":[20,20],"text":"<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>"},{"id":"answer","same":true,"tps":3.8,"promptTokens":174,"ms":[2145,2130],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+  transformers.js {"loadMs":7892,"cases":[{"id":"call","same":true,"tps":2.8,"promptTokens":169,"ms":[5406,5016],"tokens":[14,14],"text":"The weather in Paris right now is sunny with a light breeze."},{"id":"answer","same":true,"tps":2,"promptTokens":174,"ms":[3978,3958],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+qwen3.5-0.8b {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/Qwen3.5-0.8B-Q4_K_M.gguf","downloadMs":3217.901859000005,"cached":false}
+  node-llama-cpp {"loadMs":1702,"cases":[{"id":"call","same":true,"tps":0.4,"promptTokens":288,"ms":[62860,61491],"tokens":[25,25],"text":"<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>"},{"id":"answer","same":true,"tps":0.1,"promptTokens":293,"ms":[7893,7783],"tokens":[1,1],"text":"4"}]}
+  llama-server {"loadMs":971,"cases":[{"id":"call","same":true,"tps":5.2,"promptTokens":288,"ms":[5032,5024],"tokens":[26,26],"text":"<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>"},{"id":"answer","same":true,"tps":0.5,"promptTokens":293,"ms":[4513,3951],"tokens":[2,2],"text":"4"}]}
+  transformers.js {"loadMs":4234,"cases":[{"id":"call","same":true,"tps":2.8,"promptTokens":288,"ms":[10185,10113],"tokens":[28,28],"text":"<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>\n"},{"id":"answer","same":true,"tps":0.8,"promptTokens":293,"ms":[5188,5198],"tokens":[4,4],"text":"4\n"}]}
+smollm2-360m {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/SmolLM2-360M-Instruct-Q4_K_M.gguf","downloadMs":2376.703166000021,"cached":false}
+  node-llama-cpp {"loadMs":549,"cases":[{"id":"call","same":true,"tps":0.5,"promptTokens":39,"ms":[78685,76623],"tokens":[41,41],"text":"I'm sorry, as an AI, I don't have real-time access to current weather data. I can provide general information about the "},{"id":"answer","same":true,"tps":0.5,"promptTokens":45,"ms":[14949,14878],"tokens":[7,7],"text":"2 + 2 = 4"}]}
+  llama-server {"loadMs":455,"cases":[{"id":"call","same":true,"tps":24.5,"promptTokens":39,"ms":[1595,1590],"tokens":[39,39],"text":"I'm sorry, as an AI, I don't have real-time capabilities to provide current weather updates. I recommend checking a reli"},{"id":"answer","same":true,"tps":10.2,"promptTokens":45,"ms":[787,786],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+  transformers.js {"loadMs":3760,"cases":[{"id":"call","same":true,"tps":12.6,"promptTokens":39,"ms":[5448,5096],"tokens":[64,64],"text":"I'm sorry, but as an AI, I don't have real-time access to current weather data. I'm designed to provide information base"},{"id":"answer","same":true,"tps":8.3,"promptTokens":45,"ms":[965,959],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+lfm2.5-350m {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/LFM2.5-350M-Q4_K_M.gguf","downloadMs":1340.2737450000132,"cached":false}
+  node-llama-cpp {"loadMs":652,"cases":[{"id":"call","same":true,"tps":1,"promptTokens":95,"ms":[12087,12375],"tokens":[12,12],"text":"[get_weather(city=\"Paris\")]"},{"id":"answer","same":true,"tps":0.4,"promptTokens":101,"ms":[2345,2307],"tokens":[1,1],"text":"2"}]}
+  llama-server {"loadMs":456,"cases":[{"id":"call","same":true,"tps":14.6,"promptTokens":95,"ms":[901,888],"tokens":[13,13],"text":"[get_weather(city=\"Paris\")]"},{"id":"answer","same":true,"tps":2.9,"promptTokens":101,"ms":[687,688],"tokens":[2,2],"text":"2"}]}
+  transformers.js {"loadMs":3022,"cases":[{"id":"call","same":true,"tps":8,"promptTokens":95,"ms":[1644,1634],"tokens":[13,13],"text":"[get_weather(city=\"Paris\")]"},{"id":"answer","same":true,"tps":5.7,"promptTokens":101,"ms":[1208,1234],"tokens":[7,7],"text":"The number is 4."}]}
+llama3.2-1b {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/Llama-3.2-1B-Instruct-Q4_K_M.gguf","downloadMs":3755.913333000033,"cached":false}
+  node-llama-cpp {"loadMs":1766,"cases":[{"id":"call","same":true,"tps":0.9,"promptTokens":192,"ms":[26347,26352],"tokens":[23,23],"text":"{\"type\": \"function\", \"function\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}"},{"id":"answer","same":true,"tps":1,"promptTokens":197,"ms":[95404,97916],"tokens":[96,96],"text":"{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weath"}]}
+  llama-server {"loadMs":1070,"cases":[{"id":"call","same":true,"tps":3.4,"promptTokens":192,"ms":[5207,5239],"tokens":[18,18],"text":"{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}"},{"id":"answer","same":true,"tps":9.1,"promptTokens":197,"ms":[10613,10604],"tokens":[96,96],"text":"{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weath"}]}
+  transformers.js {"loadMs":22764,"cases":[{"id":"call","same":true,"tps":2.4,"promptTokens":192,"ms":[7975,7349],"tokens":[18,18],"text":"{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}"},{"id":"answer","same":true,"tps":2.5,"promptTokens":197,"ms":[7729,7590],"tokens":[19,19],"text":"{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}"}]}
+=== results/runner-pass2.json
+qwen3-0.6b {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/Qwen3-0.6B-Q4_K_M.gguf","downloadMs":0,"cached":true}
+  node-llama-cpp {"loadMs":1373,"cases":[{"id":"call","same":true,"tps":0.5,"promptTokens":169,"ms":[37176,37407],"tokens":[19,19],"text":"<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>"},{"id":"answer","same":true,"tps":0.2,"promptTokens":174,"ms":[5106,5143],"tokens":[1,1],"text":"4"}]}
+  llama-server {"loadMs":944,"cases":[{"id":"call","same":true,"tps":8.1,"promptTokens":169,"ms":[2481,2477],"tokens":[20,20],"text":"<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>"},{"id":"answer","same":true,"tps":3.7,"promptTokens":174,"ms":[2122,2144],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+  transformers.js {"loadMs":7432,"cases":[{"id":"call","same":true,"tps":2.8,"promptTokens":169,"ms":[5056,5001],"tokens":[14,14],"text":"The weather in Paris right now is sunny with a light breeze."},{"id":"answer","same":true,"tps":2,"promptTokens":174,"ms":[4015,3935],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+qwen3.5-0.8b {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/Qwen3.5-0.8B-Q4_K_M.gguf","downloadMs":0,"cached":true}
+  node-llama-cpp {"loadMs":1812,"cases":[{"id":"call","same":true,"tps":0.4,"promptTokens":288,"ms":[64856,64033],"tokens":[25,25],"text":"<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>"},{"id":"answer","same":true,"tps":0.1,"promptTokens":293,"ms":[8016,7805],"tokens":[1,1],"text":"4"}]}
+  llama-server {"loadMs":964,"cases":[{"id":"call","same":true,"tps":5.1,"promptTokens":288,"ms":[5069,5074],"tokens":[26,26],"text":"<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>"},{"id":"answer","same":true,"tps":0.5,"promptTokens":293,"ms":[3941,3909],"tokens":[2,2],"text":"4"}]}
+  transformers.js {"loadMs":2722,"cases":[{"id":"call","same":true,"tps":2.6,"promptTokens":288,"ms":[10199,10821],"tokens":[28,28],"text":"<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>\n"},{"id":"answer","same":true,"tps":0.8,"promptTokens":293,"ms":[5211,5117],"tokens":[4,4],"text":"4\n"}]}
+smollm2-360m {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/SmolLM2-360M-Instruct-Q4_K_M.gguf","downloadMs":0,"cached":true}
+  node-llama-cpp {"loadMs":546,"cases":[{"id":"call","same":true,"tps":0.5,"promptTokens":39,"ms":[76326,75659],"tokens":[41,41],"text":"I'm sorry, as an AI, I don't have real-time access to current weather data. I can provide general information about the "},{"id":"answer","same":true,"tps":0.5,"promptTokens":45,"ms":[16094,14756],"tokens":[7,7],"text":"2 + 2 = 4"}]}
+  llama-server {"loadMs":444,"cases":[{"id":"call","same":true,"tps":24.2,"promptTokens":39,"ms":[1615,1610],"tokens":[39,39],"text":"I'm sorry, as an AI, I don't have real-time capabilities to provide current weather updates. I recommend checking a reli"},{"id":"answer","same":true,"tps":10,"promptTokens":45,"ms":[792,797],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+  transformers.js {"loadMs":2889,"cases":[{"id":"call","same":true,"tps":11.4,"promptTokens":39,"ms":[5568,5622],"tokens":[64,64],"text":"I'm sorry, but as an AI, I don't have real-time access to current weather data. I'm designed to provide information base"},{"id":"answer","same":true,"tps":7.6,"promptTokens":45,"ms":[1051,1054],"tokens":[8,8],"text":"2 + 2 = 4"}]}
+lfm2.5-350m {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/LFM2.5-350M-Q4_K_M.gguf","downloadMs":0,"cached":true}
+  node-llama-cpp {"loadMs":682,"cases":[{"id":"call","same":true,"tps":0.9,"promptTokens":95,"ms":[11891,13248],"tokens":[12,12],"text":"[get_weather(city=\"Paris\")]"},{"id":"answer","same":true,"tps":0.4,"promptTokens":101,"ms":[2261,2302],"tokens":[1,1],"text":"2"}]}
+  llama-server {"loadMs":451,"cases":[{"id":"call","same":true,"tps":15,"promptTokens":95,"ms":[884,867],"tokens":[13,13],"text":"[get_weather(city=\"Paris\")]"},{"id":"answer","same":true,"tps":2.9,"promptTokens":101,"ms":[695,692],"tokens":[2,2],"text":"2"}]}
+  transformers.js {"loadMs":910,"cases":[{"id":"call","same":true,"tps":7.8,"promptTokens":95,"ms":[1700,1667],"tokens":[13,13],"text":"[get_weather(city=\"Paris\")]"},{"id":"answer","same":true,"tps":5.5,"promptTokens":101,"ms":[1225,1263],"tokens":[7,7],"text":"The number is 4."}]}
+llama3.2-1b {"path":"/home/runner/work/webllm-bridge/webllm-bridge/spikes/cpu-engine/.models/Llama-3.2-1B-Instruct-Q4_K_M.gguf","downloadMs":0,"cached":true}
+  node-llama-cpp {"loadMs":1669,"cases":[{"id":"call","same":true,"tps":0.8,"promptTokens":192,"ms":[27266,27876],"tokens":[23,23],"text":"{\"type\": \"function\", \"function\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}"},{"id":"answer","same":true,"tps":1,"promptTokens":197,"ms":[97767,95656],"tokens":[96,96],"text":"{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weath"}]}
+  llama-server {"loadMs":1061,"cases":[{"id":"call","same":true,"tps":3.4,"promptTokens":192,"ms":[5246,5317],"tokens":[18,18],"text":"{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}"},{"id":"answer","same":true,"tps":8.2,"promptTokens":197,"ms":[10890,11674],"tokens":[96,96],"text":"{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weath"}]}
+  transformers.js {"loadMs":5827,"cases":[{"id":"call","same":true,"tps":2.4,"promptTokens":192,"ms":[7338,7351],"tokens":[18,18],"text":"{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}"},{"id":"answer","same":true,"tps":2.5,"promptTokens":197,"ms":[7517,7625],"tokens":[19,19],"text":"{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}"}]}

@@ -1,0 +1,6 @@
+# Its own pnpm root, so the spike's engines never enter the package's lockfile.
+packages: []
+onlyBuiltDependencies:
+  - node-llama-cpp
+  - onnxruntime-node
+  - protobufjs
