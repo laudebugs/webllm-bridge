@@ -6,11 +6,13 @@
 |---|---|
 | `src/` | The library's source; browser and Worker code only, no Node APIs ([ADR 0002](../decisions/0002-typescript-esm-package-on-pnpm.md)) |
 | `src/testing/` | Test helpers published as `webllm-bridge/testing`, such as `FakeEngine`; browser-safe like the rest of `src/` |
+| `src/handlers/` | The format handler contract, its registry, and the streaming helpers every handler shares: the marker holdback and the reasoning splitter |
 | `test/` | Vitest tests and Node-only test helpers; `test/tsconfig.json` adds Node types |
+| `test/fixtures/` | Recorded real model outputs the tests replay; its README gives each file's source and licence |
 | `dist/` | Build output from `make build`; not committed |
 | `docs/` | Everything written down; see [docs/README.md](../README.md) |
 | `spikes/` | Throwaway measurement projects, one folder each with its own pnpm root and results; never imported by `src/` |
-| `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers |
+| `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers, and the script that copies recorded outputs into `test/fixtures/` |
 | `.github/` | Workflows, dependabot, PR and issue templates |
 | `.agents/skills/` | Skills; `.claude/skills` symlinks here |
 
