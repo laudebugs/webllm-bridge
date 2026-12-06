@@ -3,7 +3,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 
 const now = () => performance.now();
@@ -11,7 +11,8 @@ const now = () => performance.now();
 /** node-llama-cpp: llama.cpp in-process through its prebuilt Node addon, CPU only. */
 export async function nodeLlamaCpp() {
   const { getLlama, LlamaCompletion } = await import("node-llama-cpp");
-  const llama = await getLlama({ gpu: false });
+  // One thread per available CPU. The default ran 4 threads on the 2-vCPU runner and was 10-50x slower.
+  const llama = await getLlama({ gpu: false, maxThreads: availableParallelism() });
   return {
     name: "node-llama-cpp",
     // Recorded because the hosted runner ran this engine far slower than llama-server on the same CPU.
@@ -24,7 +25,7 @@ export async function nodeLlamaCpp() {
     async load(ggufPath) {
       const start = now();
       const model = await llama.loadModel({ modelPath: ggufPath });
-      const context = await model.createContext({ contextSize: 4096 });
+      const context = await model.createContext({ contextSize: 4096, threads: availableParallelism() });
       const loadMs = now() - start;
       return {
         loadMs,
