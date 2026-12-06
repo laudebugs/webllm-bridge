@@ -62,10 +62,46 @@ jobs:
       - run: make check-code
       - run: make test
 
+  real-models:
+    # Real open models on CPU through a pinned llama-server (ADR 0003). Fork PRs run it too: it holds no secret.
+    # It keeps no model cache, because downloading the pinned files was faster than restoring one.
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    # The hard stop, a little above the 600-second job cap that the test step enforces with a clear message.
+    timeout-minutes: 12
+    steps:
+      - name: Start the job clock
+        run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version-file: .nvmrc }
+      - run: corepack enable
+      - run: make install
+      - name: Real-model tests within the job cap
+        env:
+          JOB_CAP_SECONDS: 600
+        run: |
+          cpu="$(lscpu | sed -n 's/^Model name: *//p') ($(nproc) vCPUs)"
+          echo "runner CPU: $cpu"
+          remaining=$(( JOB_CAP_SECONDS - ($(date +%s) - JOB_STARTED_AT) ))
+          if [ "$remaining" -le 0 ]; then
+            echo "::error::real-models used its ${JOB_CAP_SECONDS}-second job cap before the tests started, on $cpu"
+            exit 1
+          fi
+          status=0
+          timeout "$remaining" make test-real || status=$?
+          echo "job time so far: $(( $(date +%s) - JOB_STARTED_AT )) s"
+          if [ "$status" -eq 124 ]; then
+            echo "::error::real-models ran past its ${JOB_CAP_SECONDS}-second job cap on $cpu"
+          fi
+          exit "$status"
+
   # The only required status check in branch protection. Passes when every needed job passed or was skipped.
   gate:
     if: always()
-    needs: [docs, code]
+    needs: [docs, code, real-models]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

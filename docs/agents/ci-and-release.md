@@ -10,6 +10,12 @@
 - No retries in PR lanes: report flaky tests, do not hide them.
 - Hangs are caught by the test runner's timeout, not by wall-clock assertions.
 
+## The `real-models` job runs real open models on every pull request
+
+It downloads the pinned llama-server build and GGUF models with hash checks, then runs `make test-real`, and it is part of the `gate`. It keeps no model cache, because downloading the files was faster than restoring a cache ([ADR 0003](../decisions/0003-cpu-engine-for-real-model-tests.md)). Its budget is 600 seconds of job time, counted from the job's first step. When the tests run past what is left of it, the job fails with a message that names the cap and the runner's CPU, so a slow CPU draw does not end in an unexplained timeout. `timeout-minutes: 12` is the hard stop. The budget fits about 170 short cases on the 4-vCPU public runner, or about 100 on a 2-vCPU private one. Slower models move to the nightly WebGPU tier (C2).
+
+A newer llama.cpp tag replaces the pinned one only once it is at least a week old. Each update reruns the tier and rechecks the `/completion` route, which llama.cpp v1.0.0 labels legacy.
+
 ## Supply chain (turn these on when the project has dependencies)
 
 - Pin actions: `gh actions-lock` records each tag's commit in `.github/workflows/actions.lock`; a CI job verifies it.
