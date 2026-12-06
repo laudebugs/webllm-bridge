@@ -3,14 +3,14 @@
 | Field | Value |
 |---|---|
 | ID | `S1` |
-| Status | `ongoing` |
+| Status | `done` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D9 |
 | Depends on | None |
 | ADRs | 0002 (new) |
 | Branch | `chore/s1-stack-skeleton` |
 | PR title | `chore: set up the TypeScript package skeleton and CI` |
 | Size | S |
-| PR | — |
+| PR | [#2](https://github.com/laudebugs/webllm-bridge/pull/2) |
 
 ## Goal
 
@@ -103,3 +103,29 @@ None beyond choosing versions old enough under the one-week rule.
 - [ ] `/writing-review` run on any prose
 - [ ] `make check` and `make test` green
 - [ ] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
+
+## Implementation Record (2026-12-06)
+
+**What was built:**
+- ADR 0002, still Proposed.
+- `package.json` pinning TypeScript 7.0.2, Vitest 5.1.2, Biome 2.6.9 and `@types/node` 26.6.11, with pnpm 10.34.9 in `packageManager`.
+- Two type-check configurations: `tsconfig.json` for `src/` with no Node types, and `test/tsconfig.json` for tests with Node types.
+- `tsconfig.build.json` writing `dist/`, plus `biome.json` and `vitest.config.ts`.
+- `src/index.ts` exporting `VERSION`, and a test that keeps it equal to `package.json`'s version.
+- Makefile targets `install`, `check-code`, `test`, `fmt` and `build`, and a `doctor` check for Node 22 and pnpm.
+- CI's `code` job installs Node from `.nvmrc` and pnpm through Corepack.
+
+**Deviations from the sketch:**
+- `exports` has only `.` for now. The `./ai-sdk` export waits for B11, because an export pointing at a missing file would break consumers.
+- The package stays `private: true` until R1.
+- Biome skips the scaffold's `scripts/`, `.agents/` and `.claude/`, which are not package code and fail its rules.
+- CI uses Corepack rather than `pnpm/action-setup`, so `actions.lock` needs no new action.
+
+**Checked locally:**
+- A type error and a Biome violation each fail `make check-code`.
+- A failing test fails `make test`.
+- A clean clone passes `make install`, `make check` and `make test`.
+
+**Still open:**
+- The `gate` job's result on this pull request.
+- The duplication and dead-code checks named in `docs/guidelines/maintainability.md`, until the package has enough code to need them.
