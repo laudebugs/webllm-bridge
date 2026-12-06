@@ -26,7 +26,7 @@ The real-model tier ([ADR 0003](../decisions/0003-cpu-engine-for-real-model-test
 
 `models.json` pins a build for `linux-x64` (CI) and `darwin-arm64` (an Apple-silicon Mac). On a Mac the engine sets zero GPU layers, so it runs on the CPU as CI does.
 
-Record mode writes each real output as a fixture under `test/fixtures/outputs/<family>/<model>/<case>.json`, with the model, revision, llama.cpp build and version, CPU and date:
+Record mode writes each real output as a fixture under `test/fixtures/outputs/<family>/<model>/<case>.json`, with what produced it (see the [fixtures README](../../test/fixtures/README.md)):
 
 ```
 make test-real RECORD=1      # write fixtures that do not exist yet

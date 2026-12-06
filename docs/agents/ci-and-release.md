@@ -8,15 +8,15 @@
 - Concurrency cancels superseded runs on a PR. Deploys are serialized and never cancelled.
 - Every job has `timeout-minutes`.
 - No retries in PR lanes: report flaky tests, do not hide them.
-- Hangs are caught by the test runner's timeout, not by wall-clock assertions. The one exception is the `real-models` job's time cap, below, which is a budget and not a test.
+- Hangs are caught by the test runner's timeout, not by wall-clock assertions. The one exception is the `real-models` job's time budget, below, which limits the job and asserts nothing about the code.
 
 ## The `real-models` job runs real open models on every pull request
 
-It downloads the pinned llama-server build and GGUF models with hash checks, then runs `make test-real`, and it is part of the `gate`. It runs on every pull request, docs-only ones included, because it takes seconds. It keeps no model cache: as of December 2026, downloading the files was faster than restoring a cache ([ADR 0003](../decisions/0003-cpu-engine-for-real-model-tests.md)).
+It downloads the pinned llama.cpp build and GGUF models with hash checks, then runs `make test-real`, and it is part of the `gate`. It runs on every pull request, docs-only ones included, because its first run took 16 seconds. It keeps no model cache: as of December 2026, downloading the files was faster than restoring a cache, as ADR (architecture decision record) [0003](../decisions/0003-cpu-engine-for-real-model-tests.md) records.
 
-Its budget is 600 seconds of job time, counted from the job's first step. When the tests run past what is left of it, the job fails with a message that names the cap and the runner's CPU, so a slow CPU draw does not end in an unexplained timeout. `timeout-minutes: 12` is the hard stop. As of December 2026, the budget fits at least 170 short cases on the 4-vCPU public runner, or about 100 on a 2-vCPU private one. Slower models move to the nightly WebGPU tier.
+Its time budget is 600 seconds of job time, counted from the job's first step. When the tests run past what is left of the time budget, the job fails with a message that names the budget and the runner's CPU. A runner with a slow CPU then fails with a clear reason, not a bare timeout. `timeout-minutes: 12` is the hard stop. As of December 2026, the time budget fits at least 170 short cases on the 4-vCPU public runner, or about 100 on a 2-vCPU private one. A model that does not fit the time budget moves to the nightly WebGPU tier.
 
-A newer llama.cpp tag replaces the pinned one only once it is at least a week old. Each update reruns the tier and rechecks the `/completion` route, which llama.cpp v1.0.0 labels legacy.
+ADR 0003 lets a newer llama.cpp tag replace the pinned one only once the tag is at least a week old. Each update reruns the tier and rechecks the `/completion` route, which llama.cpp v1.0.0 labels legacy.
 
 ## Supply chain (turn these on when the project has dependencies)
 
