@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | `B2` |
-| Status | `ready` |
+| Status | `ongoing` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D4 |
 | Depends on | B1 |
 | ADRs | None |
@@ -91,7 +91,7 @@ The contract may grow when B6 or B7 meet a format it cannot express; change it t
 
 ## Definition of done
 
-- [ ] Claimed: first commit moved this file `ready/` -> `ongoing/`
+- [x] Claimed: first commit moved this file `ready/` -> `ongoing/`
 - [ ] Follows the applicable guidelines
 - [ ] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
 - [ ] If code changed: `write-readable-code` readability review run; findings fixed or explained
