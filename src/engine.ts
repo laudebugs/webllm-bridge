@@ -23,9 +23,11 @@ export interface EngineMessage {
 export interface GenerationOptions {
   /** The most tokens to generate before the engine stops with `"length"`. */
   readonly maxTokens?: number;
+  /** The sampling temperature; the engine's own default when absent. */
   readonly temperature?: number;
   /** Strings that end the generation when the model writes one; the stop string is not part of the output. */
   readonly stop?: readonly string[];
+  /** The decoding constraint to enforce; its kind must be in the engine's `capabilities.constraints`. */
   readonly constraint?: EngineConstraint;
 }
 
@@ -63,7 +65,7 @@ export interface EngineCapabilities {
 
 /** Runs one loaded model. */
 export interface Engine {
-  /** The loaded model's id, as the engine names it. */
+  /** The id of the loaded model. */
   readonly id: string;
   readonly capabilities: EngineCapabilities;
   /**

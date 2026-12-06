@@ -21,7 +21,7 @@ export interface FakeOutput {
 export interface FakeEngineOptions {
   /** The outputs to replay, one per `generate` call, in order. A string is shorthand for `{ text }`. */
   readonly outputs: readonly (string | FakeOutput)[];
-  /** How many characters each `text` event carries; the last may carry fewer. Defaults to 4. */
+  /** How many code points each `text` event carries; the last may carry fewer. Defaults to 4. */
   readonly deltaSize?: number;
   /** Defaults to `"fake-model"`. */
   readonly id?: string;
@@ -53,8 +53,8 @@ const DEFAULT_CAPABILITIES: EngineCapabilities = {
 /**
  * An engine that replays scripted outputs instead of running a model, so tests run offline and deterministically.
  * Each `generate` call records its input and takes the next scripted output at once, before iteration starts, so the
- * script is consumed in call order. It rejects inputs its capabilities exclude, as a real engine would, but it does
- * not enforce constraints, stop strings or `maxTokens`: it writes exactly what the script says.
+ * script is consumed in call order. When iteration starts, it rejects inputs its capabilities exclude, as a real
+ * engine would. It does not enforce constraints, stop strings or `maxTokens`: it writes exactly what the script says.
  */
 export class FakeEngine implements Engine {
   readonly id: string;

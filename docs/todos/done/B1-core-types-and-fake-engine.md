@@ -14,12 +14,12 @@
 
 ## Goal
 
-This todo adds four things that every later todo builds on: the OpenAI Chat Completions wire types the bridge accepts and emits, the internal message model, the `Engine` interface, and a `FakeEngine` that replays recorded outputs so all tests run offline.
+This todo adds the pieces that every later todo builds on: the OpenAI Chat Completions wire types the bridge accepts and emits, the `Engine` interface with its message and input types, `BridgeError`, and a `FakeEngine` that replays recorded outputs so all tests run offline.
 
 ## Context
 
 - Plan D7 fixes the interface's shape: streaming text with abort, usage, declared constraint kinds and a raw-prompt flag.
-- buildanagent's `apps/manual/src/playground/local-model/types.ts` has the wire types; copy them under the MIT option and say so in the commit.
+- buildanagent's `apps/manual/src/playground/local-model/types.ts` has the wire types; copy them under the MIT licence and say so in the commit.
 - The research's API-surface notes give the chunk shape from openai-node 7.71.0 ([notes/api-surfaces.md](../../research/open-model-tool-calling/notes/api-surfaces.md)).
 
 ## Scope
@@ -60,7 +60,7 @@ This todo adds four things that every later todo builds on: the OpenAI Chat Comp
 |---|---|
 | FakeEngine with delta size 1 | emits one character per `text` event |
 | Abort mid-stream | iteration stops and throws a `BridgeError` of kind `aborted` |
-| Script exhausted | throws a clear error naming the call number |
+| Script exhausted | throws a `BridgeError` of kind `engine` that names the call number |
 | Scripted `length` finish | the `done` event carries `finishReason: "length"` |
 
 ## Acceptance criteria
@@ -90,9 +90,9 @@ The engine interface may need a change once B9 meets WebLLM; that is expected, a
 
 - [x] Claimed: first commit moved this file `ready/` -> `ongoing/`
 - [x] Follows the applicable guidelines
-- [ ] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
-- [ ] If code changed: `write-readable-code` readability review run; findings fixed or explained
-- [ ] `/writing-review` run on any prose
+- [x] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
+- [x] If code changed: `write-readable-code` readability review run; findings fixed or explained
+- [x] `/writing-review` run on any prose
 - [x] `make check` and `make test` green
 - [x] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
 
@@ -107,13 +107,14 @@ The engine interface may need a change once B9 meets WebLLM; that is expected, a
 - `src/testing/`: `FakeEngine`, exported as `webllm-bridge/testing` through a new `./testing` entry in `package.json`.
 - `test/fake-engine.test.ts`: 18 tests, 17 for `FakeEngine` and one for `BridgeError`.
 
-**Deviations from the sketch:**
-- `EngineInput` carries `maxTokens`, `temperature` and `stop` as well as the constraint, because an engine cannot generate without them.
+**Changes from the Scope sketch, and additions:**
+- `EngineInput` carries `maxTokens`, `temperature` and `stop` as well as the constraint, because the bridge must pass the caller's limits to the engine.
 - A constraint is `{ kind, source }`, where `source` is the text form the engine takes for that kind.
 - `allowed_tools` entries are typed as open objects, as openai-node types them, not as named functions.
 - The fake engine counts code points when it splits text, so no delta splits a surrogate pair. Its default usage is 0 prompt tokens and one completion token per delta.
-- The fake engine records each input and takes its scripted output when `generate` is called, not when iteration starts, so two streams opened together get their outputs in call order. Its `runs` getter reports how each call ended: `pending`, `done`, `aborted`, `stopped-early` or `failed`.
-- The fake engine rejects what its capabilities exclude, as a real engine would: a raw prompt without `rawPrompt` throws a `BridgeError` of kind `engine`, and an unsupported constraint kind throws one of kind `grammar-init`.
+- `generate` records the input and takes its scripted output at call time, not when iteration starts, so two streams opened together get their outputs in call order.
+- The `runs` getter reports how each call ended: `pending`, `done`, `aborted`, `stopped-early` or `failed`.
+- Inputs the capabilities exclude are rejected, as a real engine would reject them: a raw prompt without `rawPrompt` throws a `BridgeError` of kind `engine`, and an unsupported constraint kind throws one of kind `grammar-init`.
 
 **Checked locally:** `make check` and `make test` pass. A build serves both `webllm-bridge` and `webllm-bridge/testing` through the package's exports, and `FakeEngine` replays through the built files.
 

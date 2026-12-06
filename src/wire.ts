@@ -1,5 +1,5 @@
 // The slice of OpenAI's Chat Completions format that the bridge accepts and emits. Request fields the bridge does not
-// read pass through untyped. The shapes follow openai-node 7.71.0's chat completion types.
+// read are left out of the types. The shapes follow openai-node 7.71.0's chat completion types.
 
 /** A JSON object, such as a tool's parameter schema. */
 export type JsonObject = { [key: string]: unknown };
@@ -104,7 +104,7 @@ export interface ChatUsage {
   readonly total_tokens: number;
 }
 
-/** Why a completion ended, among the reasons the bridge reports. */
+/** Why a completion ended. The bridge reports only these three reasons. */
 export type ChatFinishReason = "stop" | "length" | "tool_calls";
 
 /** The assistant message of a non-streamed completion. */
@@ -137,9 +137,9 @@ export interface ChatCompletion {
 }
 
 /**
- * One piece of a streamed tool call. Clients join the pieces by `index`. The first piece of a call must carry its
- * `id`, `type: "function"` and `function.name`, because openai-node's stream helper throws on a call with no `type`;
- * later pieces add fragments of `function.arguments`.
+ * One piece of a streamed tool call. Clients join the pieces by `index`. The first piece of a call carries its `id`,
+ * `type: "function"` and `function.name`; openai-node's stream helper throws on a call with no `type`. Later pieces
+ * add fragments of `function.arguments`.
  */
 export interface ChatToolCallDelta {
   readonly index: number;
@@ -177,10 +177,8 @@ export interface ChatCompletionChunk {
   readonly usage?: ChatUsage | null;
 }
 
-/**
- * The body of an error response, the shape OpenAI clients read an error's message from. It is not checked against
- * OpenAI's API reference, which could not be fetched.
- */
+// The shape comes from buildanagent's shim; OpenAI's API reference could not be fetched to check it.
+/** The body of an error response, in the shape OpenAI clients read an error's message from. */
 export interface ChatErrorBody {
   readonly error: {
     readonly message: string;
