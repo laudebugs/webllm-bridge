@@ -8,7 +8,7 @@ This file holds what every session needs. Detail lives in `docs/agents/`, one fi
 
 ## What this project is
 
-<!-- FILL IN: three short sentences. What it is, who it is for, what the repo contains. -->
+webllm-bridge is a TypeScript library that lets open-weight models running in the browser through WebLLM do OpenAI-compatible tool calling, by prompting each model family in its own trained tool-call format and parsing the reply back into `tool_calls`. It is for developers who run agent SDKs (our own, the Vercel AI SDK, the OpenAI Agents SDK and others) against a local model with no server and no key. The repo holds the research behind it, the plan, and, once built, the library and its measurement harness.
 
 Decisions are recorded as ADRs (architecture decision records) in `docs/decisions/`. Do not assume a decision that is not written there.
 

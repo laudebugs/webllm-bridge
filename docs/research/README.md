@@ -15,6 +15,7 @@ Add each topic below in the same PR.
 
 | Topic | Summary |
 |---|---|
+| [open-model-tool-calling](open-model-tool-calling/README.md) | How any open model in WebLLM can do OpenAI-compatible tool calling: WebLLM's limits, each family's tool-call format, prior art, reliability evidence and our earlier measurements |
 | [scaffold-origins](scaffold-origins/README.md) | What three prior projects did, and what this scaffold took from each |
 
 ## Cite, date, and say what was not verified
