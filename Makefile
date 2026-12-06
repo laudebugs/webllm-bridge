@@ -37,7 +37,7 @@ doctor: ## Check that required tools are installed
 	@command -v git >/dev/null || (echo "missing: git" && exit 1)
 	@command -v gh  >/dev/null || (echo "missing: gh (GitHub CLI)" && exit 1)
 	@command -v node >/dev/null || (echo "missing: node (needed by scripts/)" && exit 1)
-	@node -e 'const [major] = process.versions.node.split("."); if (Number(major) < 22) { console.error("node " + process.version + " is older than 22 (.nvmrc)"); process.exit(1); }'
+	@node -e 'const want = Number(require("fs").readFileSync(".nvmrc", "utf8")); const major = Number(process.versions.node.split(".")[0]); if (major < want) { console.error("node " + process.version + " is older than " + want + " (.nvmrc)"); process.exit(1); }'
 	@command -v pnpm >/dev/null || (echo "missing: pnpm (run: corepack enable)" && exit 1)
 	@echo "ok"
 

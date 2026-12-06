@@ -14,11 +14,12 @@ webllm-bridge runs in browsers and Web Workers beside WebLLM, which ships as ESM
 - **Two type-check configurations:** `tsconfig.json` checks `src/` with DOM and Worker types but no Node types, so library code cannot reach Node APIs by accident. `test/tsconfig.json` adds Node types for the tests. Both use `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
 - **Package manager:** pnpm 10.34.9, pinned in `packageManager` and installed through Corepack, with `save-exact` and a committed lockfile. Node 22 is pinned in `.nvmrc`.
 - **Tests:** Vitest 5.1.2.
-- **Lint and format:** Biome 2.6.9, with 2-space indent, double quotes, semicolons, trailing commas and 120 columns.
+- **Lint and format:** Biome 2.6.9, with 2-space indent, double quotes, semicolons, trailing commas and 120 columns. It skips `scripts/`, `.agents/` and `.claude/`: the scaffold's doc-check scripts, tested by `node --test`, and the vendored skills keep their upstream style.
 - **Versions:** each tool is pinned to its newest release that was at least a week old on 2026-12-06. Dependabot keeps the same seven-day cooldown.
 
 ## Consequences
 
+- `package.json` already carries `exports`, `files` and `sideEffects` while it stays `private`, so the 0.1 release (R1) changes only `private` and the version.
 - `make check-code` runs both type-checks and Biome, `make test` runs the scaffold's script tests and Vitest, and CI runs the same targets.
 - A Node-only helper used in tests must live under `test/`, never in `src/`.
 - `@mlc-ai/web-llm` joins as a peer dependency in B9. The real-model test engines (C1, C2) live under `test/`.

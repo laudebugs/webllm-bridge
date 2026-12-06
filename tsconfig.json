@@ -2,6 +2,7 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     "target": "es2024",
+    // The bridge runs on the main thread (dom) and inside a web worker (webworker), so both lib sets are on.
     "lib": ["es2024", "dom", "dom.iterable", "webworker"],
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -15,9 +16,9 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
+    // No ambient types: src/ is browser code and must not use Node globals.
     "types": []
   },
   "include": ["src"]
