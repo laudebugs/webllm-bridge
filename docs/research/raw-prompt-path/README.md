@@ -57,6 +57,6 @@ The spike ran one machine, one browser and four models, once each. No run used `
 
 ## The bridge should switch to the raw-prompt path
 
-**The bridge should render each family's official chat template itself and send it through `completions.create({ prompt })`.** On all four models, the raw-prompt path matched the official tokens, added no BOS, honoured stop strings, and streamed with usage, interrupt and early break working. The chat path changed the prompt for two of the four.
+**The bridge should render each family's official chat template itself and send it through `completions.create({ prompt })`.** On all four models, the raw-prompt path matched the official tokens, added no BOS, and streamed with usage, interrupt and early break working. On the three models that wrote a call, it also honoured the stop string. The chat path changed the prompt for two of the four.
 
 The template tests can therefore compare rendered prompts as text with the pinned official templates. The WebLLM engine can then turn on raw prompts. The first raw-prompt work should test constraints on this path and add a Llama-family template, the two gaps this spike left.
