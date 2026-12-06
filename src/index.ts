@@ -10,6 +10,7 @@ export type {
   EngineFinishReason,
   EngineInput,
   EngineMessage,
+  EngineTimings,
   EngineUsage,
   GenerationOptions,
 } from "./engine.js";
@@ -40,6 +41,16 @@ export type {
   ResultTurn,
   StreamParser,
 } from "./handlers/types.js";
+export {
+  type WebLLMChatEngine,
+  type WebLLMChatRequest,
+  type WebLLMChunk,
+  type WebLLMEngineOptions,
+  type WebLLMMessage,
+  type WebLLMResponseFormat,
+  type WebLLMUsage,
+  webllmEngine,
+} from "./webllm/engine.js";
 export type {
   ChatCompletion,
   ChatCompletionChoice,

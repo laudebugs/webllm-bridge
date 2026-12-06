@@ -48,10 +48,32 @@ export interface EngineUsage {
 /** Why a generation ended: `"stop"` when the model ended its turn or wrote a stop string, `"length"` at `maxTokens`. */
 export type EngineFinishReason = "stop" | "length";
 
-/** One event of a generation: any number of `text` events, then exactly one `done` event. */
+/**
+ * How long one generation took, in seconds, as the engine measured it. Grammar times appear only when the
+ * generation was constrained.
+ */
+export interface EngineTimings {
+  readonly timeToFirstTokenS: number;
+  readonly prefillTokensPerS: number;
+  readonly decodeTokensPerS: number;
+  /** The time spent building the grammar matcher before the first token. */
+  readonly grammarInitS?: number;
+  /** The mean time per token the grammar matcher spent masking and accepting tokens. */
+  readonly grammarPerTokenS?: number;
+}
+
+/**
+ * One event of a generation: any number of `text` events, then exactly one `done` event. `timings` is present when
+ * the engine reports them.
+ */
 export type EngineEvent =
   | { readonly type: "text"; readonly text: string }
-  | { readonly type: "done"; readonly finishReason: EngineFinishReason; readonly usage: EngineUsage };
+  | {
+      readonly type: "done";
+      readonly finishReason: EngineFinishReason;
+      readonly usage: EngineUsage;
+      readonly timings?: EngineTimings;
+    };
 
 /** What an engine can do, so the bridge can choose a strategy that the engine supports. */
 export interface EngineCapabilities {
