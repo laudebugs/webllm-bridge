@@ -1,0 +1,74 @@
+// The interface between the bridge and whatever runs the model. The bridge renders prompts, builds constraints and
+// parses replies itself; an engine only turns an input into a stream of text.
+
+/** A kind of decoding constraint an engine can enforce. */
+export type ConstraintKind = "structural_tag" | "grammar" | "json_schema" | "regex";
+
+/**
+ * A decoding constraint, in the text form the engine takes for its kind: a structural tag as JSON text, a grammar
+ * in EBNF, a JSON Schema as JSON text, or a regular expression.
+ */
+export interface EngineConstraint {
+  readonly kind: ConstraintKind;
+  readonly source: string;
+}
+
+/** One message of a chat input. Content is plain text: the bridge has already rendered tools and calls into it. */
+export interface EngineMessage {
+  readonly role: "system" | "user" | "assistant" | "tool";
+  readonly content: string;
+}
+
+/** Settings for one generation, shared by both kinds of input. */
+export interface GenerationOptions {
+  /** The most tokens to generate before the engine stops with `"length"`. */
+  readonly maxTokens?: number;
+  readonly temperature?: number;
+  /** Strings that end the generation when the model writes one; the stop string is not part of the output. */
+  readonly stop?: readonly string[];
+  readonly constraint?: EngineConstraint;
+}
+
+/**
+ * What an engine generates from: chat messages that the engine renders with the model's own template, or a raw
+ * prompt that the bridge rendered. Only an engine whose `capabilities.rawPrompt` is true takes a raw prompt.
+ */
+export type EngineInput =
+  | (GenerationOptions & { readonly kind: "chat"; readonly messages: readonly EngineMessage[] })
+  | (GenerationOptions & { readonly kind: "prompt"; readonly prompt: string });
+
+/** The token counts of one generation. */
+export interface EngineUsage {
+  readonly promptTokens: number;
+  readonly completionTokens: number;
+}
+
+/**
+ * One event of a generation: any number of `text` events, then exactly one `done` event. `"stop"` means the model
+ * ended its turn or wrote a stop string, and `"length"` means it hit `maxTokens`.
+ */
+export type EngineEvent =
+  | { readonly type: "text"; readonly text: string }
+  | { readonly type: "done"; readonly finishReason: "stop" | "length"; readonly usage: EngineUsage };
+
+/** What an engine can do, so the bridge can choose a strategy that the engine supports. */
+export interface EngineCapabilities {
+  /** The constraint kinds `generate` accepts; empty when the engine cannot constrain decoding. */
+  readonly constraints: readonly ConstraintKind[];
+  /** Whether `generate` takes a raw prompt as well as chat messages. */
+  readonly rawPrompt: boolean;
+  /** The model's context window in tokens, prompt and completion together. */
+  readonly contextWindow: number;
+}
+
+/** Runs one loaded model. */
+export interface Engine {
+  /** The loaded model's id, as the engine names it. */
+  readonly id: string;
+  readonly capabilities: EngineCapabilities;
+  /**
+   * Generates from one input. Aborting `signal` stops the generation, and the iterator then throws a `BridgeError`
+   * of kind `"aborted"`. An engine runs one generation at a time; the caller queues the rest.
+   */
+  generate(input: EngineInput, signal?: AbortSignal): AsyncIterable<EngineEvent>;
+}
