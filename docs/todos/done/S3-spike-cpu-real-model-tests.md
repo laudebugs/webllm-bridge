@@ -6,7 +6,7 @@
 | Status | `done` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D14 |
 | Depends on | S1 |
-| ADRs | 0003 (new, Proposed) |
+| ADRs | 0003 (new, Accepted) |
 | Branch | `spike/s3-cpu-engine` |
 | PR title | `docs(spike): choose a CPU engine for real-model tests in CI` |
 | Size | S |
@@ -41,7 +41,7 @@ Every pull request must test our prompts and parsers against real open models, a
 |---|---|
 | `spikes/cpu-engine/` | (new) the comparison scripts |
 | `docs/research/cpu-real-model-tests/README.md` | (new) the report |
-| `docs/decisions/0003-cpu-engine-for-real-model-tests.md` | (new) Proposed ADR |
+| `docs/decisions/0003-cpu-engine-for-real-model-tests.md` | (new) ADR, accepted by the owner on 2026-12-06 |
 | `docs/research/README.md, docs/decisions/README.md` | add the rows |
 | `.github/workflows/spike-cpu-engine.yml` | (new, deleted after the spike) the runner measurement; kept as `spikes/cpu-engine/runner-workflow.yml` |
 
@@ -97,13 +97,13 @@ CPU models use different quantization and kernels from WebLLM's MLC builds, so t
 
 ## Implementation Record (2026-12-06)
 
-**Outcome:** llama-server pinned to build tag b12359 won, and ADR 0003 (Proposed) asks the owner to accept it so C1 can start. node-llama-cpp lost on install size and control, not on output. Transformers.js lost on both, because its ONNX q4 weights changed Qwen3 0.6B's reply.
+**Outcome:** llama-server pinned to build tag b12359 won, and the owner accepted ADR 0003 on 2026-12-06, so C1 can start. node-llama-cpp lost on install size and control, not on output. Transformers.js lost on both, because its ONNX q4 weights changed Qwen3 0.6B's reply.
 
 **What was built:**
 - `spikes/cpu-engine/`: a comparison with its own pnpm root. It renders each model's raw prompt once from its own chat template, sends the same text to node-llama-cpp 3.22.4, llama-server b12359 (the llama.cpp v1.0.0 commit) and Transformers.js 4.3.2, and runs each case twice with greedy decoding. Five models are pinned to Hugging Face commits and SHA-256 hashes.
 - The results: one 4-vCPU container run, and log extracts of four GitHub-hosted runner runs (47594086389, 47597665061, 47600412497 and 47603044539).
-- The report, `docs/research/cpu-real-model-tests/README.md`, with a 132-row fact-check log.
-- ADR 0003, Proposed: pin llama-server to a llama.cpp build tag and assert on parsed structure.
+- The report, `docs/research/cpu-real-model-tests/README.md`, with a 134-row fact-check log.
+- ADR 0003, accepted on 2026-12-06: pin llama-server to a llama.cpp build tag and assert on parsed structure.
 
 **The BOS correction:** code review found that both llama.cpp engines added a second BOS token to the prompts of LFM2.5 350M and Llama 3.2 1B, whose templates already write one. Commit `1cadd37` fixed the engines and made every run record `promptEvaluated`. The container was rerun and run 4 (47603044539) is the first runner run with one BOS. Runs 1 to 3 stay as records, with their LFM2.5 and Llama 3.2 text marked as affected.
 

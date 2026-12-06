@@ -1,6 +1,6 @@
 # 0003. Run real-model tests on CPU through a pinned llama-server, and assert on parsed structure
 
-- **Status:** Proposed
+- **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-06
 - **Plan:** [build-the-bridge.md, D14](../plans/build-the-bridge.md#4-decisions)
 
