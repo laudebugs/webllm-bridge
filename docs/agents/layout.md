@@ -4,6 +4,9 @@
 
 | Path | What it holds |
 |---|---|
+| `src/` | The library's source; browser and Worker code only, no Node APIs ([ADR 0002](../decisions/0002-typescript-esm-package-on-pnpm.md)) |
+| `test/` | Vitest tests and Node-only test helpers; `test/tsconfig.json` adds Node types |
+| `dist/` | Build output from `make build`; not committed |
 | `docs/` | Everything written down; see [docs/README.md](../README.md) |
 | `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers |
 | `.github/` | Workflows, dependabot, PR and issue templates |

@@ -1,10 +1,13 @@
 # One task entry point. CI runs exactly these targets, so "green locally" means "green in CI".
-# Swap the stubbed targets for your stack's commands (pnpm, cargo, uv, ...) when you start a project.
+# The package's own targets run through pnpm (ADR 0002); `make install` first on a fresh clone.
 
-.PHONY: help check check-docs check-code fmt test todos doctor ci
+.PHONY: help install check check-docs check-code fmt test build todos doctor ci
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
+
+install: ## Install dependencies exactly as the lockfile records them
+	pnpm install --frozen-lockfile
 
 check: check-docs check-code ## Everything CI runs on a pull request
 
@@ -13,15 +16,19 @@ check-docs: ## Todo board, doc index, and fact-check log checks (no network, no 
 	node scripts/check-doc-indexes.mjs
 	node scripts/check-fact-log.mjs
 
-check-code: ## STUB: typecheck + lint + duplication + dead-code for your stack
-	@echo "check-code: not configured yet. Add your stack's gates here (see docs/guidelines/maintainability.md)."
+check-code: ## Type-check src/ and test/, then lint and format-check with Biome
+	pnpm typecheck
+	pnpm lint
 
-fmt: ## STUB: format the code
-	@echo "fmt: not configured yet."
+fmt: ## Format the code with Biome
+	pnpm fmt
 
-test: ## Scaffold script tests; STUB for your stack's tests
+test: ## Scaffold script tests, then the package's Vitest suite
 	node --test scripts/test/*.test.mjs
-	@echo "test: add your stack's tests here."
+	pnpm test
+
+build: ## Compile src/ to dist/
+	pnpm build
 
 todos: ## Print the todo board (derived, never committed)
 	node scripts/check-todos.mjs --board
@@ -30,6 +37,8 @@ doctor: ## Check that required tools are installed
 	@command -v git >/dev/null || (echo "missing: git" && exit 1)
 	@command -v gh  >/dev/null || (echo "missing: gh (GitHub CLI)" && exit 1)
 	@command -v node >/dev/null || (echo "missing: node (needed by scripts/)" && exit 1)
+	@node -e 'const [major] = process.versions.node.split("."); if (Number(major) < 22) { console.error("node " + process.version + " is older than 22 (.nvmrc)"); process.exit(1); }'
+	@command -v pnpm >/dev/null || (echo "missing: pnpm (run: corepack enable)" && exit 1)
 	@echo "ok"
 
 ci: check test ## The whole fast lane locally
