@@ -1,0 +1,2 @@
+# Its own pnpm root, so the spike's WebLLM, Vite and tokenizer packages never enter the package's lockfile.
+packages: []

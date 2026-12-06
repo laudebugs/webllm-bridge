@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>S2 raw-prompt spike</title>
+  </head>
+  <body>
+    <h1>WebLLM raw-prompt spike</h1>
+    <p>Loads each model in turn (about 1 to 2 GB each on first run), compares WebLLM's tokenization of raw prompts with
+      the official tokenizer, and compares the raw and chat paths. Add <code>?models=&lt;id&gt;,&lt;id&gt;</code> to
+      run a subset.</p>
+    <p id="status">Starting…</p>
+    <pre id="log"></pre>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
