@@ -43,13 +43,13 @@ export interface EngineUsage {
   readonly completionTokens: number;
 }
 
-/**
- * One event of a generation: any number of `text` events, then exactly one `done` event. `"stop"` means the model
- * ended its turn or wrote a stop string, and `"length"` means it hit `maxTokens`.
- */
+/** Why a generation ended: `"stop"` when the model ended its turn or wrote a stop string, `"length"` at `maxTokens`. */
+export type EngineFinishReason = "stop" | "length";
+
+/** One event of a generation: any number of `text` events, then exactly one `done` event. */
 export type EngineEvent =
   | { readonly type: "text"; readonly text: string }
-  | { readonly type: "done"; readonly finishReason: "stop" | "length"; readonly usage: EngineUsage };
+  | { readonly type: "done"; readonly finishReason: EngineFinishReason; readonly usage: EngineUsage };
 
 /** What an engine can do, so the bridge can choose a strategy that the engine supports. */
 export interface EngineCapabilities {
@@ -68,7 +68,8 @@ export interface Engine {
   readonly capabilities: EngineCapabilities;
   /**
    * Generates from one input. Aborting `signal` stops the generation, and the iterator then throws a `BridgeError`
-   * of kind `"aborted"`. An engine runs one generation at a time; the caller queues the rest.
+   * of kind `"aborted"`. Ending the iteration early, with `break` or `return()`, also stops the generation and frees
+   * the engine. An engine runs one generation at a time; the caller queues the rest.
    */
   generate(input: EngineInput, signal?: AbortSignal): AsyncIterable<EngineEvent>;
 }

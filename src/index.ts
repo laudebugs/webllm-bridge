@@ -7,6 +7,7 @@ export type {
   EngineCapabilities,
   EngineConstraint,
   EngineEvent,
+  EngineFinishReason,
   EngineInput,
   EngineMessage,
   EngineUsage,
@@ -15,7 +16,9 @@ export type {
 export { BridgeError, type BridgeErrorKind } from "./errors.js";
 export type {
   ChatCompletion,
+  ChatCompletionChoice,
   ChatCompletionChunk,
+  ChatCompletionChunkChoice,
   ChatCompletionMessage,
   ChatContent,
   ChatContentPart,

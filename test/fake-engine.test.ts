@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EngineEvent, EngineInput } from "../src/index.js";
+import type { EngineCapabilities, EngineEvent, EngineInput } from "../src/index.js";
 import { BridgeError } from "../src/index.js";
 import { FakeEngine } from "../src/testing/index.js";
 
@@ -42,7 +42,16 @@ describe("FakeEngine", () => {
     expect(textOf(events)).toEqual(["a", "😀", "b"]);
   });
 
-  it("ends with one done event that finishes with stop and counts one token per delta", async () => {
+  it("ends with exactly one done event", async () => {
+    const engine = new FakeEngine({ outputs: ["abcdef"] });
+
+    const events = await collect(engine.generate(chatInput));
+
+    expect(events.filter((event) => event.type === "done")).toHaveLength(1);
+    expect(events.at(-1)?.type).toBe("done");
+  });
+
+  it("finishes with stop and counts one completion token per text event by default", async () => {
     const engine = new FakeEngine({ outputs: ["abcdef"], deltaSize: 4 });
 
     const events = await collect(engine.generate(chatInput));
@@ -52,7 +61,6 @@ describe("FakeEngine", () => {
       finishReason: "stop",
       usage: { promptTokens: 0, completionTokens: 2 },
     });
-    expect(events.filter((event) => event.type === "done")).toHaveLength(1);
   });
 
   it("reports a scripted length finish and scripted usage on the done event", async () => {
@@ -87,22 +95,22 @@ describe("FakeEngine", () => {
   it("stops and throws an aborted BridgeError when aborted mid-stream", async () => {
     const engine = new FakeEngine({ outputs: ["abcdef"], deltaSize: 1 });
     const controller = new AbortController();
+    const cancelReason = new Error("user cancelled");
     const received: string[] = [];
 
-    const run = async () => {
+    // Abort after the first text event, as a caller cancelling mid-reply would.
+    const consume = async () => {
       for await (const event of engine.generate(chatInput, controller.signal)) {
         if (event.type === "text") {
           received.push(event.text);
-          controller.abort(new Error("user cancelled"));
+          controller.abort(cancelReason);
         }
       }
     };
 
-    const error = await run().catch((caught: unknown) => caught);
-    expect(error).toBeInstanceOf(BridgeError);
-    expect((error as BridgeError).kind).toBe("aborted");
-    expect((error as BridgeError).cause).toEqual(new Error("user cancelled"));
+    await expect(consume()).rejects.toMatchObject({ name: "BridgeError", kind: "aborted", cause: cancelReason });
     expect(received).toEqual(["a"]);
+    expect(engine.runs.map((run) => run.outcome)).toEqual(["aborted"]);
   });
 
   it("throws an aborted BridgeError before any text when the signal is already aborted", async () => {
@@ -119,9 +127,57 @@ describe("FakeEngine", () => {
     await collect(engine.generate(chatInput));
 
     await expect(collect(engine.generate(chatInput))).rejects.toThrow(
-      "FakeEngine has no scripted output for call 2; it was given 1",
+      "FakeEngine has no scripted output for call 2; its script holds 1",
     );
     expect(engine.inputs).toHaveLength(2);
+  });
+
+  it("records each input and takes its output when generate is called, before iteration", async () => {
+    const engine = new FakeEngine({ outputs: ["first", "second"], deltaSize: 10 });
+    const secondInput: EngineInput = { kind: "prompt", prompt: "second" };
+
+    const firstStream = engine.generate(chatInput);
+    const secondStream = engine.generate(secondInput);
+
+    expect(engine.inputs).toEqual([chatInput, secondInput]);
+    expect(textOf(await collect(secondStream))).toEqual(["second"]);
+    expect(textOf(await collect(firstStream))).toEqual(["first"]);
+  });
+
+  it("rejects a raw prompt when its capabilities exclude raw prompts", async () => {
+    const capabilities: EngineCapabilities = { constraints: [], rawPrompt: false, contextWindow: 2048 };
+    const engine = new FakeEngine({ outputs: ["unused"], capabilities });
+
+    await expect(collect(engine.generate({ kind: "prompt", prompt: "hi" }))).rejects.toMatchObject({
+      name: "BridgeError",
+      kind: "engine",
+    });
+    expect(engine.runs.map((run) => run.outcome)).toEqual(["failed"]);
+  });
+
+  it("rejects a constraint kind its capabilities exclude with a grammar-init error", async () => {
+    const capabilities: EngineCapabilities = { constraints: ["json_schema"], rawPrompt: true, contextWindow: 2048 };
+    const engine = new FakeEngine({ outputs: ["unused"], capabilities });
+    const input: EngineInput = { ...chatInput, constraint: { kind: "regex", source: "a+" } };
+
+    await expect(collect(engine.generate(input))).rejects.toMatchObject({
+      name: "BridgeError",
+      kind: "grammar-init",
+    });
+  });
+
+  it("records each run's outcome: done, stopped early, or still pending", async () => {
+    const engine = new FakeEngine({ outputs: ["abc", "abcdef", "xyz"], deltaSize: 1 });
+
+    await collect(engine.generate(chatInput));
+    for await (const event of engine.generate(chatInput)) {
+      if (event.type === "text") {
+        break;
+      }
+    }
+    engine.generate(chatInput);
+
+    expect(engine.runs.map((run) => run.outcome)).toEqual(["done", "stopped-early", "pending"]);
   });
 
   it("rejects a delta size that is not a positive integer", () => {

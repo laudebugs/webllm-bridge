@@ -1,11 +1,18 @@
-import type { Engine, EngineCapabilities, EngineEvent, EngineInput, EngineUsage } from "../engine.js";
+import type {
+  Engine,
+  EngineCapabilities,
+  EngineEvent,
+  EngineFinishReason,
+  EngineInput,
+  EngineUsage,
+} from "../engine.js";
 import { BridgeError } from "../errors.js";
 
 /** One scripted generation: the text the fake model writes, and optionally how it ends and what it reports. */
 export interface FakeOutput {
   readonly text: string;
   /** Defaults to `"stop"`. */
-  readonly finishReason?: "stop" | "length";
+  readonly finishReason?: EngineFinishReason;
   /** Defaults to 0 prompt tokens and one completion token per `text` event. */
   readonly usage?: EngineUsage;
 }
@@ -22,6 +29,19 @@ export interface FakeEngineOptions {
   readonly capabilities?: EngineCapabilities;
 }
 
+/**
+ * How one `generate` call has ended so far: `"pending"` until its iteration finishes, `"done"` after the done event,
+ * `"aborted"` when its signal stopped it, `"stopped-early"` when the consumer ended the iteration first, and
+ * `"failed"` when it threw for any other reason.
+ */
+export type FakeRunOutcome = "pending" | "done" | "aborted" | "stopped-early" | "failed";
+
+/** One `generate` call: the input it was given and how it ended. */
+export interface FakeRun {
+  readonly input: EngineInput;
+  readonly outcome: FakeRunOutcome;
+}
+
 const DEFAULT_DELTA_SIZE = 4;
 
 const DEFAULT_CAPABILITIES: EngineCapabilities = {
@@ -32,15 +52,16 @@ const DEFAULT_CAPABILITIES: EngineCapabilities = {
 
 /**
  * An engine that replays scripted outputs instead of running a model, so tests run offline and deterministically.
- * Each `generate` call takes the next scripted output and records the input it was given, which tests read from
- * `inputs`. It does not enforce constraints, stop strings or `maxTokens`: it writes exactly what the script says.
+ * Each `generate` call records its input and takes the next scripted output at once, before iteration starts, so the
+ * script is consumed in call order. It rejects inputs its capabilities exclude, as a real engine would, but it does
+ * not enforce constraints, stop strings or `maxTokens`: it writes exactly what the script says.
  */
 export class FakeEngine implements Engine {
   readonly id: string;
   readonly capabilities: EngineCapabilities;
   readonly #outputs: readonly FakeOutput[];
   readonly #deltaSize: number;
-  readonly #inputs: EngineInput[] = [];
+  readonly #runs: { input: EngineInput; outcome: FakeRunOutcome }[] = [];
 
   constructor(options: FakeEngineOptions) {
     const deltaSize = options.deltaSize ?? DEFAULT_DELTA_SIZE;
@@ -55,32 +76,71 @@ export class FakeEngine implements Engine {
 
   /** Every input `generate` has received, in call order. */
   get inputs(): readonly EngineInput[] {
-    return this.#inputs;
+    return this.#runs.map((run) => run.input);
   }
 
-  /** Records the input, then replays the next scripted output as text events and one done event. */
-  async *generate(input: EngineInput, signal?: AbortSignal): AsyncGenerator<EngineEvent> {
-    this.#inputs.push(input);
-    const callNumber = this.#inputs.length;
-    const output = this.#outputs[callNumber - 1];
-    if (output === undefined) {
-      throw new BridgeError(
-        "engine",
-        `FakeEngine has no scripted output for call ${callNumber}; it was given ${this.#outputs.length}`,
-      );
-    }
+  /** Every `generate` call, in call order, with how it has ended so far. */
+  get runs(): readonly FakeRun[] {
+    return this.#runs.map((run) => ({ ...run }));
+  }
 
-    const deltas = splitIntoDeltas(output.text, this.#deltaSize);
-    for (const text of deltas) {
+  /**
+   * Records the input and takes the next scripted output now; iterating the result replays that output as text
+   * events and one done event. Errors, including an exhausted script, surface when iteration starts.
+   */
+  generate(input: EngineInput, signal?: AbortSignal): AsyncIterable<EngineEvent> {
+    const run = { input, outcome: "pending" as FakeRunOutcome };
+    this.#runs.push(run);
+    const callNumber = this.#runs.length;
+    const output = this.#outputs[callNumber - 1];
+    return this.#replay(run, callNumber, output, signal);
+  }
+
+  async *#replay(
+    run: { input: EngineInput; outcome: FakeRunOutcome },
+    callNumber: number,
+    output: FakeOutput | undefined,
+    signal: AbortSignal | undefined,
+  ): AsyncGenerator<EngineEvent> {
+    try {
+      this.#checkSupported(run.input);
+      if (output === undefined) {
+        throw new BridgeError(
+          "engine",
+          `FakeEngine has no scripted output for call ${callNumber}; its script holds ${this.#outputs.length}`,
+        );
+      }
+      const deltas = splitIntoDeltas(output.text, this.#deltaSize);
+      for (const text of deltas) {
+        throwIfAborted(signal);
+        yield { type: "text", text };
+      }
       throwIfAborted(signal);
-      yield { type: "text", text };
+      run.outcome = "done";
+      yield {
+        type: "done",
+        finishReason: output.finishReason ?? "stop",
+        usage: output.usage ?? { promptTokens: 0, completionTokens: deltas.length },
+      };
+    } catch (error) {
+      run.outcome = error instanceof BridgeError && error.kind === "aborted" ? "aborted" : "failed";
+      throw error;
+    } finally {
+      // Reached with the outcome still pending only when the consumer stopped iterating before the done event.
+      if (run.outcome === "pending") {
+        run.outcome = "stopped-early";
+      }
     }
-    throwIfAborted(signal);
-    yield {
-      type: "done",
-      finishReason: output.finishReason ?? "stop",
-      usage: output.usage ?? { promptTokens: 0, completionTokens: deltas.length },
-    };
+  }
+
+  #checkSupported(input: EngineInput): void {
+    if (input.kind === "prompt" && !this.capabilities.rawPrompt) {
+      throw new BridgeError("engine", `FakeEngine "${this.id}" does not take a raw prompt`);
+    }
+    const constraint = input.constraint;
+    if (constraint !== undefined && !this.capabilities.constraints.includes(constraint.kind)) {
+      throw new BridgeError("grammar-init", `FakeEngine "${this.id}" does not support ${constraint.kind} constraints`);
+    }
   }
 }
 

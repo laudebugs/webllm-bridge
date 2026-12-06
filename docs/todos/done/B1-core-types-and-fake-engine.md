@@ -102,16 +102,18 @@ The engine interface may need a change once B9 meets WebLLM; that is expected, a
 
 **What was built:**
 - `src/wire.ts`: the Chat Completions request, response, chunk and error-body types. The message, tool and `response_format` types come from buildanagent's `apps/manual/src/playground/local-model/types.ts` under MIT. `tool_choice` (including the named and `allowed_tools` forms), `parallel_tool_calls`, `stop` and the response, chunk and error shapes are new, and were checked against openai-node 7.71.0's declarations.
-- `src/engine.ts`: `Engine`, `EngineInput` (chat messages or a raw prompt, with generation options and an optional constraint), `EngineEvent` (text events, then one `done` event with the finish reason and usage), `EngineCapabilities` and `ConstraintKind`.
+- `src/engine.ts`: `Engine`, `EngineInput` (chat messages or a raw prompt, with generation options and an optional constraint), `EngineEvent` (text events, then one `done` event with the finish reason and usage), `EngineFinishReason`, `EngineCapabilities` and `ConstraintKind`. The `Engine` docs say that ending the iteration early stops the generation and frees the engine.
 - `src/errors.ts`: `BridgeError` with the seven kinds.
 - `src/testing/`: `FakeEngine`, exported as `webllm-bridge/testing` through a new `./testing` entry in `package.json`.
-- `test/fake-engine.test.ts`: 13 tests, 12 for `FakeEngine` and one for `BridgeError`.
+- `test/fake-engine.test.ts`: 18 tests, 17 for `FakeEngine` and one for `BridgeError`.
 
 **Deviations from the sketch:**
 - `EngineInput` carries `maxTokens`, `temperature` and `stop` as well as the constraint, because an engine cannot generate without them.
 - A constraint is `{ kind, source }`, where `source` is the text form the engine takes for that kind.
 - `allowed_tools` entries are typed as open objects, as openai-node types them, not as named functions.
 - The fake engine counts code points when it splits text, so no delta splits a surrogate pair. Its default usage is 0 prompt tokens and one completion token per delta.
+- The fake engine records each input and takes its scripted output when `generate` is called, not when iteration starts, so two streams opened together get their outputs in call order. Its `runs` getter reports how each call ended: `pending`, `done`, `aborted`, `stopped-early` or `failed`.
+- The fake engine rejects what its capabilities exclude, as a real engine would: a raw prompt without `rawPrompt` throws a `BridgeError` of kind `engine`, and an unsupported constraint kind throws one of kind `grammar-init`.
 
 **Checked locally:** `make check` and `make test` pass. A build serves both `webllm-bridge` and `webllm-bridge/testing` through the package's exports, and `FakeEngine` replays through the built files.
 

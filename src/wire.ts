@@ -11,7 +11,7 @@ export interface ChatTool {
     readonly name: string;
     readonly description?: string;
     readonly parameters?: JsonObject;
-    readonly strict?: boolean;
+    readonly strict?: boolean | null;
   };
 }
 
@@ -117,6 +117,14 @@ export interface ChatCompletionMessage {
   readonly refusal: string | null;
 }
 
+/** One choice of a non-streamed completion. */
+export interface ChatCompletionChoice {
+  readonly index: number;
+  readonly message: ChatCompletionMessage;
+  readonly finish_reason: ChatFinishReason;
+  readonly logprobs: null;
+}
+
 /** A non-streamed completion, the body of a response to a request without `stream`. */
 export interface ChatCompletion {
   readonly id: string;
@@ -124,18 +132,14 @@ export interface ChatCompletion {
   /** Unix time in seconds. */
   readonly created: number;
   readonly model: string;
-  readonly choices: readonly {
-    readonly index: number;
-    readonly message: ChatCompletionMessage;
-    readonly finish_reason: ChatFinishReason;
-    readonly logprobs: null;
-  }[];
+  readonly choices: readonly ChatCompletionChoice[];
   readonly usage?: ChatUsage;
 }
 
 /**
- * One piece of a streamed tool call. Clients join the pieces by `index`: the first piece of a call carries its `id`
- * and `function.name`, and later pieces add fragments of `function.arguments`.
+ * One piece of a streamed tool call. Clients join the pieces by `index`. The first piece of a call must carry its
+ * `id`, `type: "function"` and `function.name`, because openai-node's stream helper throws on a call with no `type`;
+ * later pieces add fragments of `function.arguments`.
  */
 export interface ChatToolCallDelta {
   readonly index: number;
@@ -144,7 +148,23 @@ export interface ChatToolCallDelta {
   readonly function?: { readonly name?: string; readonly arguments?: string };
 }
 
-/** One server-sent chunk of a streamed completion. */
+/** One choice of a streamed chunk: a piece of the reply, and the finish reason in the chunk that ends it. */
+export interface ChatCompletionChunkChoice {
+  readonly index: number;
+  readonly delta: {
+    readonly role?: "assistant";
+    readonly content?: string | null;
+    readonly tool_calls?: readonly ChatToolCallDelta[];
+  };
+  /** Null in every chunk but the one that ends the choice. */
+  readonly finish_reason: ChatFinishReason | null;
+  readonly logprobs: null;
+}
+
+/**
+ * One server-sent chunk of a streamed completion. The first chunk of each choice must carry `delta.role`, because
+ * openai-node's stream helper throws on a choice with no role.
+ */
 export interface ChatCompletionChunk {
   readonly id: string;
   readonly object: "chat.completion.chunk";
@@ -152,17 +172,7 @@ export interface ChatCompletionChunk {
   readonly created: number;
   readonly model: string;
   /** Empty in the final usage chunk that `stream_options.include_usage` asks for. */
-  readonly choices: readonly {
-    readonly index: number;
-    readonly delta: {
-      readonly role?: "assistant";
-      readonly content?: string | null;
-      readonly tool_calls?: readonly ChatToolCallDelta[];
-    };
-    /** Null in every chunk but the one that ends the choice. */
-    readonly finish_reason: ChatFinishReason | null;
-    readonly logprobs: null;
-  }[];
+  readonly choices: readonly ChatCompletionChunkChoice[];
   /** Set only in the final usage chunk. */
   readonly usage?: ChatUsage | null;
 }

@@ -45,7 +45,7 @@ The request planner turns one OpenAI request into one engine call and turns the 
 ## Steps
 
 - [ ] Write `plan()` for each tool choice.
-- [ ] Write `translate()` producing the openai-node chunk shape: first piece carries `id` and `function.name`, later pieces carry `function.arguments` fragments, then `finish_reason: "tool_calls"`.
+- [ ] Write `translate()` producing the openai-node chunk shape: the first chunk of the choice carries `role: "assistant"`, the first piece of each call carries `id`, `type: "function"` and `function.name`, later pieces carry `function.arguments` fragments, then `finish_reason: "tool_calls"`. openai-node's stream helper throws without the role or the type.
 - [ ] Write id minting and result mapping.
 - [ ] Write the `response_format` rule.
 
