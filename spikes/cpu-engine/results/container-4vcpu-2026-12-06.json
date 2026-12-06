@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-06T01:33:38.382Z",
+  "date": "2026-12-06T03:20:59.555Z",
   "host": {
     "node": "v22.23.5",
     "cpus": 4,
@@ -12,7 +12,7 @@
       "id": "qwen3-0.6b",
       "licence": "apache-2.0",
       "download": {
-        "path": "/tmp/claude-0/s/022620979261/scratchpad/models/Qwen3-0.6B-Q4_K_M.gguf",
+        "file": "Qwen3-0.6B-Q4_K_M.gguf",
         "downloadMs": 0,
         "cached": true
       },
@@ -29,7 +29,13 @@
       "engines": [
         {
           "engine": "node-llama-cpp",
-          "loadMs": 979,
+          "info": {
+            "buildType": "prebuilt",
+            "cpuMathCores": 4,
+            "maxThreads": 4,
+            "systemInfo": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | AMX_INT8 = 1 | LLAMAFILE = 1 | REPACK = 1 | "
+          },
+          "loadMs": 1067,
           "cases": [
             {
               "id": "call",
@@ -47,17 +53,19 @@
                 151644, 77091, 198, 151667, 271, 151668, 271
               ],
               "identical": true,
-              "tokensPerSecond": 29.7,
+              "endToEndTokensPerSecond": 26.7,
               "runs": [
                 {
                   "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
                   "tokens": 19,
-                  "ms": 805
+                  "promptEvaluated": 169,
+                  "ms": 881
                 },
                 {
                   "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
                   "tokens": 19,
-                  "ms": 640
+                  "promptEvaluated": 169,
+                  "ms": 713
                 }
               ]
             },
@@ -77,17 +85,19 @@
                 1172, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271
               ],
               "identical": true,
-              "tokensPerSecond": 4,
+              "endToEndTokensPerSecond": 3.6,
               "runs": [
                 {
                   "text": "4",
                   "tokens": 1,
-                  "ms": 263
+                  "promptEvaluated": 174,
+                  "ms": 286
                 },
                 {
                   "text": "4",
                   "tokens": 1,
-                  "ms": 251
+                  "promptEvaluated": 174,
+                  "ms": 281
                 }
               ]
             }
@@ -95,7 +105,7 @@
         },
         {
           "engine": "llama-server",
-          "loadMs": 830,
+          "loadMs": 930,
           "cases": [
             {
               "id": "call",
@@ -113,17 +123,19 @@
                 151644, 77091, 198, 151667, 271, 151668, 271
               ],
               "identical": true,
-              "tokensPerSecond": 31.7,
+              "endToEndTokensPerSecond": 24.8,
               "runs": [
                 {
                   "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
                   "tokens": 20,
-                  "ms": 668
+                  "promptEvaluated": 169,
+                  "ms": 744
                 },
                 {
                   "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
                   "tokens": 20,
-                  "ms": 632
+                  "promptEvaluated": 169,
+                  "ms": 806
                 }
               ]
             },
@@ -143,17 +155,19 @@
                 1172, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271
               ],
               "identical": true,
-              "tokensPerSecond": 7.7,
+              "endToEndTokensPerSecond": 6.2,
               "runs": [
                 {
                   "text": "4",
                   "tokens": 2,
-                  "ms": 264
+                  "promptEvaluated": 174,
+                  "ms": 293
                 },
                 {
                   "text": "4",
                   "tokens": 2,
-                  "ms": 261
+                  "promptEvaluated": 174,
+                  "ms": 322
                 }
               ]
             }
@@ -161,7 +175,7 @@
         },
         {
           "engine": "transformers.js",
-          "loadMs": 13545,
+          "loadMs": 4500,
           "cases": [
             {
               "id": "call",
@@ -179,17 +193,19 @@
                 151644, 77091, 198, 151667, 271, 151668, 271
               ],
               "identical": true,
-              "tokensPerSecond": 9.5,
+              "endToEndTokensPerSecond": 8.5,
               "runs": [
                 {
                   "text": "The weather in Paris right now is sunny with a light breeze.",
                   "tokens": 14,
-                  "ms": 1566
+                  "promptEvaluated": 169,
+                  "ms": 1713
                 },
                 {
                   "text": "The weather in Paris right now is sunny with a light breeze.",
                   "tokens": 14,
-                  "ms": 1475
+                  "promptEvaluated": 169,
+                  "ms": 1640
                 }
               ]
             },
@@ -209,17 +225,19 @@
                 1172, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271
               ],
               "identical": true,
-              "tokensPerSecond": 7.7,
+              "endToEndTokensPerSecond": 7.5,
               "runs": [
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 8,
-                  "ms": 995
+                  "promptEvaluated": 174,
+                  "ms": 1114
                 },
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 8,
-                  "ms": 1043
+                  "promptEvaluated": 174,
+                  "ms": 1067
                 }
               ]
             }
@@ -231,7 +249,7 @@
       "id": "qwen3.5-0.8b",
       "licence": "apache-2.0",
       "download": {
-        "path": "/tmp/claude-0/s/022620979261/scratchpad/models/Qwen3.5-0.8B-Q4_K_M.gguf",
+        "file": "Qwen3.5-0.8B-Q4_K_M.gguf",
         "downloadMs": 0,
         "cached": true
       },
@@ -248,7 +266,13 @@
       "engines": [
         {
           "engine": "node-llama-cpp",
-          "loadMs": 1271,
+          "info": {
+            "buildType": "prebuilt",
+            "cpuMathCores": 4,
+            "maxThreads": 4,
+            "systemInfo": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | AMX_INT8 = 1 | LLAMAFILE = 1 | REPACK = 1 | "
+          },
+          "loadMs": 1204,
           "cases": [
             {
               "id": "call",
@@ -272,17 +296,19 @@
                 248045, 74455, 198, 248068, 271, 248069, 271
               ],
               "identical": true,
-              "tokensPerSecond": 18.9,
+              "endToEndTokensPerSecond": 19.1,
               "runs": [
                 {
                   "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>",
                   "tokens": 25,
-                  "ms": 1358
+                  "promptEvaluated": 288,
+                  "ms": 1338
                 },
                 {
                   "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>",
                   "tokens": 25,
-                  "ms": 1321
+                  "promptEvaluated": 288,
+                  "ms": 1308
                 }
               ]
             },
@@ -308,17 +334,19 @@
                 1132, 13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
               ],
               "identical": true,
-              "tokensPerSecond": 1.6,
+              "endToEndTokensPerSecond": 1.6,
               "runs": [
                 {
                   "text": "4",
                   "tokens": 1,
-                  "ms": 608
+                  "promptEvaluated": 293,
+                  "ms": 623
                 },
                 {
                   "text": "4",
                   "tokens": 1,
-                  "ms": 626
+                  "promptEvaluated": 293,
+                  "ms": 617
                 }
               ]
             }
@@ -326,7 +354,7 @@
         },
         {
           "engine": "llama-server",
-          "loadMs": 943,
+          "loadMs": 944,
           "cases": [
             {
               "id": "call",
@@ -350,17 +378,19 @@
                 248045, 74455, 198, 248068, 271, 248069, 271
               ],
               "identical": true,
-              "tokensPerSecond": 17.1,
+              "endToEndTokensPerSecond": 21.3,
               "runs": [
                 {
                   "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>",
                   "tokens": 26,
-                  "ms": 1313
+                  "promptEvaluated": 288,
+                  "ms": 1273
                 },
                 {
                   "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>",
                   "tokens": 26,
-                  "ms": 1519
+                  "promptEvaluated": 288,
+                  "ms": 1223
                 }
               ]
             },
@@ -386,17 +416,19 @@
                 1132, 13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
               ],
               "identical": true,
-              "tokensPerSecond": 2.3,
+              "endToEndTokensPerSecond": 2.9,
               "runs": [
                 {
                   "text": "4",
                   "tokens": 2,
-                  "ms": 735
+                  "promptEvaluated": 293,
+                  "ms": 613
                 },
                 {
                   "text": "4",
                   "tokens": 2,
-                  "ms": 858
+                  "promptEvaluated": 293,
+                  "ms": 681
                 }
               ]
             }
@@ -404,7 +436,7 @@
         },
         {
           "engine": "transformers.js",
-          "loadMs": 7262,
+          "loadMs": 1195,
           "cases": [
             {
               "id": "call",
@@ -428,17 +460,19 @@
                 248045, 74455, 198, 248068, 271, 248069, 271
               ],
               "identical": true,
-              "tokensPerSecond": 11.8,
+              "endToEndTokensPerSecond": 10.8,
               "runs": [
                 {
                   "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>\n",
                   "tokens": 28,
-                  "ms": 2713
+                  "promptEvaluated": 288,
+                  "ms": 2546
                 },
                 {
                   "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>\n",
                   "tokens": 28,
-                  "ms": 2377
+                  "promptEvaluated": 288,
+                  "ms": 2597
                 }
               ]
             },
@@ -464,17 +498,19 @@
                 1132, 13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
               ],
               "identical": true,
-              "tokensPerSecond": 4.5,
+              "endToEndTokensPerSecond": 4.1,
               "runs": [
                 {
                   "text": "4\n",
                   "tokens": 4,
-                  "ms": 1013
+                  "promptEvaluated": 293,
+                  "ms": 994
                 },
                 {
                   "text": "4\n",
                   "tokens": 4,
-                  "ms": 893
+                  "promptEvaluated": 293,
+                  "ms": 987
                 }
               ]
             }
@@ -486,7 +522,7 @@
       "id": "smollm2-360m",
       "licence": "apache-2.0",
       "download": {
-        "path": "/tmp/claude-0/s/022620979261/scratchpad/models/SmolLM2-360M-Instruct-Q4_K_M.gguf",
+        "file": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
         "downloadMs": 0,
         "cached": true
       },
@@ -503,7 +539,13 @@
       "engines": [
         {
           "engine": "node-llama-cpp",
-          "loadMs": 329,
+          "info": {
+            "buildType": "prebuilt",
+            "cpuMathCores": 4,
+            "maxThreads": 4,
+            "systemInfo": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | AMX_INT8 = 1 | LLAMAFILE = 1 | REPACK = 1 | "
+          },
+          "loadMs": 353,
           "cases": [
             {
               "id": "call",
@@ -513,17 +555,19 @@
                 8182, 2, 198, 1, 4093, 198, 1780, 314, 260, 3947, 281, 7042, 1048, 1209, 47, 2, 198, 1, 520, 9531, 198
               ],
               "identical": true,
-              "tokensPerSecond": 59.1,
+              "endToEndTokensPerSecond": 56.6,
               "runs": [
                 {
                   "text": "I'm sorry, as an AI, I don't have real-time access to current weather data. I can provide general information about the weather in Paris, such as temperature, humidity, and precipitation.",
                   "tokens": 41,
-                  "ms": 712
+                  "promptEvaluated": 39,
+                  "ms": 751
                 },
                 {
                   "text": "I'm sorry, as an AI, I don't have real-time access to current weather data. I can provide general information about the weather in Paris, such as temperature, humidity, and precipitation.",
                   "tokens": 41,
-                  "ms": 694
+                  "promptEvaluated": 39,
+                  "ms": 724
                 }
               ]
             },
@@ -536,17 +580,19 @@
                 2, 198, 1, 520, 9531, 198
               ],
               "identical": true,
-              "tokensPerSecond": 34.7,
+              "endToEndTokensPerSecond": 30.5,
               "runs": [
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 7,
-                  "ms": 209
+                  "promptEvaluated": 45,
+                  "ms": 228
                 },
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 7,
-                  "ms": 202
+                  "promptEvaluated": 45,
+                  "ms": 230
                 }
               ]
             }
@@ -554,7 +600,7 @@
         },
         {
           "engine": "llama-server",
-          "loadMs": 322,
+          "loadMs": 326,
           "cases": [
             {
               "id": "call",
@@ -564,17 +610,19 @@
                 8182, 2, 198, 1, 4093, 198, 1780, 314, 260, 3947, 281, 7042, 1048, 1209, 47, 2, 198, 1, 520, 9531, 198
               ],
               "identical": true,
-              "tokensPerSecond": 67.8,
+              "endToEndTokensPerSecond": 54.3,
               "runs": [
                 {
                   "text": "I'm sorry, as an AI, I don't have real-time access to current weather data. I can provide general information about the weather in Paris, such as temperature, humidity, and precipitation.",
                   "tokens": 42,
-                  "ms": 640
+                  "promptEvaluated": 39,
+                  "ms": 824
                 },
                 {
                   "text": "I'm sorry, as an AI, I don't have real-time access to current weather data. I can provide general information about the weather in Paris, such as temperature, humidity, and precipitation.",
                   "tokens": 42,
-                  "ms": 619
+                  "promptEvaluated": 39,
+                  "ms": 773
                 }
               ]
             },
@@ -587,17 +635,19 @@
                 2, 198, 1, 520, 9531, 198
               ],
               "identical": true,
-              "tokensPerSecond": 36.1,
+              "endToEndTokensPerSecond": 36.4,
               "runs": [
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 8,
-                  "ms": 195
+                  "promptEvaluated": 45,
+                  "ms": 213
                 },
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 8,
-                  "ms": 222
+                  "promptEvaluated": 45,
+                  "ms": 220
                 }
               ]
             }
@@ -605,7 +655,7 @@
         },
         {
           "engine": "transformers.js",
-          "loadMs": 1313,
+          "loadMs": 1478,
           "cases": [
             {
               "id": "call",
@@ -615,17 +665,19 @@
                 8182, 2, 198, 1, 4093, 198, 1780, 314, 260, 3947, 281, 7042, 1048, 1209, 47, 2, 198, 1, 520, 9531, 198
               ],
               "identical": true,
-              "tokensPerSecond": 31.9,
+              "endToEndTokensPerSecond": 32.3,
               "runs": [
                 {
                   "text": "I'm sorry, but as an AI, I don't have real-time access to current weather data. I'm designed to provide information based on historical data and trends, but I'm not able to provide real-time updates. I recommend checking a reliable weather forecasting service or app for the most accurate information.",
                   "tokens": 64,
-                  "ms": 1625
+                  "promptEvaluated": 39,
+                  "ms": 1978
                 },
                 {
                   "text": "I'm sorry, but as an AI, I don't have real-time access to current weather data. I'm designed to provide information based on historical data and trends, but I'm not able to provide real-time updates. I recommend checking a reliable weather forecasting service or app for the most accurate information.",
                   "tokens": 64,
-                  "ms": 2004
+                  "promptEvaluated": 39,
+                  "ms": 1984
                 }
               ]
             },
@@ -638,17 +690,19 @@
                 2, 198, 1, 520, 9531, 198
               ],
               "identical": true,
-              "tokensPerSecond": 30,
+              "endToEndTokensPerSecond": 23.6,
               "runs": [
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 8,
-                  "ms": 278
+                  "promptEvaluated": 45,
+                  "ms": 350
                 },
                 {
                   "text": "2 + 2 = 4",
                   "tokens": 8,
-                  "ms": 266
+                  "promptEvaluated": 45,
+                  "ms": 338
                 }
               ]
             }
@@ -660,7 +714,7 @@
       "id": "lfm2.5-350m",
       "licence": "lfm1.0",
       "download": {
-        "path": "/tmp/claude-0/s/022620979261/scratchpad/models/LFM2.5-350M-Q4_K_M.gguf",
+        "file": "LFM2.5-350M-Q4_K_M.gguf",
         "downloadMs": 0,
         "cached": true
       },
@@ -677,7 +731,13 @@
       "engines": [
         {
           "engine": "node-llama-cpp",
-          "loadMs": 355,
+          "info": {
+            "buildType": "prebuilt",
+            "cpuMathCores": 4,
+            "maxThreads": 4,
+            "systemInfo": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | AMX_INT8 = 1 | LLAMAFILE = 1 | REPACK = 1 | "
+          },
+          "loadMs": 357,
           "cases": [
             {
               "id": "call",
@@ -691,17 +751,19 @@
                 2166, 540, 7, 708, 6, 64015, 708
               ],
               "identical": true,
-              "tokensPerSecond": 64.1,
+              "endToEndTokensPerSecond": 60.7,
               "runs": [
                 {
                   "text": "[get_weather(city=\"Paris\")]",
                   "tokens": 12,
-                  "ms": 234
+                  "promptEvaluated": 95,
+                  "ms": 204
                 },
                 {
                   "text": "[get_weather(city=\"Paris\")]",
                   "tokens": 12,
-                  "ms": 187
+                  "promptEvaluated": 95,
+                  "ms": 198
                 }
               ]
             },
@@ -717,17 +779,19 @@
                 4274, 876, 916, 779, 2080, 1550, 523, 7, 708, 6, 64015, 708
               ],
               "identical": true,
-              "tokensPerSecond": 10.9,
+              "endToEndTokensPerSecond": 39.8,
               "runs": [
                 {
-                  "text": "2",
-                  "tokens": 1,
-                  "ms": 91
+                  "text": "The number is 4.",
+                  "tokens": 6,
+                  "promptEvaluated": 101,
+                  "ms": 145
                 },
                 {
-                  "text": "2",
-                  "tokens": 1,
-                  "ms": 92
+                  "text": "The number is 4.",
+                  "tokens": 6,
+                  "promptEvaluated": 101,
+                  "ms": 151
                 }
               ]
             }
@@ -735,7 +799,7 @@
         },
         {
           "engine": "llama-server",
-          "loadMs": 332,
+          "loadMs": 334,
           "cases": [
             {
               "id": "call",
@@ -749,17 +813,19 @@
                 2166, 540, 7, 708, 6, 64015, 708
               ],
               "identical": true,
-              "tokensPerSecond": 71.2,
+              "endToEndTokensPerSecond": 60.1,
               "runs": [
                 {
                   "text": "[get_weather(city=\"Paris\")]",
                   "tokens": 13,
-                  "ms": 184
+                  "promptEvaluated": 95,
+                  "ms": 203
                 },
                 {
                   "text": "[get_weather(city=\"Paris\")]",
                   "tokens": 13,
-                  "ms": 183
+                  "promptEvaluated": 95,
+                  "ms": 216
                 }
               ]
             },
@@ -775,17 +841,19 @@
                 4274, 876, 916, 779, 2080, 1550, 523, 7, 708, 6, 64015, 708
               ],
               "identical": true,
-              "tokensPerSecond": 20.3,
+              "endToEndTokensPerSecond": 43.6,
               "runs": [
                 {
-                  "text": "2",
-                  "tokens": 2,
-                  "ms": 96
+                  "text": "The number is 4.",
+                  "tokens": 7,
+                  "promptEvaluated": 101,
+                  "ms": 177
                 },
                 {
-                  "text": "2",
-                  "tokens": 2,
-                  "ms": 98
+                  "text": "The number is 4.",
+                  "tokens": 7,
+                  "promptEvaluated": 101,
+                  "ms": 161
                 }
               ]
             }
@@ -793,7 +861,7 @@
         },
         {
           "engine": "transformers.js",
-          "loadMs": 3424,
+          "loadMs": 415,
           "cases": [
             {
               "id": "call",
@@ -807,17 +875,19 @@
                 2166, 540, 7, 708, 6, 64015, 708
               ],
               "identical": true,
-              "tokensPerSecond": 45.5,
+              "endToEndTokensPerSecond": 40.4,
               "runs": [
                 {
                   "text": "[get_weather(city=\"Paris\")]",
                   "tokens": 13,
-                  "ms": 321
+                  "promptEvaluated": 95,
+                  "ms": 352
                 },
                 {
                   "text": "[get_weather(city=\"Paris\")]",
                   "tokens": 13,
-                  "ms": 285
+                  "promptEvaluated": 95,
+                  "ms": 322
                 }
               ]
             },
@@ -833,17 +903,19 @@
                 4274, 876, 916, 779, 2080, 1550, 523, 7, 708, 6, 64015, 708
               ],
               "identical": true,
-              "tokensPerSecond": 32.5,
+              "endToEndTokensPerSecond": 31.5,
               "runs": [
                 {
                   "text": "The number is 4.",
                   "tokens": 7,
-                  "ms": 201
+                  "promptEvaluated": 101,
+                  "ms": 226
                 },
                 {
                   "text": "The number is 4.",
                   "tokens": 7,
-                  "ms": 215
+                  "promptEvaluated": 101,
+                  "ms": 222
                 }
               ]
             }
@@ -855,7 +927,7 @@
       "id": "llama3.2-1b",
       "licence": "llama3.2",
       "download": {
-        "path": "/tmp/claude-0/s/022620979261/scratchpad/models/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+        "file": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
         "downloadMs": 0,
         "cached": true
       },
@@ -872,7 +944,13 @@
       "engines": [
         {
           "engine": "node-llama-cpp",
-          "loadMs": 990,
+          "info": {
+            "buildType": "prebuilt",
+            "cpuMathCores": 4,
+            "maxThreads": 4,
+            "systemInfo": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | AMX_INT8 = 1 | LLAMAFILE = 1 | REPACK = 1 | "
+          },
+          "loadMs": 1135,
           "cases": [
             {
               "id": "call",
@@ -891,17 +969,19 @@
                 128006, 78191, 128007, 271
               ],
               "identical": true,
-              "tokensPerSecond": 15.5,
+              "endToEndTokensPerSecond": 16.2,
               "runs": [
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}",
                   "tokens": 17,
-                  "ms": 1169
+                  "promptEvaluated": 192,
+                  "ms": 1079
                 },
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}",
                   "tokens": 17,
-                  "ms": 1094
+                  "promptEvaluated": 192,
+                  "ms": 1048
                 }
               ]
             },
@@ -922,17 +1002,19 @@
                 1396, 1193, 13, 128009, 128006, 78191, 128007, 271
               ],
               "identical": true,
-              "tokensPerSecond": 27.7,
+              "endToEndTokensPerSecond": 20.8,
               "runs": [
                 {
-                  "text": "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weather for a city.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"city\": {\n                    \"type\": \"string\",\n                    \"description\": \"The city name\"\n                }\n            },\n            \"required\": [\n                \"city\"\n            ]\n        }\n    },\n    \"parameters\": {\n",
-                  "tokens": 96,
-                  "ms": 3804
+                  "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"parameters\": {\"x\": 2, \"y\": 2}}",
+                  "tokens": 40,
+                  "promptEvaluated": 197,
+                  "ms": 1982
                 },
                 {
-                  "text": "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weather for a city.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"city\": {\n                    \"type\": \"string\",\n                    \"description\": \"The city name\"\n                }\n            },\n            \"required\": [\n                \"city\"\n            ]\n        }\n    },\n    \"parameters\": {\n",
-                  "tokens": 96,
-                  "ms": 3465
+                  "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"parameters\": {\"x\": 2, \"y\": 2}}",
+                  "tokens": 40,
+                  "promptEvaluated": 197,
+                  "ms": 1926
                 }
               ]
             }
@@ -940,7 +1022,7 @@
         },
         {
           "engine": "llama-server",
-          "loadMs": 642,
+          "loadMs": 738,
           "cases": [
             {
               "id": "call",
@@ -959,17 +1041,19 @@
                 128006, 78191, 128007, 271
               ],
               "identical": true,
-              "tokensPerSecond": 18.6,
+              "endToEndTokensPerSecond": 17.5,
               "runs": [
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}",
                   "tokens": 18,
-                  "ms": 1013
+                  "promptEvaluated": 192,
+                  "ms": 990
                 },
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}",
                   "tokens": 18,
-                  "ms": 968
+                  "promptEvaluated": 192,
+                  "ms": 1031
                 }
               ]
             },
@@ -990,17 +1074,19 @@
                 1396, 1193, 13, 128009, 128006, 78191, 128007, 271
               ],
               "identical": true,
-              "tokensPerSecond": 28.4,
+              "endToEndTokensPerSecond": 20.7,
               "runs": [
                 {
-                  "text": "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weather for a city.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"city\": {\n                    \"type\": \"string\",\n                    \"description\": \"The city name\"\n                }\n            },\n            \"required\": [\n                \"city\"\n            ]\n        }\n    },\n    \"parameters\": {\n",
-                  "tokens": 96,
-                  "ms": 3506
+                  "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"parameters\": {\"x\": 2, \"y\": 2}}",
+                  "tokens": 41,
+                  "promptEvaluated": 197,
+                  "ms": 1926
                 },
                 {
-                  "text": "{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the current weather for a city.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"city\": {\n                    \"type\": \"string\",\n                    \"description\": \"The city name\"\n                }\n            },\n            \"required\": [\n                \"city\"\n            ]\n        }\n    },\n    \"parameters\": {\n",
-                  "tokens": 96,
-                  "ms": 3375
+                  "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"parameters\": {\"x\": 2, \"y\": 2}}",
+                  "tokens": 41,
+                  "promptEvaluated": 197,
+                  "ms": 1978
                 }
               ]
             }
@@ -1008,7 +1094,7 @@
         },
         {
           "engine": "transformers.js",
-          "loadMs": 20539,
+          "loadMs": 5634,
           "cases": [
             {
               "id": "call",
@@ -1027,17 +1113,19 @@
                 128006, 78191, 128007, 271
               ],
               "identical": true,
-              "tokensPerSecond": 7.9,
+              "endToEndTokensPerSecond": 8.1,
               "runs": [
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}",
                   "tokens": 18,
-                  "ms": 2106
+                  "promptEvaluated": 192,
+                  "ms": 2235
                 },
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}",
                   "tokens": 18,
-                  "ms": 2274
+                  "promptEvaluated": 192,
+                  "ms": 2228
                 }
               ]
             },
@@ -1058,17 +1146,19 @@
                 1396, 1193, 13, 128009, 128006, 78191, 128007, 271
               ],
               "identical": true,
-              "tokensPerSecond": 8.1,
+              "endToEndTokensPerSecond": 7.9,
               "runs": [
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}",
                   "tokens": 19,
-                  "ms": 2333
+                  "promptEvaluated": 197,
+                  "ms": 2244
                 },
                 {
                   "text": "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}",
                   "tokens": 19,
-                  "ms": 2336
+                  "promptEvaluated": 197,
+                  "ms": 2397
                 }
               ]
             }

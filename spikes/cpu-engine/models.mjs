@@ -1,6 +1,6 @@
-// The five models S3 measures, each pinned to a Hugging Face commit so a rerun loads the same bytes.
+// The models this spike measures, each pinned to a Hugging Face commit so a rerun loads the same bytes.
 // `gguf` feeds node-llama-cpp and llama-server; `onnx` feeds Transformers.js and also supplies the
-// chat template every engine's raw prompt is rendered from, so all three engines see identical text.
+// chat template every engine's raw prompt is rendered from, so every engine sees identical text.
 export const MODELS = [
   {
     id: "qwen3-0.6b",
@@ -60,7 +60,8 @@ export const MODELS = [
       sha256: "6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83",
     },
     onnx: { repo: "onnx-community/Llama-3.2-1B-Instruct-ONNX", revision: "82ac69368916173bad498ad390290faab92d4fb0" },
-    templateArgs: {},
+    // The template writes today's date into the system prompt; a fixed date keeps the prompt reproducible.
+    templateArgs: { date_string: "06 Dec 2026" },
   },
 ];
 

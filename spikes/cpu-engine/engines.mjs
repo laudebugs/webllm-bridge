@@ -1,8 +1,16 @@
-// One adapter per candidate engine. Each takes the same raw prompt text and decodes greedily,
+// One adapter per candidate engine. Every engine is given the same raw prompt text and decodes greedily,
 // so differences in output come from the engine, not from sampling or prompt rendering.
+//
+// Adapter shape, shared by all three:
+//   { name, info?, load(modelSource) -> Loaded, close() }
+//   Loaded = { loadMs, promptTokens(text) -> ids | Promise<ids>, generate(text, maxTokens) -> Promise<Generation>, close() }
+//   Generation = { text, tokens, promptEvaluated, ms }
+// `modelSource` is a local GGUF path for the two llama.cpp engines and `{ repo, revision }` for Transformers.js.
+// `promptEvaluated` is how many prompt tokens the engine actually ran, so a doubled BOS token shows up in the results.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtempSync } from "node:fs";
+import { createServer } from "node:net";
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -31,22 +39,27 @@ export async function nodeLlamaCpp() {
         loadMs,
         promptTokens: (text) => model.tokenize(text, true),
         async generate(text, maxTokens) {
+          const tokens = model.tokenize(text, true);
+          // generateCompletion always prepends BOS for models that want one, even when the prompt already starts
+          // with it, so drop ours and let it add the one BOS the template wrote.
+          const prependsBos = model.tokens.shouldPrependBosToken;
+          const input = prependsBos && tokens[0] === model.tokens.bos ? tokens.slice(1) : tokens;
           const sequence = context.getSequence();
           const completion = new LlamaCompletion({ contextSequence: sequence });
           let generated = 0;
           const t0 = now();
-          const out = await completion.generateCompletion(model.tokenize(text, true), {
+          const out = await completion.generateCompletion(input, {
             maxTokens,
             temperature: 0,
             repeatPenalty: false,
-            onToken: (tokens) => {
-              generated += tokens.length;
+            onToken: (chunk) => {
+              generated += chunk.length;
             },
           });
           const ms = now() - t0;
           completion.dispose();
           sequence.dispose();
-          return { text: out, tokens: generated, ms };
+          return { text: out, tokens: generated, promptEvaluated: input.length + (prependsBos ? 1 : 0), ms };
         },
         async close() {
           await context.dispose();
@@ -60,12 +73,15 @@ export async function nodeLlamaCpp() {
   };
 }
 
+const HEALTH_POLL_MS = 100;
+const HEALTH_TIMEOUT_MS = 60_000;
+
 /** llama-server: a pinned llama.cpp binary driven over HTTP on loopback. */
 export async function llamaServer(serverBin) {
   return {
     name: "llama-server",
     async load(ggufPath) {
-      const port = 18000 + Math.floor(Math.random() * 1000);
+      const port = await freePort();
       // An allowlisted environment: the server needs nothing from ours.
       const env = { PATH: process.env.PATH ?? "", HOME: mkdtempSync(join(tmpdir(), "llama-home-")), LANG: "C.UTF-8" };
       const start = now();
@@ -73,52 +89,79 @@ export async function llamaServer(serverBin) {
         env,
         stdio: ["ignore", "ignore", "pipe"],
       });
-      let stderr = "";
+      const stderr = { tail: "" };
       child.stderr.on("data", (d) => {
-        stderr += d;
+        stderr.tail = (stderr.tail + d).slice(-4000);
       });
       const base = `http://127.0.0.1:${port}`;
-      await waitForHealth(base, child, () => stderr);
+      try {
+        await waitForHealth(base, child, stderr);
+      } catch (error) {
+        await stop(child);
+        throw error;
+      }
       const loadMs = now() - start;
+      const tokenize = async (text) =>
+        (await post(`${base}/tokenize`, { content: text, add_special: false, parse_special: true })).tokens;
       return {
         loadMs,
-        async promptTokens(text) {
-          const r = await post(`${base}/tokenize`, { content: text, add_special: false, parse_special: true });
-          return r.tokens;
-        },
+        promptTokens: tokenize,
         async generate(text, maxTokens) {
+          // /completion tokenizes a string prompt with add_special on, which adds a second BOS after the one the
+          // template wrote. Sending the ids from /tokenize makes the server run exactly the rendered prompt.
+          const ids = await tokenize(text);
           const t0 = now();
           const r = await post(`${base}/completion`, {
-            prompt: text,
+            prompt: ids,
             n_predict: maxTokens,
             temperature: 0,
             repeat_penalty: 1,
             cache_prompt: false,
           });
-          return { text: r.content, tokens: r.tokens_predicted, ms: now() - t0 };
+          return { text: r.content, tokens: r.tokens_predicted, promptEvaluated: r.timings?.prompt_n, ms: now() - t0 };
         },
-        async close() {
-          child.kill("SIGTERM");
-          await once(child, "exit");
-        },
+        close: () => stop(child),
       };
     },
+    // Each loaded model owns its own server process, so the engine holds nothing to release.
     async close() {},
   };
 }
 
+/** Asks the OS for an unused loopback port, so two servers never share one. */
+async function freePort() {
+  const server = createServer();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const { port } = server.address();
+  server.close();
+  await once(server, "close");
+  return port;
+}
+
+const exited = (child) => child.exitCode !== null || child.signalCode !== null;
+
+async function stop(child) {
+  if (exited(child)) return;
+  child.kill("SIGTERM");
+  await once(child, "exit");
+}
+
 async function waitForHealth(base, child, stderr) {
-  for (let i = 0; i < 600; i++) {
-    if (child.exitCode !== null) throw new Error(`llama-server exited: ${stderr().slice(-2000)}`);
+  const deadline = now() + HEALTH_TIMEOUT_MS;
+  while (now() < deadline) {
+    if (exited(child)) {
+      throw new Error(`llama-server exited (${child.exitCode ?? child.signalCode}): ${stderr.tail}`);
+    }
     try {
       const r = await fetch(`${base}/health`);
       if (r.ok) return;
     } catch {
       // Not listening yet.
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, HEALTH_POLL_MS));
   }
-  throw new Error("llama-server did not become healthy within 60 s");
+  throw new Error(`llama-server did not become healthy within ${HEALTH_TIMEOUT_MS / 1000} s: ${stderr.tail}`);
 }
 
 async function post(url, body) {
@@ -131,10 +174,16 @@ async function post(url, body) {
   return r.json();
 }
 
-/** Transformers.js: ONNX Runtime on CPU in Node, q4 weights. */
-export async function transformersJs(cacheDir) {
+/** Loads Transformers.js with its download cache in `cacheDir`; the cache setting is global to the module. */
+async function loadTransformers(cacheDir) {
   const tjs = await import("@huggingface/transformers");
   tjs.env.cacheDir = cacheDir;
+  return tjs;
+}
+
+/** Transformers.js: ONNX Runtime on CPU in Node, q4 weights. */
+export async function transformersJs(cacheDir) {
+  const tjs = await loadTransformers(cacheDir);
   return {
     name: "transformers.js",
     async load(onnx) {
@@ -153,21 +202,26 @@ export async function transformersJs(cacheDir) {
           const ms = now() - t0;
           const promptLength = inputs.input_ids.dims[1];
           const ids = Array.from(out.data, Number).slice(promptLength);
-          return { text: tokenizer.decode(ids, { skip_special_tokens: true }), tokens: ids.length, ms };
+          return {
+            text: tokenizer.decode(ids, { skip_special_tokens: true }),
+            tokens: ids.length,
+            promptEvaluated: promptLength,
+            ms,
+          };
         },
         async close() {
           await model.dispose();
         },
       };
     },
+    // The ONNX sessions belong to each loaded model, so the engine holds nothing to release.
     async close() {},
   };
 }
 
 /** Renders each case's raw prompt from the model's own chat template, through Transformers.js. */
 export async function renderPrompts(onnx, templateArgs, cases, cacheDir) {
-  const tjs = await import("@huggingface/transformers");
-  tjs.env.cacheDir = cacheDir;
+  const tjs = await loadTransformers(cacheDir);
   const tokenizer = await tjs.AutoTokenizer.from_pretrained(onnx.repo, { revision: onnx.revision });
   return cases.map((c) => ({
     id: c.id,

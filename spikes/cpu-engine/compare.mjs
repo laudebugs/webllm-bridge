@@ -1,10 +1,10 @@
-// S3 spike: run the same raw prompts through each CPU engine, twice, with greedy decoding.
+// Spike: run the same raw prompts through each CPU engine, twice, with greedy decoding.
 // Usage: node compare.mjs [--engines node-llama-cpp,llama-server,transformers.js] [--models id,...]
 //          [--server-bin path] [--models-dir dir] [--out results.json] [--max-tokens 96]
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { parseArgs } from "node:util";
@@ -63,35 +63,32 @@ const results = {
   models: [],
 };
 
+// Each case runs this many times; identical text across the runs is the determinism check.
+const RUNS_PER_CASE = 2;
+
 for (const model of models) {
   const prompts = await renderPrompts(model.onnx, model.templateArgs, CASES, onnxCache);
   const gguf = await fetchGguf(model.gguf);
-  const entry = { id: model.id, licence: model.licence, download: gguf, prompts, engines: [] };
+  // Only the file name is recorded: the local path means nothing on another machine.
+  const download = { file: basename(gguf.path), downloadMs: Math.round(gguf.downloadMs), cached: gguf.cached };
+  const entry = { id: model.id, licence: model.licence, download, prompts, engines: [] };
   results.models.push(entry);
   for (const engineName of args.engines.split(",")) {
     const engine = await factories[engineName]();
     const row = { engine: engineName, info: engine.info };
+    // Transformers.js loads from a Hugging Face repo and revision; the llama.cpp engines load the local GGUF.
+    const modelSource = engineName === "transformers.js" ? model.onnx : gguf.path;
+    let loaded;
     try {
-      const loaded = await engine.load(engineName === "transformers.js" ? model.onnx : gguf.path);
+      loaded = await engine.load(modelSource);
       row.loadMs = Math.round(loaded.loadMs);
       row.cases = [];
-      for (const prompt of prompts) {
-        const promptTokens = await loaded.promptTokens(prompt.text);
-        const runs = [];
-        for (let i = 0; i < 2; i++) runs.push(await loaded.generate(prompt.text, maxTokens));
-        row.cases.push({
-          id: prompt.id,
-          promptTokens: promptTokens.length,
-          promptTokenIds: Array.from(promptTokens),
-          identical: runs[0].text === runs[1].text,
-          tokensPerSecond: Number((runs[1].tokens / (runs[1].ms / 1000)).toFixed(1)),
-          runs: runs.map((r) => ({ text: r.text, tokens: r.tokens, ms: Math.round(r.ms) })),
-        });
-      }
-      await loaded.close();
+      for (const prompt of prompts) row.cases.push(await measureCase(loaded, prompt));
     } catch (error) {
+      // The first line of a stack is the message, which summarise() prints.
       row.error = String(error?.stack ?? error);
     } finally {
+      await loaded?.close();
       await engine.close();
     }
     entry.engines.push(row);
@@ -99,7 +96,30 @@ for (const model of models) {
   }
 }
 
-mkdirSync(resolve(args.out, ".."), { recursive: true });
+/** Runs one case RUNS_PER_CASE times and records the outputs, timings and the prompt the engine ran. */
+async function measureCase(loaded, prompt) {
+  const promptTokenIds = Array.from(await loaded.promptTokens(prompt.text));
+  const runs = [];
+  for (let i = 0; i < RUNS_PER_CASE; i++) runs.push(await loaded.generate(prompt.text, maxTokens));
+  // Timed on the last run, after the first has warmed the engine. The time covers prompt processing and
+  // generation together (no prompt cache), so this is end-to-end throughput, not decode speed.
+  const last = runs.at(-1);
+  return {
+    id: prompt.id,
+    promptTokens: promptTokenIds.length,
+    promptTokenIds,
+    identical: runs.every((r) => r.text === runs[0].text),
+    endToEndTokensPerSecond: last.ms > 0 ? Number((last.tokens / (last.ms / 1000)).toFixed(1)) : null,
+    runs: runs.map((r) => ({
+      text: r.text,
+      tokens: r.tokens,
+      promptEvaluated: r.promptEvaluated,
+      ms: Math.round(r.ms),
+    })),
+  };
+}
+
+mkdirSync(dirname(resolve(args.out)), { recursive: true });
 writeFileSync(args.out, `${JSON.stringify(results, null, 2)}\n`);
 console.log(`wrote ${args.out}`);
 
@@ -108,7 +128,7 @@ function summarise(modelId, row) {
   const cases = row.cases
     .map(
       (c) =>
-        `${c.id}: ${c.identical ? "same" : "DIFFERENT"}, ${c.tokensPerSecond} tok/s, ${JSON.stringify(c.runs[0].text.slice(0, 80))}`,
+        `${c.id}: ${c.identical ? "same" : "DIFFERENT"}, ${c.endToEndTokensPerSecond} tok/s end to end, prompt ${c.runs[0].promptEvaluated}, ${JSON.stringify(c.runs[0].text.slice(0, 80))}`,
     )
     .join(" | ");
   return `${modelId} ${row.engine}: load ${row.loadMs} ms | ${cases}`;
