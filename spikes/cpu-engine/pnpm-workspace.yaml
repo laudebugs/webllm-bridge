@@ -8,6 +8,6 @@ onlyBuiltDependencies:
 # 8.0.2 is the oldest release that fixes all 20 and is past the one-week age rule.
 # tar 8's extract() returns a Promise, which breaks cmake-js's Node-header download. The spike never reaches that
 # download, because it uses the prebuilt binary and a Node-API source build.
-# Dependabot does not scan this folder, so update this override by hand.
+# Dependabot alerts and security updates cover this folder, but its routine version updates skip it.
 overrides:
   tar: 8.0.2

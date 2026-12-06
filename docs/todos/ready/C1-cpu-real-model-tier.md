@@ -6,7 +6,7 @@
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D14 |
 | Depends on | S3, B1 |
-| ADRs | None |
+| ADRs | [0003](../../decisions/0003-cpu-engine-for-real-model-tests.md) |
 | Branch | `ci/c1-cpu-real-model-tier` |
 | PR title | `ci(test): add the CPU real-model test tier` |
 | Size | M |
@@ -14,22 +14,24 @@
 
 ## Goal
 
-Add the CPU test tier: an `Engine` implementation over the engine S3 chose, a cached model store for CI, a `test:real` suite that every handler and strategy adds cases to, and a record mode that writes real outputs as fixtures for the offline tests.
+Add the CPU test tier. It has an `Engine` over the pinned `llama-server` that ADR 0003 chose, a model store that downloads and verifies pinned files at the start of each job, a `test:real` suite that every handler and strategy adds cases to, and a record mode that writes real outputs as fixtures for the offline tests.
 
 ## Context
 
-- Plan D14 and S3's report.
+- Plan D14, S3's report and [ADR 0003](../../decisions/0003-cpu-engine-for-real-model-tests.md), which fixes the engine, its pin, the prompt rule and the budget.
 - The `Engine` interface from B1; this engine is test-only and lives outside `src/`.
 
 ## Scope
 
 **In scope:**
 
-- `test/real/engine-cpu.ts`: an `Engine` over S3's engine, raw-prompt only, greedy, with a per-call timeout.
-- `test/real/models.json`: each CI model's GGUF (or ONNX) repo, revision, file, SHA-256 and licence; downloads are checked against the hash.
+- `test/real/engine-cpu.ts`: an `Engine` over `llama-server`, raw-prompt only, with a per-call timeout. It posts to `/completion` with `temperature` 0, `repeat_penalty` 1, `cache_prompt` false and a cap of 64 new tokens. It sends the rendered prompt as the token ids from `/tokenize` (`parse_special` on, `add_special` false), never as a string, so the server adds no second BOS. On every response it compares `timings.prompt_n` with the rendered prompt's token count and fails on a mismatch.
+- `test/real/models.json`: the llama.cpp build tag b12359 with the SHA-256 of each tarball (`llama-b12359-bin-ubuntu-x64.tar.gz` for CI, `llama-b12359-bin-macos-arm64.tar.gz` for the owner's Mac), and each CI model's pinned GGUF Q4_K_M repo, revision, file, SHA-256 and licence. The downloader refuses any file whose hash differs. The ADR records the Ubuntu hash measured on 6 December 2026; C1 recomputes it before pinning.
 - `test/real/*.real.test.ts` run by `make test-real` (Vitest project `real`), never by `make test`.
-- CI job `real-models` on every PR: restores the model cache keyed by `models.json`, runs `make test-real`, and is part of the `gate`. Fork PRs run it too, since it holds no secret.
-- Record mode: `make test-real RECORD=1` writes each raw output to `test/fixtures/outputs/<family>/<model>/<case>.json` with model, revision, engine, version and date. Offline tests may use only recorded outputs as model output (plan D14); synthetic strings are allowed only for stream-splitting and malformed-input cases and carry `synthetic: true`.
+- CI job `real-models` on every PR: downloads the pinned tarball and models with hash checks, runs `make test-real` under a per-job time cap, and is part of the `gate`. It keeps no model cache: ADR 0003 measured a download of five models (12.2 seconds) as faster than restoring their cache (60 to 107 seconds). Fork PRs run it too, since it holds no secret.
+- Record mode: `make test-real RECORD=1` writes each raw output to `test/fixtures/outputs/<family>/<model>/<case>.json` with model, revision, engine, llama.cpp build tag, version, runner CPU model and date. Offline tests may use only recorded outputs as model output (plan D14); synthetic strings are allowed only for stream-splitting and malformed-input cases and carry `synthetic: true`.
+- Assertions on parsed structure (tool name and arguments), never on exact text, because the same build gave different text on different CPUs. Cases whose output is too much for the model's size, such as Llama 3.2 1B's `answer` case, record real replies as fixtures and do not gate a pull request until the handler decides what to accept.
+- Budget: about 170 cases per job on the public repository's 4-vCPU runner, with a per-job time cap so that a slow CPU draw fails with a clear message instead of timing out the job.
 - A first real test: one hand-written hermes-json prompt to Qwen3 0.6B asking for one call, asserting the reply contains a `<tool_call>` block whose JSON parses.
 
 **Out of scope** (name the todo that covers it):
@@ -51,9 +53,10 @@ Add the CPU test tier: an `Engine` implementation over the engine S3 chose, a ca
 
 ## Steps
 
-- [ ] Write the engine and model store with hash checks.
+- [ ] Write the engine and the model store, which downloads the tarball and models with hash checks and checks `prompt_n` on every response.
 - [ ] Add the Vitest project, the Make target and record mode.
-- [ ] Add the CI job with the model cache; confirm a cold and a warm run on a PR and record both times in the PR.
+- [ ] Add the CI job with the per-job time cap; run it on a PR and record its download time, run time and runner CPU in the PR.
+- [ ] Check that llama.cpp loads each family's GGUF before its cases join the set.
 - [ ] Write the smoke test.
 
 ## Edge cases (must be covered)
@@ -61,13 +64,15 @@ Add the CPU test tier: an `Engine` implementation over the engine S3 chose, a ca
 | Input | Expected |
 |---|---|
 | Model file hash mismatch | test run fails before loading, naming the file |
-| Cache miss in CI | downloads, verifies, saves the cache |
+| Hugging Face download fails or runs slow | the job fails naming the file; add a cache only if downloads prove slow or unreliable |
+| Rendered prompt's token count differs from `timings.prompt_n` | the case fails, naming both counts |
+| Job exceeds its time cap | the job fails with a message naming the cap and the runner's CPU |
 | Model call exceeds its timeout | the case fails with `timeout`, the suite continues |
 | Record mode on a case that already has a fixture | overwrites only with `RECORD=force` |
 
 ## Acceptance criteria
 
-The `real-models` job is in the gate, its warm run fits S3's budget, and the smoke test passes on Qwen3 0.6B.
+The `real-models` job is in the gate, its run fits ADR 0003's budget (about 170 cases within the time cap, generation capped at 64 tokens), and the smoke test passes on Qwen3 0.6B.
 
 ## Tests
 
@@ -87,7 +92,7 @@ make test
 
 ## Risks and open questions
 
-Hosted-runner speed varies; keep the per-PR set within S3's budget and move slower models to C2's nightly run.
+Hosted-runner speed varies; keep the per-PR set within ADR 0003's budget and move slower models to C2's nightly run. The budget rests on two short cases per model, so measure the first run's longer handler prompts before the case count is final.
 
 ## Definition of done
 
