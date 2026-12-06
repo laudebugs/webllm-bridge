@@ -6,15 +6,17 @@
 
 ## Context
 
-webllm-bridge runs in browsers and Web Workers beside WebLLM, which ships as ESM. Most of its first code comes from buildanagent's playground, written in strict TypeScript, tested with Vitest, linted with Biome and installed with pnpm on Node 22 ([research report](../research/open-model-tool-calling/README.md#buildanagents-code-and-data-are-the-head-start-under-their-own-licences)). Using the same stack lets that code and its tests move with little change.
+webllm-bridge runs in browsers and Web Workers beside WebLLM, which ships as ESM. Most of its first code comes from buildanagent's playground, which uses strict TypeScript, Vitest, Biome and pnpm on Node 22 ([research report](../research/open-model-tool-calling/README.md#buildanagents-code-and-data-are-the-head-start-under-their-own-licences)). Adopting the same stack lets that code and its tests move over with little change.
 
 ## Decision
 
-- **Language and module format:** TypeScript 7.0.2, compiled by `tsc` to ESM in `dist/` with declarations. It resolves modules as `nodenext`, so every relative import carries its `.js` extension and `dist/` loads in browsers and Node unchanged. The package is `"type": "module"` with `sideEffects: false`, and it has no CommonJS build.
-- **Two type-check configurations:** `tsconfig.json` checks `src/` with DOM types but no Node types, so library code cannot reach Node APIs by accident. `test/tsconfig.json` adds Node types for the tests. The DOM and WebWorker libs declare clashing globals, so worker code will get a third configuration with only WebWorker. Both use `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
+The package is ESM-only TypeScript, installed with pnpm, tested with Vitest and checked with Biome, with every tool pinned to an exact version.
+
+- **Language and module format:** TypeScript 7.0.2, compiled by `tsc` to ESM in `dist/` with declarations. TypeScript resolves modules as `nodenext`, so every relative import carries its `.js` extension and `dist/` loads in browsers and Node unchanged. The package is `"type": "module"` with `sideEffects: false`, and it has no CommonJS build.
+- **Two type-check configurations:** `tsconfig.json` checks `src/` with DOM types but no Node types, so library code cannot reach Node APIs by accident. `test/tsconfig.json` adds Node types for the tests. Both use `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. The DOM and WebWorker libs declare clashing globals, so worker code will get a third configuration with only WebWorker.
 - **Package manager:** pnpm 10.34.9, pinned in `packageManager` and installed through Corepack, with `save-exact` and a committed lockfile. Node 22 is pinned in `.nvmrc`; `engines` accepts `^22.12.0 || ^24.0.0 || >=26.0.0`, the range Vitest and Vite require.
 - **Tests:** Vitest 5.1.2.
-- **Lint and format:** Biome 2.6.9, with 2-space indent, double quotes, semicolons, trailing commas and 120 columns. It skips `scripts/`, `.agents/` and `.claude/`: the scaffold's doc-check scripts, tested by `node --test`, and the vendored skills keep their upstream style.
+- **Lint and format:** Biome 2.6.9, with 2-space indent, double quotes, semicolons, trailing commas and 120 columns. It skips `scripts/` and `.agents/` and `.claude/`, because the scaffold's doc-check scripts (tested by `node --test`) and the vendored skills keep their upstream style.
 - **Versions:** each tool is pinned to its newest release that was at least a week old on 2026-12-06. `.npmrc` sets pnpm's `minimum-release-age` to seven days, and Dependabot's npm updates keep the same seven-day cooldown.
 
 ## Consequences
@@ -26,7 +28,7 @@ webllm-bridge runs in browsers and Web Workers beside WebLLM, which ships as ESM
 
 ## Alternatives considered
 
-- **Bun as runtime and package manager:** buildanagent measured it and kept pnpm, so moving code across would mean re-checking every script.
+- **Bun as runtime and package manager:** buildanagent measured Bun and kept pnpm, so code moved across from there would need every script rechecked under Bun.
 - **Jest:** its ESM support needs extra configuration, and Vitest already runs buildanagent's tests unchanged.
-- **ESLint with Prettier:** two tools and more configuration where Biome does both. Biome's rule set is smaller, but this package needs no plugin rules yet.
+- **ESLint with Prettier:** two tools and more configuration, where Biome does both. Biome's rule set is smaller, but this package needs no plugin rules yet.
 - **A dual ESM and CommonJS build:** WebLLM and every target bundler accept ESM, and a second build doubles what has to be tested.

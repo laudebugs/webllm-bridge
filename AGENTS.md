@@ -44,7 +44,6 @@ scripts/                            repo tooling (todo board, doc-index check, w
 .github/                            workflows, dependabot, PR and issue templates
 ```
 
-
 ## Thirteen working agreements
 
 1. **Work in a worktree, never on `main`.** `scripts/worktree-new.sh <type>/<desc>` creates one. Never commit on `main`; never stash (stashes are shared across worktrees; commit `wip:` instead). Remove the worktree after merge. Detail: `docs/guidelines/git-workflow.md`.
