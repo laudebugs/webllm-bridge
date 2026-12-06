@@ -52,6 +52,10 @@
 - [ ] Test streaming, abort, usage and each error against the stub.
 - [ ] Owner check: run one generation per constraint kind on a real model in Chrome and record the result in the PR; C2 turns this check into the nightly WebLLM suite.
 
+## Real-model tests (plan D14)
+
+The adapter's real-model tests are C2's suite; this todo's stub tests check the mapping only. The owner check below runs one generation per constraint kind on a real model and its output is recorded as a fixture.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

@@ -47,6 +47,10 @@ Make `createFetch()` stream: text goes out as soon as the parser releases it, an
 - [ ] Write the leak test: replay every recorded output at delta sizes 1, 3 and 17 and check that `content` never contains an opener or envelope JSON.
 - [ ] Write the four compatibility suites.
 
+## Real-model tests (plan D14)
+
+On the CPU tier, run the four client compatibility suites a second time with C1's engine and Qwen3 0.6B in place of the fake engine, streaming for real, and run the leak test on every output recorded during that run. C2 runs the same suites through WebLLM.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

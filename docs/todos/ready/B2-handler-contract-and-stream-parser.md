@@ -52,6 +52,10 @@ A format handler is a small object with `render`, `parse`, `constraint`, `thinki
 - [ ] Generalise buildanagent's `reasoning.ts` to configurable markers.
 - [ ] Write the registry; registering a duplicate id throws unless `{ replace: true }`.
 
+## Real-model tests (plan D14)
+
+The holdback and reasoning splitter are tested on recorded real outputs as well as on the synthetic split strings: once C1 has recorded Qwen3 0.6B outputs, add a test that feeds each recorded output at delta sizes 1, 3 and 17 and checks the joined events equal the unsplit parse. Until C1 exists, use the raw outputs in buildanagent's `docs/research/book/tool-calling-spike-run/*.jsonl` (real Qwen3, SmolLM3, Qwen3.5 and MiniCPM5 outputs from WebLLM), copied with attribution.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

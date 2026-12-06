@@ -47,6 +47,10 @@ Lazy constraints on `auto` and tolerant parsing can let through arguments that d
 - [ ] Wire it into the planner after parsing.
 - [ ] Write the context check.
 
+## Real-model tests (plan D14)
+
+On the CPU tier, send Qwen3 0.6B a prompt whose tool has a strict schema (an `enum` and an integer field) and record whether its real calls pass validation; the test asserts that every call either passes or is reported as `bad-arguments`, never forwarded silently. Check the context guard with a real tokenizer: render a conversation one turn longer than the model's window and assert `context-overflow` before generation.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

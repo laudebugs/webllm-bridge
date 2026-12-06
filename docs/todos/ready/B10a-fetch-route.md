@@ -50,6 +50,10 @@
 - [ ] Write the queue and its abort handling.
 - [ ] Write SSE framing, the non-streaming path and error bodies.
 
+## Real-model tests (plan D14)
+
+On the CPU tier, point the `openai` client's `fetch` at `createFetch()` over C1's engine and Qwen3 0.6B: a no-tool answer, one call, and two concurrent requests that must queue. C2 repeats the same cases through WebLLM in Chrome.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

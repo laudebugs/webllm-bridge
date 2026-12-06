@@ -47,6 +47,10 @@ A model registry maps WebLLM model ids to what the bridge needs: the handler and
 - [ ] Write the registry and entries from WebLLM 0.2.89's `prebuiltAppConfig`.
 - [ ] Test that every entry's handler and preset exist and every id is in WebLLM 0.2.89's list.
 
+## Real-model tests (plan D14)
+
+For every registry entry that has a CPU build listed in C1's `models.json`, a CPU-tier test resolves the entry, renders one tool question with its handler and strategy, and asserts the real reply parses. Entries with no CPU build are listed in the PR and covered by C2's suite.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

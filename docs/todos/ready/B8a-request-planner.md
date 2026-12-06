@@ -49,6 +49,10 @@ The request planner turns one OpenAI request into one engine call and turns the 
 - [ ] Write id minting and result mapping.
 - [ ] Write the `response_format` rule.
 
+## Real-model tests (plan D14)
+
+On the CPU tier, run `plan()` and `translate()` end to end against Qwen3 0.6B through C1's engine for: `tool_choice` `auto` with a tool question; `none` (expects an answer and no tools in the prompt); a named tool; `parallel_tool_calls: false` with a question that invites two calls; and a two-turn exchange where the result goes back by id. Assert on structure: call names, ids that match across turns, and arguments that pass the schema. The hard constraints for `required` and named tools need WebLLM, so their real cases go in C2's suite.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |
