@@ -97,7 +97,7 @@ CPU models use different quantization and kernels from WebLLM's MLC builds, so t
 
 ## Implementation Record (2026-12-06)
 
-**Outcome:** llama-server pinned to build tag b12359 won, and ADR 0003 (Proposed) asks the owner to accept it so C1 can start. Neither rival lost on output; both lost on install size and control.
+**Outcome:** llama-server pinned to build tag b12359 won, and ADR 0003 (Proposed) asks the owner to accept it so C1 can start. node-llama-cpp lost on install size and control, not on output. Transformers.js lost on both, because its ONNX q4 weights changed Qwen3 0.6B's reply.
 
 **What was built:**
 - `spikes/cpu-engine/`: a comparison with its own pnpm root. It renders each model's raw prompt once from its own chat template, sends the same text to node-llama-cpp 3.22.4, llama-server b12359 (the llama.cpp v1.0.0 commit) and Transformers.js 4.3.2, and runs each case twice with greedy decoding. Five models are pinned to Hugging Face commits and SHA-256 hashes.
@@ -105,7 +105,9 @@ CPU models use different quantization and kernels from WebLLM's MLC builds, so t
 - The report, `docs/research/cpu-real-model-tests/README.md`, with a 132-row fact-check log.
 - ADR 0003, Proposed: pin llama-server to a llama.cpp build tag and assert on parsed structure.
 
-**The BOS correction:** code review found that both llama.cpp engines added a second BOS token to the prompts of LFM2.5 350M and Llama 3.2 1B, whose templates already write one. Commit `1cadd37` fixed the engines and made every run record `promptEvaluated`. The container was rerun and run 4 (47603044539) is the first runner run with one BOS. Runs 1 to 3 stay as records, with their LFM2.5 and Llama 3.2 text marked as affected. The report, ADR 0003 and the fact-check log are corrected: the Transformers.js differences for those two models came from the BOS, not from quantization, and the Llama 3.2 JSON-shape change across CPUs appeared only with the doubled BOS. Run 4 also measured the thread explanation: with threads set, node-llama-cpp took 93 to 99 percent of llama-server's time on the same CPU. ADR 0003 adds a rule for C1: send the prompt as token ids and check `timings.prompt_n`.
+**The BOS correction:** code review found that both llama.cpp engines added a second BOS token to the prompts of LFM2.5 350M and Llama 3.2 1B, whose templates already write one. Commit `1cadd37` fixed the engines and made every run record `promptEvaluated`. The container was rerun and run 4 (47603044539) is the first runner run with one BOS. Runs 1 to 3 stay as records, with their LFM2.5 and Llama 3.2 text marked as affected.
+
+The report, ADR 0003 and the fact-check log are corrected: the Transformers.js differences for those two models came from the BOS, not from quantization, and the Llama 3.2 JSON-shape change across CPUs appeared only with the doubled BOS. Run 4 also tested the thread explanation: with threads set, node-llama-cpp took 93 to 99 percent of llama-server's time on the same CPU. ADR 0003 adds a rule for C1: send the prompt as token ids and check `timings.prompt_n`.
 
 **Deviations from the sketch:**
 - All three engines ran on the runner, not only the winner, because speed was the open question.
