@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | `B9` |
-| Status | `ready` |
+| Status | `ongoing` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D2, D7 |
 | Depends on | B1 |
 | ADRs | None |
