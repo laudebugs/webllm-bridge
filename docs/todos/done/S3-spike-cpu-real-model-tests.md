@@ -102,7 +102,7 @@ CPU models use different quantization and kernels from WebLLM's MLC builds, so t
 **What was built:**
 - `spikes/cpu-engine/`: a comparison with its own pnpm root. It renders each model's raw prompt once from its own chat template, sends the same text to node-llama-cpp 3.22.4, llama-server b12359 (the llama.cpp v1.0.0 commit) and Transformers.js 4.3.2, and runs each case twice with greedy decoding. Five models are pinned to Hugging Face commits and SHA-256 hashes.
 - The results: one 4-vCPU container run, and log extracts of five completed GitHub-hosted runner runs (47594086389, 47597665061, 47600412497, 47603044539 and, on the public repository's 4-vCPU runner, 47655616627).
-- The report, `docs/research/cpu-real-model-tests/README.md`, with a 162-row fact-check log (135 confirmed, 22 corrected, 3 unverified, 2 not factual claims).
+- The report, `docs/research/cpu-real-model-tests/README.md`, with a 163-row fact-check log (135 confirmed, 23 corrected, 3 unverified, 2 not factual claims).
 - ADR 0003, accepted on 2026-12-06: pin llama-server to a llama.cpp build tag and assert on parsed structure.
 
 **The BOS correction:** code review found that both llama.cpp engines added a second BOS token to the prompts of LFM2.5 350M and Llama 3.2 1B, whose templates already write one. Commit `1cadd37` fixed the engines and made every run record `promptEvaluated`. The container was rerun and run 4 (47603044539) is the first runner run with one BOS. Runs 1 to 3 stay as records, with their LFM2.5 and Llama 3.2 text marked as affected.
