@@ -11,3 +11,9 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     commit-message: { prefix: build }
+    ignore:
+      # The package supports Node 22 (.nvmrc, engines), and types newer than the oldest
+      # supported Node would let tests use APIs it lacks. Raise this when engines drops 22.
+      # Review by 2027-04-30, when Node 22 leaves maintenance.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
