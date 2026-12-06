@@ -24,8 +24,8 @@ export function partialMarkerLength(text: string, markers: readonly string[]): n
 
 /**
  * Checks that a set of markers can be found in streamed text the same way however the text is split: no marker may
- * be empty, none may occur inside another, and none may be listed twice. If `<tool` sat beside `<tool_call>`, a reply split after `<tool` would
- * find the short marker, and the same reply fed whole would find the long one.
+ * be empty, none may occur inside another, and none may be listed twice. If `<tool` sat beside `<tool_call>`, a
+ * reply split after `<tool` would find the short marker, and the same reply fed whole would find the long one.
  */
 export function assertStreamableMarkers(markers: readonly string[]): void {
   if (markers.some((marker) => marker === "")) {

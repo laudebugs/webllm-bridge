@@ -10,11 +10,11 @@
 | Branch | `feat/b2-handler-contract` |
 | PR title | `feat(core): add the format handler contract and streaming parser` |
 | Size | M |
-| PR | — |
+| PR | #9 |
 
 ## Goal
 
-A format handler is a small object with `render`, `createParser`, `constraint`, `thinking` and `resultTurn` parts (plan D4). This todo defines that contract and the shared streaming machinery every handler uses: holding back a partial opener such as `<tool_call` so it never leaks into `content`, and splitting reasoning off before tool parsing.
+A format handler is a small object with `render`, `createParser`, `constraint`, `reasoning` and `resultTurn` parts (plan D4; this todo first named the fourth part `thinking`). This todo defines that contract and the shared streaming machinery every handler uses: holding back a partial opener such as `<tool_call` so it never leaks into `content`, and splitting reasoning off before tool parsing.
 
 ## Context
 
@@ -83,7 +83,7 @@ make test
 
 ## Docs to update
 
-None beyond TSDoc.
+`docs/agents/layout.md` (new rows for `src/handlers/` and `test/fixtures/`) and the plan's B2 link.
 
 ## Risks and open questions
 
@@ -93,15 +93,15 @@ The contract may grow when B6 or B7 meet a format it cannot express; change it t
 
 - [x] Claimed: first commit moved this file `ready/` -> `ongoing/`
 - [x] Follows the applicable guidelines
-- [ ] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
-- [ ] If code changed: `write-readable-code` readability review run; findings fixed or explained
-- [ ] `/writing-review` run on any prose
+- [x] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
+- [x] If code changed: `write-readable-code` readability review run; findings fixed or explained
+- [x] `/writing-review` run on any prose
 - [x] `make check` and `make test` green
 - [x] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
 
 ## Implementation Record (2026-12-06)
 
-**Outcome:** the format handler contract, its registry and the two streaming helpers are in place, and they give the same events however a reply is split into deltas, on synthetic edge cases and on 198 real model outputs.
+**Outcome:** the format handler contract, its registry and two streaming helpers are in place. They give the same events however a reply is split, on the synthetic edge cases and on 198 real model outputs.
 
 **What was built:**
 - `src/handlers/types.ts`: `FormatHandler`, `RenderInput`, `ReasoningSpec`, `ReasoningMarkers`, `ResultTurn`, `StreamParser` and `ParsedEvent`.
@@ -111,10 +111,12 @@ The contract may grow when B6 or B7 meet a format it cannot express; change it t
 - `test/fixtures/webllm-spike-outputs.json`: 198 raw outputs from eleven model builds in buildanagent's in-browser spike, ten under WebLLM and one under Transformers.js, written by `scripts/extract-webllm-outputs.mjs`. Every output with a `<tool_call>` opener or a closing `</think>` with no opening one is kept, plus up to 12 others per model. Each entry names its model, revision, engine and date (plan D14).
 - 56 tests in `test/handlers/`.
 
-**Changes from the Scope sketch, and additions:**
+**Changes from the Scope sketch:**
 - `render` returns `readonly EngineMessage[] | string`, and `constraint` returns B1's `EngineConstraint`.
 - The handler's `thinking` part is `reasoning: ReasoningSpec`, so the contract says "reasoning" throughout. It holds the markers and a `canDisable` flag. `render` applies the switch itself, through `RenderInput.enableReasoning`, because each family switches reasoning off its own way.
 - `ResultTurn` keeps `ipython`, but an engine's chat messages have no such role, so a handler that needs one renders a raw prompt.
+
+**Behaviour the sketch left open:**
 - `ReasoningSplitter` takes a `startsInside` option for templates that open the reasoning block in the prompt, so the reply starts inside it. An opening marker the model repeats there is dropped. `ReasoningSpec.startsInside` tells a handler's parser to set it.
 - A `ReasoningSplitter` reads one reply and throws if used after `end`; a parser is made per reply.
 - A reply that ends inside the reasoning block is all reasoning, whatever the finish reason. `StreamParser.end` takes no finish reason, because the reasoning it would reclassify has already streamed; `endsAt` catches a call inside the block instead.
@@ -122,6 +124,6 @@ The contract may grow when B6 or B7 meet a format it cannot express; change it t
 - A duplicate id throws a plain `Error`, since registering twice is a programming mistake, not a failed request.
 - Each edge case has one test that tries every two-piece split, and every three-piece split for strings of 40 characters or fewer.
 
-**Checked locally:** `make check` and `make test` pass. Turning the holdback off fails 9 tests, and removing the reasoning splitter's whitespace holdback fails 3, so the split tests catch both bugs. The recorded-output tests also check what the whole reply parses to: every `<tool_call>` is found, and each closed leading block's trimmed text is the reasoning.
+**Checked locally:** turning the holdback off fails 10 tests, and removing the reasoning splitter's whitespace holdback fails 5, so the tests catch both bugs. **Reviews:** high 9 findings, readability 10 and 6 nits, medium 6, all fixed or explained in their commits; low found none. The recorded-output tests also check what the whole reply parses to: every `<tool_call>` is found, and each closed leading block's trimmed text is the reasoning.
 
 **Still open:** C1's recorded Qwen3 0.6B outputs replace or join the spike fixture once C1 lands. B6 or B7 may grow the contract.

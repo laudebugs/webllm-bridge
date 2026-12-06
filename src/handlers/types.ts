@@ -36,8 +36,8 @@ export interface ReasoningSpec {
 }
 
 /**
- * Where the format puts a tool's result: a `tool` turn, a `user` turn, or an `ipython` turn as Llama 3's template
- * does. An engine's chat messages have no `ipython` role, so a handler that needs one renders a raw prompt.
+ * Where the format puts a tool's result: a `tool` turn, a `user` turn, or an `ipython` turn. An engine's chat messages
+ * have no `ipython` role, so a handler that needs one renders a raw prompt.
  */
 export type ResultTurn = "tool" | "user" | "ipython";
 
@@ -50,8 +50,8 @@ export type ParsedEvent =
   | { readonly type: "tool-call-end"; readonly index: number };
 
 /**
- * Reads one streamed reply; make a new parser for each reply. Feed each text delta to `push` and call `end` once the engine finishes; together they
- * return the same events, joined, however the reply was split into deltas.
+ * Reads one streamed reply; make a new parser for each reply. Feed each text delta to `push` and call `end` once the
+ * engine finishes. The events they return are the same however the reply was split into deltas.
  */
 export interface StreamParser {
   /** Reads one delta and returns the events it completes; text that may start a marker is held back. */

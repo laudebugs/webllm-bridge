@@ -12,7 +12,7 @@
 | `dist/` | Build output from `make build`; not committed |
 | `docs/` | Everything written down; see [docs/README.md](../README.md) |
 | `spikes/` | Throwaway measurement projects, one folder each with its own pnpm root and results; never imported by `src/` |
-| `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers, and the script that copies recorded outputs into `test/fixtures/` |
+| `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers, and `extract-webllm-outputs.mjs`, which fills `test/fixtures/` |
 | `.github/` | Workflows, dependabot, PR and issue templates |
 | `.agents/skills/` | Skills; `.claude/skills` symlinks here |
 

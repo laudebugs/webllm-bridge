@@ -35,8 +35,9 @@ type ReasoningState =
 /**
  * Splits a leading reasoning block off a streamed reply. Reasoning is trimmed of the whitespace around it, as is the
  * start of the content after the block. A reply that ends inside the block is all reasoning, whatever the finish
- * reason, so give `endsAt` the format's tool-call opener. A closing marker at the very start, with no opening one, is
- * an empty block, as Qwen3 and SmolLM3 sometimes write. One splitter reads one reply: after `end`, it throws.
+ * reason. Give `endsAt` the format's tool-call opener, so a call written before the block closes still reaches the
+ * parser. A closing marker at the very start, with no opening one, is an empty block, as Qwen3 and SmolLM3 sometimes
+ * write. One splitter reads one reply: after `end`, it throws.
  */
 export class ReasoningSplitter {
   readonly #markers: ReasoningMarkers;

@@ -1,8 +1,9 @@
 // Copies the raw model outputs that buildanagent's in-browser tool-calling spike recorded into a test fixture, so the
 // streaming parser is tested on real text. Run it with the path of a buildanagent checkout:
 //   node scripts/extract-webllm-outputs.mjs ../buildanagent
-// It keeps each distinct output once, in the order the recordings hold them: every hard case (see isHardCase), plus
-// up to PER_MODEL other outputs per model. Each entry carries the model, its revision, the engine and the date.
+// It keeps each distinct output once, in the order the recordings hold them: every hard case (a `<tool_call>` opener,
+// or a closing `</think>` with no opening one), plus up to 12 other outputs per model. Each entry carries the model,
+// its revision, the engine and the date.
 // The recordings are read from the last commit on buildanagent's main branch that changed them, not from the working
 // tree, so the fixture's link names exactly the commit its outputs came from.
 import { execFileSync } from "node:child_process";

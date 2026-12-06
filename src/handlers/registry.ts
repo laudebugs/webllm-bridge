@@ -1,4 +1,4 @@
-// Handlers are found by id, so the bridge can pick one for a model and an app can add its own.
+// Handlers are found by id, so an app can add its own and look one up for a model.
 
 import type { FormatHandler } from "./types.js";
 
@@ -37,7 +37,7 @@ export function createHandlerRegistry(): HandlerRegistry {
 
 const defaultRegistry = createHandlerRegistry();
 
-/** Adds a handler to the default registry, which the bridge reads when it picks a handler for a model. */
+/** Adds a handler to the default registry, which apps use to look handlers up by id. */
 export function registerHandler(handler: FormatHandler, options?: RegisterOptions): void {
   defaultRegistry.register(handler, options);
 }
