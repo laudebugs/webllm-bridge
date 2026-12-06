@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | `S3` |
-| Status | `ready` |
+| Status | `ongoing` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D14 |
 | Depends on | S1 |
 | ADRs | 0003 (new, Proposed) |
