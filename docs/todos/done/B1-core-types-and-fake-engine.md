@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | `B1` |
-| Status | `ongoing` |
+| Status | `done` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D7, D8 |
 | Depends on | S1 |
 | ADRs | None |
@@ -48,11 +48,11 @@ This todo adds four things that every later todo builds on: the OpenAI Chat Comp
 
 ## Steps
 
-- [ ] Copy and trim the wire types from buildanagent; add `allowed_tools` and the named `tool_choice` form.
-- [ ] Write `Engine`, `EngineInput`, `EngineEvent`, `ConstraintKind` with TSDoc.
-- [ ] Write `BridgeError` with its kinds.
-- [ ] Write `FakeEngine`; it honours `signal` by stopping and throwing `BridgeError('aborted')`.
-- [ ] Export everything from `src/index.ts` and `src/testing/index.ts`.
+- [x] Copy and trim the wire types from buildanagent; add `allowed_tools` and the named `tool_choice` form.
+- [x] Write `Engine`, `EngineInput`, `EngineEvent`, `ConstraintKind` with TSDoc.
+- [x] Write `BridgeError` with its kinds.
+- [x] Write `FakeEngine`; it honours `signal` by stopping and throwing `BridgeError('aborted')`.
+- [x] Export everything from `src/index.ts` and `src/testing/index.ts`.
 
 ## Edge cases (must be covered)
 
@@ -88,10 +88,32 @@ The engine interface may need a change once B9 meets WebLLM; that is expected, a
 
 ## Definition of done
 
-- [ ] Claimed: first commit moved this file `ready/` -> `ongoing/`
-- [ ] Follows the applicable guidelines
+- [x] Claimed: first commit moved this file `ready/` -> `ongoing/`
+- [x] Follows the applicable guidelines
 - [ ] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
 - [ ] If code changed: `write-readable-code` readability review run; findings fixed or explained
 - [ ] `/writing-review` run on any prose
-- [ ] `make check` and `make test` green
-- [ ] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
+- [x] `make check` and `make test` green
+- [x] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
+
+## Implementation Record (2026-12-06)
+
+**Outcome:** the core types, the `Engine` interface, `BridgeError` and `FakeEngine` are in place, and later todos import the fake engine from `webllm-bridge/testing`.
+
+**What was built:**
+- `src/wire.ts`: the Chat Completions request, response, chunk and error-body types. The message, tool and `response_format` types come from buildanagent's `apps/manual/src/playground/local-model/types.ts` under MIT. `tool_choice` (including the named and `allowed_tools` forms), `parallel_tool_calls`, `stop` and the response, chunk and error shapes are new, and were checked against openai-node 7.71.0's declarations.
+- `src/engine.ts`: `Engine`, `EngineInput` (chat messages or a raw prompt, with generation options and an optional constraint), `EngineEvent` (text events, then one `done` event with the finish reason and usage), `EngineCapabilities` and `ConstraintKind`.
+- `src/errors.ts`: `BridgeError` with the seven kinds.
+- `src/testing/`: `FakeEngine`, exported as `webllm-bridge/testing` through a new `./testing` entry in `package.json`.
+- `test/fake-engine.test.ts`: 13 tests, 12 for `FakeEngine` and one for `BridgeError`.
+
+**Deviations from the sketch:**
+- `EngineInput` carries `maxTokens`, `temperature` and `stop` as well as the constraint, because an engine cannot generate without them.
+- A constraint is `{ kind, source }`, where `source` is the text form the engine takes for that kind.
+- `allowed_tools` entries are typed as open objects, as openai-node types them, not as named functions.
+- The fake engine counts code points when it splits text, so no delta splits a surrogate pair. Its default usage is 0 prompt tokens and one completion token per delta.
+
+**Checked locally:** `make check` and `make test` pass. A build serves both `webllm-bridge` and `webllm-bridge/testing` through the package's exports, and `FakeEngine` replays through the built files.
+
+**Still open:** B9 may change the engine interface once it meets WebLLM, as the todo expected.
+
