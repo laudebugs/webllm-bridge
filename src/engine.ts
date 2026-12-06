@@ -49,8 +49,9 @@ export interface EngineUsage {
 export type EngineFinishReason = "stop" | "length";
 
 /**
- * How long one generation took, in seconds, as the engine measured it. Grammar times appear only when the
- * generation was constrained.
+ * How long one generation took, in seconds, as the engine measured it. Grammar times appear only when the engine
+ * reports them for the constraint used: WebLLM 0.2.89 reports them for grammars and JSON schemas, not for structural
+ * tags.
  */
 export interface EngineTimings {
   readonly timeToFirstTokenS: number;

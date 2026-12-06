@@ -34,6 +34,11 @@
   "peerDependencies": {
     "@mlc-ai/web-llm": ">=0.2.89 <0.3.0"
   },
+  "peerDependenciesMeta": {
+    "@mlc-ai/web-llm": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@mlc-ai/web-llm": "0.2.89",

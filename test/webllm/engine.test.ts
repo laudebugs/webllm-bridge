@@ -1,15 +1,8 @@
 import type { MLCEngineInterface } from "@mlc-ai/web-llm";
 import { describe, expect, it } from "vitest";
-import type {
-  EngineConstraint,
-  EngineEvent,
-  EngineInput,
-  WebLLMChatEngine,
-  WebLLMChatRequest,
-  WebLLMChunk,
-  WebLLMUsage,
-} from "../../src/index.js";
+import type { EngineConstraint, EngineEvent, EngineInput, WebLLMChatEngine } from "../../src/index.js";
 import { BridgeError, fromWebLLMError, webllmEngine } from "../../src/index.js";
+import type { WebLLMChatRequest, WebLLMChunk, WebLLMUsage } from "../../src/webllm/engine.js";
 
 /** What one stub generation does. */
 interface StubScript {
@@ -34,8 +27,9 @@ const USAGE: WebLLMUsage = {
 };
 
 /**
- * A stand-in for WebLLM's engine that replays scripts. Like WebLLM 0.2.89, it clears its interrupt flag when a
- * generation starts, and after an interrupt ends the stream with finish reason "abort".
+ * A stand-in for WebLLM's engine that replays scripts. Like WebLLM 0.2.89, it starts generating on the first read of
+ * the stream and clears its interrupt flag then, ends the stream with finish reason "abort" after an interrupt, and
+ * frees its slot when the stream is closed early.
  */
 class StubWebLLMEngine implements WebLLMChatEngine {
   readonly requests: WebLLMChatRequest[] = [];
@@ -66,7 +60,6 @@ class StubWebLLMEngine implements WebLLMChatEngine {
         if (script.createError !== undefined) {
           throw script.createError;
         }
-        this.#interrupted = false;
         return this.#stream(script);
       },
     },
@@ -83,6 +76,8 @@ class StubWebLLMEngine implements WebLLMChatEngine {
   }
 
   async *#stream(script: StubScript): AsyncGenerator<WebLLMChunk> {
+    // Like WebLLM, the generator starts on the first read, which clears the interrupt flag.
+    this.#interrupted = false;
     this.running += 1;
     this.mostRunning = Math.max(this.mostRunning, this.running);
     try {
@@ -295,6 +290,20 @@ describe("webllmEngine", () => {
     expect(stub.resets).toBe(2);
   });
 
+  it("leaves out the per-token grammar time WebLLM reports as NaN for a reply with no tokens", async () => {
+    const usage: WebLLMUsage = {
+      ...USAGE,
+      completion_tokens: 0,
+      extra: { ...USAGE.extra, grammar_per_token_s: Number.NaN },
+    };
+    const engine = webllmEngine(new StubWebLLMEngine([{ usage }]), OPTIONS);
+
+    const events = await collect(engine.generate(chatInput));
+
+    expect(events.at(-1)).toMatchObject({ type: "done", timings: { grammarInitS: 0.02 } });
+    expect(events.at(-1)).not.toHaveProperty("timings.grammarPerTokenS");
+  });
+
   it("reports a reply cut off at the token limit as length", async () => {
     const engine = webllmEngine(new StubWebLLMEngine([{ deltas: ["a"], finishReason: "length" }]), OPTIONS);
 
@@ -321,7 +330,7 @@ describe("webllmEngine", () => {
     expect(stub.running).toBe(0);
   });
 
-  it("repeats the interrupt when the abort came before WebLLM started, so the model stops early", async () => {
+  it("stops before WebLLM generates anything when the abort comes before the stream is first read", async () => {
     const reset = gate();
     const stub = new StubWebLLMEngine([{ deltas: ["a", "b", "c", "d"] }]);
     stub.resetGate = reset.promise;
@@ -334,8 +343,10 @@ describe("webllmEngine", () => {
     reset.open();
     const error = await outcome;
 
+    // WebLLM would clear the interrupt from this abort when it started, so only the adapter's own check stops it.
     expect(error.kind).toBe("aborted");
-    expect(stub.deltasSent).toBe(1);
+    expect(stub.deltasSent).toBe(0);
+    expect(stub.running).toBe(0);
   });
 
   it("throws aborted without calling WebLLM when the signal aborted before iteration", async () => {
@@ -386,7 +397,7 @@ describe("webllmEngine", () => {
     expect(thirdEvents[0]).toEqual({ type: "text", text: "third" });
   });
 
-  it("interrupts and drains WebLLM when the consumer stops early, freeing the engine", async () => {
+  it("closes WebLLM's stream when the consumer stops early, freeing the engine", async () => {
     const stub = new StubWebLLMEngine([{ deltas: ["a", "b", "c"] }, { deltas: ["next"] }]);
     const engine = webllmEngine(stub, OPTIONS);
 
@@ -394,10 +405,12 @@ describe("webllmEngine", () => {
       expect(event).toEqual({ type: "text", text: "a" });
       break;
     }
+    const deltasSentBeforeStop = stub.deltasSent;
+    const runningAfterStop = stub.running;
     const next = await collect(engine.generate(chatInput));
 
-    expect(stub.interrupts).toBe(1);
-    expect(stub.running).toBe(0);
+    expect(deltasSentBeforeStop).toBe(1);
+    expect(runningAfterStop).toBe(0);
     expect(next[0]).toEqual({ type: "text", text: "next" });
   });
 

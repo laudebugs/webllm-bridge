@@ -92,7 +92,8 @@ const WEBLLM_CONSTRAINTS: readonly ConstraintKind[] = ["structural_tag", "gramma
 /**
  * Adapts an already-loaded WebLLM engine to the bridge's `Engine` interface. The adapter assumes it is the engine's
  * only user: it runs one generation at a time, queuing the rest, and aborts by interrupting whatever the engine is
- * generating.
+ * generating. A consumer must finish each iteration it starts, or end it with `break` or `return()`; one left
+ * suspended holds up every later generation.
  */
 export function webllmEngine(engine: WebLLMChatEngine, options: WebLLMEngineOptions): Engine {
   return new WebLLMEngine(engine, options);
@@ -139,41 +140,45 @@ class WebLLMEngine implements Engine {
 
   async *#stream(request: WebLLMChatRequest, signal: AbortSignal | undefined): AsyncGenerator<EngineEvent> {
     const interrupt = (): void => {
-      // A failed interrupt only means the model runs on to its own end; the drain below still waits for it.
+      // A failed interrupt only lets the model run on to the next chunk, where the abort check below ends it.
       Promise.resolve(this.#engine.interruptGenerate()).catch(() => {});
     };
     signal?.addEventListener("abort", interrupt);
-    let reader: ChunkReader | undefined;
+    let openChunks: AsyncIterator<WebLLMChunk> | undefined;
     try {
-      // Each request carries the whole conversation, so the engine must not continue the previous one.
+      // Not needed for correctness, since WebLLM resets on its own when a conversation does not continue the last
+      // one. Resetting always makes `prompt_tokens` count the whole prompt and every request start from the same
+      // state; reusing the KV cache across turns waits on measured per-turn timings.
       await this.#engine.resetChat();
-      reader = new ChunkReader(await this.#engine.chat.completions.create(request));
+      openChunks = (await this.#engine.chat.completions.create(request))[Symbol.asyncIterator]();
       let finishReason: string | null = null;
       let usage: WebLLMUsage | undefined;
-      for (let chunk = await reader.next(); chunk !== undefined; chunk = await reader.next()) {
-        if (signal?.aborted) {
-          // WebLLM clears its interrupt flag when prefill starts, so an abort that came earlier must be repeated.
-          interrupt();
-          continue;
+      for (;;) {
+        // WebLLM starts generating on the first read and clears its interrupt flag then, so an abort that came
+        // earlier is seen here, before any prefill. Later, it is seen at the first chunk after the interrupt.
+        throwIfAborted(signal);
+        const result = await openChunks.next().catch((error: unknown) => {
+          // A stream that threw has ended; there is nothing to close.
+          openChunks = undefined;
+          throw error;
+        });
+        if (result.done) {
+          openChunks = undefined;
+          break;
         }
-        const choice = chunk.choices[0];
-        const text = choice?.delta.content;
-        if (text) {
-          yield { type: "text", text };
+        const choice = result.value.choices[0];
+        if (choice?.delta.content) {
+          yield { type: "text", text: choice.delta.content };
         }
         finishReason = choice?.finish_reason ?? finishReason;
-        usage = chunk.usage ?? usage;
+        usage = result.value.usage ?? usage;
       }
-      throwIfAborted(signal);
-      yield doneEvent(finishReason, usage);
+      yield toDoneEvent(finishReason, usage);
     } finally {
       signal?.removeEventListener("abort", interrupt);
-      if (reader?.isOpen) {
-        // The consumer stopped early or a step threw: stop the model and let WebLLM finish, so the engine is free
-        // for the next generation.
-        interrupt();
-        await reader.drain();
-      }
+      // Closing WebLLM's stream early stops the model and releases its lock, so the engine is free for the next
+      // generation. A worker engine forwards the close to its stream.
+      await openChunks?.return?.();
     }
   }
 
@@ -191,47 +196,6 @@ class WebLLMEngine implements Engine {
       ...(input.constraint === undefined ? {} : { response_format: toResponseFormat(input.constraint) }),
       ...(this.#enableThinking === undefined ? {} : { extra_body: { enable_thinking: this.#enableThinking } }),
     };
-  }
-}
-
-/** Reads a chunk stream one chunk at a time, and knows whether it has ended. */
-class ChunkReader {
-  readonly #chunks: AsyncIterator<WebLLMChunk>;
-  #isOpen = true;
-
-  constructor(chunks: AsyncIterable<WebLLMChunk>) {
-    this.#chunks = chunks[Symbol.asyncIterator]();
-  }
-
-  /** False once the stream has ended or thrown. */
-  get isOpen(): boolean {
-    return this.#isOpen;
-  }
-
-  /** The next chunk, or undefined when the stream has ended. */
-  async next(): Promise<WebLLMChunk | undefined> {
-    try {
-      const result = await this.#chunks.next();
-      if (result.done) {
-        this.#isOpen = false;
-        return undefined;
-      }
-      return result.value;
-    } catch (error) {
-      this.#isOpen = false;
-      throw error;
-    }
-  }
-
-  /** Reads and discards the rest of the stream. An error from the stream is dropped: the generation is over. */
-  async drain(): Promise<void> {
-    try {
-      while ((await this.next()) !== undefined) {
-        // Discard the chunk.
-      }
-    } catch {
-      // The caller already has the outcome it reports; a failure while discarding changes nothing.
-    }
   }
 }
 
@@ -276,7 +240,7 @@ function toResponseFormat(constraint: EngineConstraint): WebLLMResponseFormat {
   }
 }
 
-function doneEvent(finishReason: string | null, usage: WebLLMUsage | undefined): EngineEvent {
+function toDoneEvent(finishReason: string | null, usage: WebLLMUsage | undefined): EngineEvent {
   if (usage === undefined) {
     throw new BridgeError("engine", "WebLLM ended the stream without reporting usage");
   }
@@ -312,7 +276,8 @@ function toTimings(extra: WebLLMUsage["extra"]): EngineTimings {
     prefillTokensPerS: extra.prefill_tokens_per_s,
     decodeTokensPerS: extra.decode_tokens_per_s,
     ...(extra.grammar_init_s === undefined ? {} : { grammarInitS: extra.grammar_init_s }),
-    ...(extra.grammar_per_token_s === undefined ? {} : { grammarPerTokenS: extra.grammar_per_token_s }),
+    // WebLLM divides by the completion token count, so a reply with no tokens reports NaN.
+    ...(Number.isFinite(extra.grammar_per_token_s) ? { grammarPerTokenS: extra.grammar_per_token_s } : {}),
   };
 }
 
