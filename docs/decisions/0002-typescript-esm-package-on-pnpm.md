@@ -10,12 +10,12 @@ webllm-bridge runs in browsers and Web Workers beside WebLLM, which ships as ESM
 
 ## Decision
 
-- **Language and module format:** TypeScript 7.0.2, compiled by `tsc` to ESM in `dist/` with declarations. The package is `"type": "module"` with `sideEffects: false`, and it has no CommonJS build.
+- **Language and module format:** TypeScript 7.0.2, compiled by `tsc` to ESM in `dist/` with declarations. It resolves modules as `nodenext`, so every relative import carries its `.js` extension and `dist/` loads in browsers and Node unchanged. The package is `"type": "module"` with `sideEffects: false`, and it has no CommonJS build.
 - **Two type-check configurations:** `tsconfig.json` checks `src/` with DOM and Worker types but no Node types, so library code cannot reach Node APIs by accident. `test/tsconfig.json` adds Node types for the tests. Both use `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
-- **Package manager:** pnpm 10.34.9, pinned in `packageManager` and installed through Corepack, with `save-exact` and a committed lockfile. Node 22 is pinned in `.nvmrc`.
+- **Package manager:** pnpm 10.34.9, pinned in `packageManager` and installed through Corepack, with `save-exact` and a committed lockfile. Node 22 is pinned in `.nvmrc`; `engines` accepts `^22.12.0 || ^24.0.0 || >=26.0.0`, the range Vitest and Vite require.
 - **Tests:** Vitest 5.1.2.
 - **Lint and format:** Biome 2.6.9, with 2-space indent, double quotes, semicolons, trailing commas and 120 columns. It skips `scripts/`, `.agents/` and `.claude/`: the scaffold's doc-check scripts, tested by `node --test`, and the vendored skills keep their upstream style.
-- **Versions:** each tool is pinned to its newest release that was at least a week old on 2026-12-06. Dependabot keeps the same seven-day cooldown.
+- **Versions:** each tool is pinned to its newest release that was at least a week old on 2026-12-06. `.npmrc` sets pnpm's `minimum-release-age` to seven days, and Dependabot's npm updates keep the same seven-day cooldown.
 
 ## Consequences
 

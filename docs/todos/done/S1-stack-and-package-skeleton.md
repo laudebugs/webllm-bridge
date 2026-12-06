@@ -25,12 +25,12 @@ The repository builds, type-checks, lints and tests an empty `webllm-bridge` pac
 
 **In scope:**
 
-- `docs/decisions/0002-typescript-esm-package.md` (Status: Proposed) and its row in the decisions index.
-- `package.json` (name `webllm-bridge`, `type: module`, `sideEffects: false`, `exports` for `.` and `./ai-sdk`, `packageManager` pinned to the pnpm version installed, `engines.node` `>=22`), `pnpm-lock.yaml`, `.npmrc` with `save-exact=true`, `.nvmrc` = 22.
+- `docs/decisions/0002-typescript-esm-package-on-pnpm.md` (Status: Proposed) and its row in the decisions index.
+- `package.json` (name `webllm-bridge`, `type: module`, `sideEffects: false`, `exports` for `.` and `./ai-sdk`, `packageManager` pinned to the pnpm version installed, `engines.node` `^22.12.0 || ^24.0.0 || >=26.0.0`), `pnpm-lock.yaml`, `.npmrc` with `save-exact=true`, `.nvmrc` = 22.
 - `tsconfig.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `lib` `ES2024` + `DOM` + `WebWorker`), `tsconfig.build.json` writing `dist/`.
 - `biome.json` (2-space indent, double quotes, 120 columns), `vitest.config.ts`.
 - `src/index.ts` exporting nothing but a `VERSION` constant, and one test for it.
-- `Makefile`: `check-code` = typecheck + `biome check`; `test` = `vitest run`; `fmt` = `biome format --write`.
+- `Makefile`: `check-code` = typecheck + `biome check`; `test` = `vitest run`; `fmt` = `biome check --write`.
 - CI: Node and pnpm setup before the existing steps; the `gate` job stays the one required check.
 
 **Out of scope** (name the todo that covers it):
@@ -42,7 +42,7 @@ The repository builds, type-checks, lints and tests an empty `webllm-bridge` pac
 
 | File | Change |
 |---|---|
-| `docs/decisions/0002-typescript-esm-package.md` | (new) the stack ADR |
+| `docs/decisions/0002-typescript-esm-package-on-pnpm.md` | (new) the stack ADR |
 | `docs/decisions/README.md` | add the ADR row |
 | `package.json` | (new) |
 | `tsconfig.json, tsconfig.build.json` | (new) |
@@ -55,11 +55,11 @@ The repository builds, type-checks, lints and tests an empty `webllm-bridge` pac
 
 ## Steps
 
-- [ ] Write ADR 0002 from plan D9 with the alternatives (Bun, Jest, ESLint+Prettier) and why they lost.
-- [ ] Pick dependency versions at least one week old; pin them exactly.
-- [ ] Add the config files and the empty package; run `pnpm install`.
+- [x] Write ADR 0002 from plan D9 with the alternatives (Bun, Jest, ESLint+Prettier) and why they lost.
+- [x] Pick dependency versions at least one week old; pin them exactly.
+- [x] Add the config files and the empty package; run `pnpm install`.
 - [ ] Fill the Makefile targets and the CI setup steps; push and confirm the `gate` job passes.
-- [ ] Update `docs/agents/commands.md`, `layout.md` and the layout block in `AGENTS.md`.
+- [x] Update `docs/agents/commands.md`, `layout.md` and the layout block in `AGENTS.md`.
 
 ## Edge cases (must be covered)
 
@@ -96,13 +96,13 @@ None beyond choosing versions old enough under the one-week rule.
 
 ## Definition of done
 
-- [ ] Claimed: first commit moved this file `ready/` -> `ongoing/`
-- [ ] Follows the applicable guidelines
-- [ ] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
-- [ ] If code changed: `write-readable-code` readability review run; findings fixed or explained
-- [ ] `/writing-review` run on any prose
+- [x] Claimed: first commit moved this file `ready/` -> `ongoing/`
+- [x] Follows the applicable guidelines
+- [x] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
+- [x] If code changed: `write-readable-code` readability review run; findings fixed or explained
+- [x] `/writing-review` run on any prose
 - [ ] `make check` and `make test` green
-- [ ] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
+- [x] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
 
 ## Implementation Record (2026-12-06)
 

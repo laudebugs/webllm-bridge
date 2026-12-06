@@ -2,10 +2,11 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     "target": "es2024",
-    // The bridge runs on the main thread (dom) and inside a web worker (webworker), so both lib sets are on.
-    "lib": ["es2024", "dom", "dom.iterable", "webworker"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    // Main-thread code only. The dom and webworker libs declare clashing globals, so worker code gets its own
+    // tsconfig with only webworker when it arrives.
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
