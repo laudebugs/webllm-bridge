@@ -101,8 +101,8 @@ CPU models use different quantization and kernels from WebLLM's MLC builds, so t
 
 **What was built:**
 - `spikes/cpu-engine/`: a comparison with its own pnpm root. It renders each model's raw prompt once from its own chat template, sends the same text to node-llama-cpp 3.22.4, llama-server b12359 (the llama.cpp v1.0.0 commit) and Transformers.js 4.3.2, and runs each case twice with greedy decoding. Five models are pinned to Hugging Face commits and SHA-256 hashes.
-- The results: one 4-vCPU container run, and log extracts of four GitHub-hosted runner runs (47594086389, 47597665061, 47600412497 and 47603044539).
-- The report, `docs/research/cpu-real-model-tests/README.md`, with a 134-row fact-check log.
+- The results: one 4-vCPU container run, and log extracts of five completed GitHub-hosted runner runs (47594086389, 47597665061, 47600412497, 47603044539 and, on the public repository's 4-vCPU runner, 47655616627).
+- The report, `docs/research/cpu-real-model-tests/README.md`, with a 162-row fact-check log (135 confirmed, 22 corrected, 3 unverified, 2 not factual claims).
 - ADR 0003, accepted on 2026-12-06: pin llama-server to a llama.cpp build tag and assert on parsed structure.
 
 **The BOS correction:** code review found that both llama.cpp engines added a second BOS token to the prompts of LFM2.5 350M and Llama 3.2 1B, whose templates already write one. Commit `1cadd37` fixed the engines and made every run record `promptEvaluated`. The container was rerun and run 4 (47603044539) is the first runner run with one BOS. Runs 1 to 3 stay as records, with their LFM2.5 and Llama 3.2 text marked as affected.
@@ -119,6 +119,8 @@ The report, ADR 0003 and the fact-check log are corrected: the Transformers.js d
 - Two greedy runs never differed within one machine. The same binary did give different text on two runner CPUs, so C1 asserts on parsed structure.
 - No GGUF tokenizer differed: all five models gave identical prompt token ids in all three engines. C1 still compares rendered prompts as text.
 
+**The public-runner remeasure:** once the repository went public, run 5 measured llama-server at a mean of 0.98 seconds per case on the 4-vCPU runner (an EPYC 9V74), so ADR 0003 now plans about 190 cases per job with a per-job time cap, which fits even at the slowest 7763 mean measured (3.0 seconds per case), instead of 100.
+
 **Still open:**
 - Whether llama.cpp v1.0.0 loads the MiniCPM5, Gemma 4 and Granite 4 GGUFs. C1 checks each family.
-- The EPYC 9V45 has no run with one BOS, so whether Llama 3.2 1B differs between the two runner CPUs with one BOS is unknown.
+- The EPYC 9V45 has no run with one BOS, so whether Llama 3.2 1B differs on that CPU with one BOS is unknown. The runner draws saw three CPUs (7763, 9V45 and 9V74), and a 4-vCPU 7763 has not been measured.
