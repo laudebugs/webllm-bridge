@@ -28,7 +28,7 @@ The request planner turns one OpenAI request into one engine call and turns the 
 - `src/planner.ts`: `plan(request, model): EnginePlan` and `translate(events): ChatCompletionChunk[]`.
 - `tool_choice`: `none` drops tools from the prompt; `auto` uses the handler's lazy constraint; `required` and a named tool use the hard one; `allowed_tools` filters the list.
 - `parallel_tool_calls: false`, or a handler without parallel support, constrains to one call.
-- Ids `call_<n>` unique within the conversation; results matched by id and placed by `resultTurn`.
+- Mint ids `call_<n>` that are unique within the conversation; match each result to its call by id and place it by `resultTurn`.
 - Caller `response_format` with tools: supported on the envelope; on the native strategy, rejected with a 400-style `BridgeError` that names the envelope as the alternative.
 
 **Out of scope** (name the todo that covers it):

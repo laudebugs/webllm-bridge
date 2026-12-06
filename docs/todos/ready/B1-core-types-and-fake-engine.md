@@ -14,7 +14,7 @@
 
 ## Goal
 
-Every later todo builds on four things this todo adds: the OpenAI Chat Completions wire types the bridge accepts and emits, the internal message model, the `Engine` interface, and a `FakeEngine` that replays recorded outputs so all tests run offline.
+This todo adds four things that every later todo builds on: the OpenAI Chat Completions wire types the bridge accepts and emits, the internal message model, the `Engine` interface, and a `FakeEngine` that replays recorded outputs so all tests run offline.
 
 ## Context
 

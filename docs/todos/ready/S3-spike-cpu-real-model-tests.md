@@ -18,7 +18,7 @@ Every pull request must test our prompts and parsers against real open models, a
 
 ## Context
 
-- 2026-12-05: headless Chromium 158 with SwiftShader gives a WebGPU adapter without `shader-f16`; WebLLM 0.2.89 loaded Qwen3-0.6B-q4f32_1 and SmolLM2-360M-q4f32_1 on it, then lost the GPU device as soon as generation started, after about 7 minutes per try. Only the `q4f32` builds can even load there. So CI needs a CPU engine.
+- 2026-12-05: headless Chromium 158 with SwiftShader gives a WebGPU adapter without `shader-f16`; WebLLM 0.2.89 loaded Qwen3-0.6B-q4f32_1 and SmolLM2-360M-q4f32_1 on it, then lost the GPU device as soon as generation started; each try took about 7 minutes. Only the `q4f32` builds can even load there. So CI needs a CPU engine.
 - llama.cpp (MIT) runs GGUF builds on CPU, takes a raw prompt, and supports GBNF and lazy grammars ([report, prior art](../../research/open-model-tool-calling/README.md#llamacpp-vllm-and-ollama-already-solved-the-per-family-registry)). Transformers.js 4.x runs ONNX builds on CPU in Node.
 - The owner chose CPU tests in CI on every PR, plus WebLLM on a self-hosted GPU runner (2026-12-06).
 

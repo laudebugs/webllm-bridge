@@ -26,7 +26,7 @@ Answer three questions that decide plan D3, on a real WebGPU machine: does `engi
 
 **In scope:**
 
-- A spike page under `spikes/raw-prompt/` that loads Qwen3 1.7B, Qwen3.5 2B, SmolLM3 3B and Ministral 3 3B, renders one tool-using conversation per model with `@huggingface/jinja`, tokenizes it with `engine.tokenize()` and with the model's `tokenizer.json` through `@huggingface/tokenizers` or Transformers.js in Node, and records any mismatch.
+- A spike page under `spikes/raw-prompt/` that loads Qwen3 1.7B, Qwen3.5 2B, SmolLM3 3B and Ministral 3 3B. For each model, the page renders one tool-using conversation with `@huggingface/jinja`, tokenizes it with `engine.tokenize()` and with the model's `tokenizer.json` through `@huggingface/tokenizers` or Transformers.js in Node, and records any mismatch.
 - One generation per model through the raw path and the chat path with the same conversation, recording the first 20 token ids, the stop reason and `usage.extra` grammar timings.
 - A report in `docs/research/raw-prompt-path/README.md` with the results and a recommendation for D3.
 
@@ -58,7 +58,7 @@ Answer three questions that decide plan D3, on a real WebGPU machine: does `engi
 |---|---|
 | `<tool_call>` in a Qwen3 raw prompt | one token id 151657, or the report says otherwise |
 | Template that already starts with BOS (Llama-style) | no double BOS |
-| `stop: ["</tool_call>"]` | generation stops after the closing tag and the stop string is excluded or included as documented |
+| `stop: ["</tool_call>"]` | generation stops after the closing tag and the report records whether the stop string appears in the output |
 | A model whose `stop_token_ids` differ from its template's end token (Qwen3.5 2B) | the report records which one ends generation |
 
 ## Acceptance criteria

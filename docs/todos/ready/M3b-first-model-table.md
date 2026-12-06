@@ -14,7 +14,7 @@
 
 ## Goal
 
-Fill the results table for 0.1: full runs for each 0.1 registry entry on its default strategy, and on the other strategy wherever M0 said the choice is close. Use the hypotheses-first rule.
+Fill the results table for 0.1: full runs for each model in the 0.1 registry on its default strategy (models whose native handler comes in 0.2, such as Qwen3.5 2B, run on the JSON envelope), and on the other strategy wherever M0 said the choice is close. Use the hypotheses-first rule.
 
 ## Context
 

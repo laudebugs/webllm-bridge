@@ -27,7 +27,7 @@ A model's place in the results table must come from a repeatable run. This todo 
 **In scope:**
 
 - `measure/suite/`: 20 cases, 4 each of simple (one tool), multiple (pick one of 4–6 tools), parallel (two independent calls), no-tool (tools offered, answer expected) and multi-turn (call, result, second call, answer), each with a checker.
-- `measure/run.ts`: `--model`, `--strategy`, `--runs` (default 5), `--screen` (1 run), `--hypotheses <file>` (required for a full run: the run refuses to start unless the file is committed), writes `measure/results/<date>-<model>-<strategy>.jsonl` with setup (WebLLM version, browser, GPU adapter info, suite version).
+- `measure/run.ts`: takes `--model`, `--strategy`, `--runs` (default 5), `--screen` (1 run) and `--hypotheses <file>` (required for a full run; the run refuses to start unless the file is committed), and writes `measure/results/<date>-<model>-<strategy>.jsonl` with setup (WebLLM version, browser, GPU adapter info, suite version).
 - Per-turn timing: time to first token and total time for every turn, so the cost of reprocessing the conversation each turn is visible.
 - Classes: `pass`, `no-tool-call`, `wrong-tool`, `bad-arguments`, `unparseable`, `extra-call`, `timeout`, `engine-error`.
 - `measure/table.ts`: builds `docs/reference/model-results.md` with each pass rate and its 95% Wilson interval.

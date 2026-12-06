@@ -14,7 +14,7 @@
 
 ## Goal
 
-`createFetch({ engine, model, baseURL })` returns a `fetch` function that answers `POST <baseURL>/chat/completions` from the bridge, so the `openai` package, `@ai-sdk/openai`'s chat model, `@langchain/openai` and `@openai/agents`' chat-completions model work unchanged. This todo builds the route, SSE framing, errors, and the request queue; B10b adds incremental streaming.
+`createFetch({ engine, model, baseURL })` returns a `fetch` function that answers `POST <baseURL>/chat/completions` from the bridge. With it, the `openai` package, `@ai-sdk/openai`'s chat model, `@langchain/openai` and `@openai/agents`' chat-completions model work unchanged. This todo builds the route, the SSE framing, the error bodies and the request queue; B10b adds incremental streaming.
 
 ## Context
 
@@ -30,7 +30,7 @@
 - A FIFO queue: concurrent requests wait their turn; aborting a queued request removes it without touching the running one.
 - Any other path or method answers 404 with an error body. `n > 1` answers 400.
 - Diagnostics on an `x_bridge` field only when `debug: true`.
-- In this todo, chunks are emitted after the parser finishes each reply (as buildanagent's shim does).
+- In this todo, the route emits chunks only after the parser has finished the whole reply, as buildanagent's shim does.
 
 **Out of scope** (name the todo that covers it):
 
@@ -86,7 +86,7 @@ None.
 
 ## Risks and open questions
 
-An SDK may send fields the bridge ignores (`logprobs`, `seed` types); ignore them and list them in the README.
+An SDK may send fields the bridge ignores (such as `logprobs` and `seed`); ignore them and list them in the README.
 
 ## Definition of done
 

@@ -26,8 +26,8 @@ Before this repo builds any handler, answer the question that decides how many i
 
 **In scope:**
 
-- `docs/research/format-choice-experiment/hypotheses.md`, committed **before** any run: for each model, the expected direction of each factor, the pass rule (80% of a full run, with a 95% Wilson interval reported) and what each outcome means for plan D4, D5 and §5.
-- The runs: for each model and cell, one 19-run screen; full 95-run runs for every cell that screens at 16 of 19 or more, and for both cells of the model whose screens differ most.
+- `docs/research/format-choice-experiment/hypotheses.md`, committed **before** any run: for each model, the expected direction of each factor, the pass rule (a cell passes at 80% or more of its 95 runs, with a 95% Wilson interval reported) and what each outcome means for plan D4, D5 and §5.
+- The runs: for each model and cell, one 19-run screen; full 95-run runs for every cell that screens at 16 of 19 or more, and for all four cells of the model whose four screens spread widest.
 - Any spike changes needed to add the missing cells (envelope with a lazy trigger; native with no forced choice) go in a buildanagent branch the owner approves, or in `spikes/format-choice/` here as a copy, whichever the owner prefers.
 - `docs/research/format-choice-experiment/README.md`: results, intervals, and a recommendation on which handlers 0.1 and 0.2 need.
 
@@ -58,7 +58,7 @@ Before this repo builds any handler, answer the question that decides how many i
 | Input | Expected |
 |---|---|
 | A cell fails to start (`GrammarMatcherInitError`) | recorded as the cell's result with the error, not skipped |
-| Two screens of one cell differ by more than 4 of 19 | both reported; the cell gets a full run |
+| A repeated screen of one cell differs from the first by more than 4 of 19 | both reported; the cell gets a full run |
 | Result contradicts the hypothesis | reported as such; hypotheses are never edited after the first run |
 
 ## Acceptance criteria

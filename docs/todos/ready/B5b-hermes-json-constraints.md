@@ -19,7 +19,7 @@ Build the `structural_tag` constraint for hermes-json for each tool choice: lazy
 ## Context
 
 - WebLLM 0.2.89 accepts `response_format: { type: "structural_tag" }`; web-xgrammar 0.1.27's formats include `triggered_tags`, `tag`, `json_schema` and `tags_with_separator` ([notes/webllm.md](../../research/open-model-tool-calling/notes/webllm.md)).
-- Two 2026 papers report that hard constraints lower accuracy on small models, so `auto` keeps a free answer path ([report]({R}#constrained-decoding-helps-format-but-can-cost-accuracy-and-small-model-evidence-is-thin)).
+- Two 2026 papers report that hard constraints lower accuracy on small models, so `auto` keeps a free answer path ([report](../../research/open-model-tool-calling/README.md#constrained-decoding-helps-format-but-can-cost-accuracy-and-small-model-evidence-is-thin)).
 - buildanagent's native bridge has a Hermes forced-choice tree to start from.
 
 ## Scope

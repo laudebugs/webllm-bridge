@@ -14,7 +14,7 @@
 
 ## Goal
 
-Each handler's prompt must match what the model was trained on. This todo pins the official chat templates and `mlc-chat-config.json` files of the first families, and adds a test helper that renders a conversation with `@huggingface/jinja` and compares it, character for character, with the prompt the bridge will send through WebLLM on the path S2 chose.
+Each handler's prompt must match what the model was trained on. This todo pins the official chat templates and `mlc-chat-config.json` files of the first families. It also adds a test helper that renders a conversation with `@huggingface/jinja` and compares the result, character for character, with the prompt the bridge will send through WebLLM on the path S2 chose.
 
 ## Context
 

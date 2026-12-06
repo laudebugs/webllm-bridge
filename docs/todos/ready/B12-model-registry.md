@@ -27,8 +27,8 @@ A model registry maps WebLLM model ids to what the bridge needs: the handler and
 
 - `src/registry.ts`: `ModelEntry { id, handler, preset, strategy: 'envelope' | 'native', thinking, contextWindow, licence, measured?: { passRate, interval, runs, date, setup } }`, `resolveModel(id, { allowUnmeasured?, ...overrides })`, `registerModel(entry)`.
 - Plan D1: `resolveModel` throws for an entry with no `measured` field unless `allowUnmeasured: true`, so code cannot use an unmeasured model by accident.
-- 0.1 entries for the WebLLM 0.2.89 builds of Qwen3 (0.6B, 1.7B, 4B), Qwen2.5 (1.5B, 3B), SmolLM3 3B Hermes-3-Llama-3.2-3B on hermes-json; and Qwen3.5 2B, MiniCPM5 2B, Ministral 3 3B, Llama 3.2 1B and 3B, Gemma 3 1B and LFM2.5 1.2B on the envelope until their own handlers exist.
-- Qwen3 1.7B and 4B default to `envelope` with the `qwen` preset, since that is what passed.
+- 0.1 entries for the WebLLM 0.2.89 builds of Qwen3 (0.6B, 1.7B, 4B), Qwen2.5 (1.5B, 3B), SmolLM3 3B and Hermes-3-Llama-3.2-3B on hermes-json; and Qwen3.5 2B, MiniCPM5 2B, Ministral 3 3B, Llama 3.2 1B and 3B, Gemma 3 1B and LFM2.5 1.2B on the envelope until their own handlers exist.
+- Qwen3 1.7B and 4B default to `envelope` with the `qwen` preset, since only that strategy passed.
 
 **Out of scope** (name the todo that covers it):
 

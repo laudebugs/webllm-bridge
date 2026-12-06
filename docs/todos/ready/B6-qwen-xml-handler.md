@@ -48,7 +48,7 @@ Qwen3.5 calls tools as `<tool_call><function=NAME><parameter=P>value</parameter>
 
 - [ ] Port the writers and parsers.
 - [ ] Write value typing with a test per JSON type.
-- [ ] Build the constraint; check it compiles with web-xgrammar's `compileStructuralTag` in Node if the WASM build loads there, else record that it is checked only in M2.
+- [ ] Build the constraint; check it compiles with web-xgrammar's `compileStructuralTag` in Node if the WASM build loads there; if it does not, check it in B9's owner check and say so in the PR, as B5b does.
 - [ ] Oracle tests for both presets.
 - [ ] Rerun M1's `scripts/parser-recovery.ts` on the Qwen3.5 and MiniCPM5 failures and add the rows to its report.
 - [ ] Add the registry entries for both presets.

@@ -14,7 +14,7 @@
 
 ## Goal
 
-A format handler is a small object with `render`, `parse`, `constraint`, `thinking` and `resultTurn` parts (plan D4). This todo defines that contract and the shared streaming machinery every handler uses: holding back a partial opener such as `<tool_call` so it never leaks into `content`, and splitting reasoning off before tool parsing.
+A format handler is a small object with `render`, `createParser`, `constraint`, `thinking` and `resultTurn` parts (plan D4). This todo defines that contract and the shared streaming machinery every handler uses: holding back a partial opener such as `<tool_call` so it never leaks into `content`, and splitting reasoning off before tool parsing.
 
 ## Context
 
@@ -54,7 +54,7 @@ A format handler is a small object with `render`, `parse`, `constraint`, `thinki
 
 ## Real-model tests (plan D14)
 
-The holdback and reasoning splitter are tested on recorded real outputs as well as on the synthetic split strings: once C1 has recorded Qwen3 0.6B outputs, add a test that feeds each recorded output at delta sizes 1, 3 and 17 and checks the joined events equal the unsplit parse. Until C1 exists, use the raw outputs in buildanagent's `docs/research/book/tool-calling-spike-run/*.jsonl` (real Qwen3, SmolLM3, Qwen3.5 and MiniCPM5 outputs from WebLLM), copied with attribution.
+Test the holdback and the reasoning splitter on recorded real outputs as well as on synthetic split strings. Once C1 has recorded Qwen3 0.6B outputs, add a test that feeds each recorded output at delta sizes 1, 3 and 17 and checks the joined events equal the unsplit parse. Until C1 exists, use the raw outputs in buildanagent's `docs/research/book/tool-calling-spike-run/*.jsonl` (real Qwen3, SmolLM3, Qwen3.5 and MiniCPM5 outputs from WebLLM), copied with attribution.
 
 ## Edge cases (must be covered)
 

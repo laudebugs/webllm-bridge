@@ -16,7 +16,7 @@
 
 **Release: 0.2.** Plan §5 moved this todo out of 0.1; start it after R1 unless M0 or M3b says otherwise.
 
-`webllmBridge(engine).languageModel(modelId)` implements the AI SDK's `LanguageModelV4`, so `generateText`, `streamText` and `ToolLoopAgent` use a local model with tool choice and streamed tool input, which the fetch route cannot express as well. In 0.1, AI SDK users reach the bridge through `createOpenAI({ fetch }).chat(id)`; this provider adds native tool choice and typed stream parts.
+`webllmBridge(engine).languageModel(modelId)` implements the AI SDK's `LanguageModelV4`, so `generateText`, `streamText` and `ToolLoopAgent` use a local model with tool choice and streamed tool input, two features the fetch route expresses less well. In 0.1, AI SDK users reach the bridge through `createOpenAI({ fetch }).chat(id)`; this provider adds native tool choice and typed stream parts.
 
 ## Context
 
@@ -54,7 +54,7 @@
 | Input | Expected |
 |---|---|
 | `toolChoice: {type:'tool', toolName:'x'}` | hard constraint for x |
-| Image part in the prompt | unsupported warning, request fails clearly |
+| Image part in the prompt | unsupported-feature warning, then the call throws an error that names the part type |
 | Abort signal | stream ends with an abort error |
 | Model emits text then a call | text parts then tool parts in order |
 

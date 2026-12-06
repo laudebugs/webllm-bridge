@@ -14,20 +14,20 @@
 
 ## Goal
 
-Lazy constraints on `auto` and tolerant parsing can let through arguments that do not match a tool's schema. This todo validates every call's arguments against its tool's JSON schema and reports a mismatch as a `bad-arguments` diagnostic, and refuses a prompt that will not fit the engine's context window before generating.
+Lazy constraints on `auto` and tolerant parsing can let through arguments that do not match a tool's schema. This todo validates every call's arguments against its tool's JSON schema and reports a mismatch as a `bad-arguments` diagnostic. It also refuses a prompt that will not fit the engine's context window before generating.
 
 ## Context
 
 - Plan D6. SmolLM3 overflowed a 4,096-token context in buildanagent's runs.
-- Most WebLLM models in the registry have a 4,096-token context ([report]({R}#webllms-tool-path-is-a-hermes-only-gate-but-its-lower-layers-are-open)).
+- Most WebLLM models in the registry have a 4,096-token context ([report](../../research/open-model-tool-calling/README.md#webllms-tool-path-is-a-hermes-only-gate-but-its-lower-layers-are-open)).
 
 ## Scope
 
 **In scope:**
 
-- `src/validate.ts`: a small JSON-schema validator for the subset OpenAI tool schemas use (`type`, `properties`, `required`, `enum`, `items`, `additionalProperties`, `anyOf`), or a dependency if one is small, MIT-compatible and tree-shakable; ADR if a dependency is added.
+- `src/validate.ts`: a small JSON-schema validator for the subset OpenAI tool schemas use (`type`, `properties`, `required`, `enum`, `items`, `additionalProperties`, `anyOf`), or a dependency if one is small, MIT-compatible and tree-shakable; write an ADR if you add a dependency.
 - Option `onInvalidArguments: 'error' | 'pass'` (default `'error'`): `'error'` ends the call with a `bad-arguments` diagnostic and finish reason `stop`; `'pass'` forwards the call and attaches the diagnostic.
-- Context check with the engine's tokenizer when it has one (`engine.tokenize()` in WebLLM 0.2.89), else a character estimate with a stated margin; failure is `BridgeError('context-overflow')`.
+- Context check with the engine's tokenizer when it has one (`engine.tokenize()` in WebLLM 0.2.89), else a character estimate with a stated margin; when the prompt does not fit, throw `BridgeError('context-overflow')`.
 
 **Out of scope** (name the todo that covers it):
 

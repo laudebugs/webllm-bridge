@@ -56,7 +56,7 @@ The envelope strategy writes the tools into the system prompt, constrains the re
 
 ## Real-model tests (plan D14)
 
-Add cases to `test/real/` that send this handler's rendered prompt to Qwen3 0.6B and SmolLM2 360M on the CPU tier (C1), with greedy decoding, for: no tools; one call; two parallel calls where the family allows; a result followed by a final answer. Assert on parsed structure: the call's name, that its arguments pass the tool's schema, and that no tag leaks into content. Record every output as a fixture. Add the same cases to C2's WebLLM suite once C2 exists.
+Add cases to `test/real/` that send this handler's rendered prompt to Qwen3 0.6B and SmolLM2 360M on the CPU tier (C1), with greedy decoding, for: no tools; one call; a result followed by a final answer. Skip the parallel case, because the envelope allows one call per turn. Assert on parsed structure: the call's name, that its arguments pass the tool's schema, and that no tag leaks into content. Record every output as a fixture. Add the same cases to C2's WebLLM suite once C2 exists.
 
 ## Edge cases (must be covered)
 
