@@ -4,9 +4,9 @@ onlyBuiltDependencies:
   - node-llama-cpp
   - onnxruntime-node
   - protobufjs
-# cmake-js (through node-llama-cpp) pins tar 7, which has open high-severity advisories. 8.1.3 is the newest
-# release that fixes them. Security fixes skip the age rule.
+# cmake-js 8.0.0 (through node-llama-cpp) depends on tar ^7.5.6, and tar 7 has 20 open advisories. 8.0.2 is the
+# oldest release that fixes all of them and is past the one-week age rule. tar 8's extract() returns a Promise, which
+# breaks cmake-js's Node-header download; the spike never reaches it (prebuilt binary, Node-API source build).
+# Dependabot does not scan this folder, so this override is updated by hand.
 overrides:
-  tar: 8.1.3
-minimumReleaseAgeExclude:
-  - tar
+  tar: 8.0.2
