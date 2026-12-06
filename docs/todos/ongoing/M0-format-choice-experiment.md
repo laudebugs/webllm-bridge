@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | `M0` |
-| Status | `ready` |
+| Status | `ongoing` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D5, §5 |
 | Depends on | S1 |
 | ADRs | None |
@@ -45,9 +45,16 @@ Before this repo builds any handler, answer the question that decides how many i
 | `docs/research/README.md` | add the row |
 | `docs/plans/build-the-bridge.md` | update D5 and §5 from the outcome |
 
+## Owner decisions (2026-12-06)
+
+Asked in the session: where the two missing cells' spike changes live, and whether the runs may use this Mac's GPU.
+
+- **Where the spike changes live.** The owner chose "buildanagent branch (Recommended)". My reading: the cells go on a branch in buildanagent beside the spike they extend, and the hypotheses, raw results and report land here.
+- **Downloads and machine time.** The owner chose "Yes, run it (Recommended)". My reading: I may run all the screens and the full runs that the rule calls for, in a headed Chrome with WebGPU on the owner's Mac. The models are public, nothing is paid and no key is used.
+
 ## Steps
 
-- [ ] Ask the owner where the spike changes live and get their typed yes for the downloads and machine time.
+- [x] Ask the owner where the spike changes live and get their typed yes for the downloads and machine time.
 - [ ] Write and commit the hypotheses.
 - [ ] Add the two missing cells to the spike, with offline tests in the spike's own suite.
 - [ ] Run the screens, then the full runs the rule calls for.
