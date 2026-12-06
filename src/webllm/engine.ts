@@ -80,7 +80,8 @@ export interface WebLLMEngineOptions {
   /** The loaded model's `context_window_size`, prompt and completion together. */
   readonly contextWindow: number;
   /**
-   * Sent as WebLLM's `enable_thinking` when set. False makes WebLLM write an empty `<think></think>` block at the start
+   * Sent as WebLLM's `enable_thinking` when set; when unset, nothing is sent and the model thinks as its template
+   * decides. False makes WebLLM write an empty `<think></think>` block at the start
    * of every reply, for any model; the handler's reasoning splitter removes it.
    */
   readonly enableThinking?: boolean;
@@ -122,11 +123,10 @@ class WebLLMEngine implements Engine {
     // Queue when iteration starts, not when `generate` is called: a result that is never iterated must not hold up
     // every generation after it.
     const previousTurn = this.#lastTurn;
-    let endTurn = (): void => {};
-    const thisTurn = new Promise<void>((resolve) => {
-      endTurn = resolve;
-    });
-    this.#lastTurn = previousTurn.then(() => thisTurn);
+    const thisTurn = deferred();
+    // The next generation waits for every earlier one, not only this one: an aborted turn ends at once, while the
+    // turn before it may still run.
+    this.#lastTurn = previousTurn.then(() => thisTurn.promise);
     try {
       const request = this.#toRequest(input);
       await waitForTurn(previousTurn, signal);
@@ -134,7 +134,7 @@ class WebLLMEngine implements Engine {
     } catch (error) {
       throw fromWebLLMError(error);
     } finally {
-      endTurn();
+      thisTurn.resolve();
     }
   }
 
@@ -199,6 +199,15 @@ class WebLLMEngine implements Engine {
   }
 }
 
+/** A promise and the function that settles it. */
+function deferred(): { readonly promise: Promise<void>; readonly resolve: () => void } {
+  let resolve = (): void => {};
+  const promise = new Promise<void>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
 /** Waits for the generation before this one to finish, or throws as soon as `signal` aborts. */
 async function waitForTurn(previousTurn: Promise<void>, signal: AbortSignal | undefined): Promise<void> {
   throwIfAborted(signal);
@@ -240,6 +249,7 @@ function toResponseFormat(constraint: EngineConstraint): WebLLMResponseFormat {
   }
 }
 
+/** Throws when WebLLM ended the stream without the usage the request asked for. */
 function toDoneEvent(finishReason: string | null, usage: WebLLMUsage | undefined): EngineEvent {
   if (usage === undefined) {
     throw new BridgeError("engine", "WebLLM ended the stream without reporting usage");
@@ -272,12 +282,12 @@ function toUsage(usage: WebLLMUsage): EngineUsage {
 
 function toTimings(extra: WebLLMUsage["extra"]): EngineTimings {
   return {
-    timeToFirstTokenS: extra.time_to_first_token_s,
-    prefillTokensPerS: extra.prefill_tokens_per_s,
-    decodeTokensPerS: extra.decode_tokens_per_s,
-    ...(extra.grammar_init_s === undefined ? {} : { grammarInitS: extra.grammar_init_s }),
+    timeToFirstTokenSeconds: extra.time_to_first_token_s,
+    prefillTokensPerSecond: extra.prefill_tokens_per_s,
+    decodeTokensPerSecond: extra.decode_tokens_per_s,
+    ...(extra.grammar_init_s === undefined ? {} : { grammarInitSeconds: extra.grammar_init_s }),
     // WebLLM divides by the completion token count, so a reply with no tokens reports NaN.
-    ...(Number.isFinite(extra.grammar_per_token_s) ? { grammarPerTokenS: extra.grammar_per_token_s } : {}),
+    ...(Number.isFinite(extra.grammar_per_token_s) ? { grammarSecondsPerToken: extra.grammar_per_token_s } : {}),
   };
 }
 

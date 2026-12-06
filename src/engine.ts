@@ -54,13 +54,13 @@ export type EngineFinishReason = "stop" | "length";
  * tags.
  */
 export interface EngineTimings {
-  readonly timeToFirstTokenS: number;
-  readonly prefillTokensPerS: number;
-  readonly decodeTokensPerS: number;
+  readonly timeToFirstTokenSeconds: number;
+  readonly prefillTokensPerSecond: number;
+  readonly decodeTokensPerSecond: number;
   /** The time spent building the grammar matcher before the first token. */
-  readonly grammarInitS?: number;
+  readonly grammarInitSeconds?: number;
   /** The mean time per token the grammar matcher spent masking and accepting tokens. */
-  readonly grammarPerTokenS?: number;
+  readonly grammarSecondsPerToken?: number;
 }
 
 /**
@@ -94,7 +94,8 @@ export interface Engine {
   /**
    * Generates from one input. Aborting `signal` stops the generation, and the iterator then throws a `BridgeError`
    * of kind `"aborted"`. Ending the iteration early, with `break` or `return()`, also stops the generation and frees
-   * the engine. An engine runs one generation at a time; the caller queues the rest.
+   * the engine. An engine runs one generation at a time. It may queue later calls itself; if it does not, the caller
+   * must.
    */
   generate(input: EngineInput, signal?: AbortSignal): AsyncIterable<EngineEvent>;
 }

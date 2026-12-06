@@ -32,16 +32,20 @@ export function fromWebLLMError(error: unknown): BridgeError {
     return error;
   }
   const message = messageOf(error);
-  const kind = KIND_BY_WEBLLM_ERROR[webllmErrorName(error, message)] ?? "engine";
+  const name = webllmErrorName(error, message);
+  const kind = (name === undefined ? undefined : KIND_BY_WEBLLM_ERROR[name]) ?? "engine";
   return new BridgeError(kind, message, { cause: error });
 }
 
-/** The WebLLM class name of an error, whether it arrived as an error object or as a serialized string. */
-function webllmErrorName(error: unknown, message: string): string {
+/**
+ * The class name of an error, whether it arrived as an error object or as a serialized string; undefined when it
+ * carries none.
+ */
+function webllmErrorName(error: unknown, message: string): string | undefined {
   if (error instanceof Error && error.name !== "Error") {
     return error.name;
   }
-  return SERIALIZED_ERROR_NAME.exec(message)?.[1] ?? "";
+  return SERIALIZED_ERROR_NAME.exec(message)?.[1];
 }
 
 function messageOf(error: unknown): string {

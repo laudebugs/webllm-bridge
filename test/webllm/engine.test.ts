@@ -177,7 +177,12 @@ describe("webllmEngine", () => {
         type: "done",
         finishReason: "stop",
         usage: { promptTokens: 12, completionTokens: 3 },
-        timings: { timeToFirstTokenS: 0.5, prefillTokensPerS: 24, decodeTokensPerS: 30, grammarInitS: 0.02 },
+        timings: {
+          timeToFirstTokenSeconds: 0.5,
+          prefillTokensPerSecond: 24,
+          decodeTokensPerSecond: 30,
+          grammarInitSeconds: 0.02,
+        },
       },
     ]);
   });
@@ -300,8 +305,8 @@ describe("webllmEngine", () => {
 
     const events = await collect(engine.generate(chatInput));
 
-    expect(events.at(-1)).toMatchObject({ type: "done", timings: { grammarInitS: 0.02 } });
-    expect(events.at(-1)).not.toHaveProperty("timings.grammarPerTokenS");
+    expect(events.at(-1)).toMatchObject({ type: "done", timings: { grammarInitSeconds: 0.02 } });
+    expect(events.at(-1)).not.toHaveProperty("timings.grammarSecondsPerToken");
   });
 
   it("reports a reply cut off at the token limit as length", async () => {
@@ -319,8 +324,7 @@ describe("webllmEngine", () => {
     const controller = new AbortController();
 
     const outcome = failureOf(engine.generate(chatInput, controller.signal));
-    await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await letPendingWorkRun();
     controller.abort();
     prefill.open();
     const error = await outcome;
@@ -338,7 +342,7 @@ describe("webllmEngine", () => {
     const controller = new AbortController();
 
     const outcome = failureOf(engine.generate(chatInput, controller.signal));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await letPendingWorkRun();
     controller.abort();
     reset.open();
     const error = await outcome;
@@ -368,7 +372,7 @@ describe("webllmEngine", () => {
 
     const first = collect(engine.generate(chatInput));
     const second = collect(engine.generate(chatInput));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await letPendingWorkRun();
     const requestsWhileFirstRuns = stub.requests.length;
     prefill.open();
     await Promise.all([first, second]);
