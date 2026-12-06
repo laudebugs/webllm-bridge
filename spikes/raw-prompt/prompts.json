@@ -1,6 +1,8 @@
 [
   {
     "webllmId": "Qwen3-1.7B-q4f16_1-MLC",
+    "thinkingBlock": true,
+    "specialStrings": ["<|im_start|>", "<|im_end|>", "<tool_call>", "</tool_call>", "<think>", "</think>"],
     "mlcRevision": "80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc",
     "upstream": {
       "repo": "Qwen/Qwen3-1.7B",
@@ -41,6 +43,8 @@
   },
   {
     "webllmId": "Qwen3.5-2B-q4f16_1-MLC",
+    "thinkingBlock": true,
+    "specialStrings": ["<|im_start|>", "<|im_end|>", "<tool_call>", "</tool_call>", "<think>", "</think>"],
     "mlcRevision": "dd74e9c8a20c4546df85c844103bff87b6dcacad",
     "upstream": {
       "repo": "Qwen/Qwen3.5-2B",
@@ -87,6 +91,8 @@
   },
   {
     "webllmId": "SmolLM3-3B-q4f16_1-MLC",
+    "thinkingBlock": true,
+    "specialStrings": ["<|im_start|>", "<|im_end|>", "<tool_call>", "</tool_call>", "<think>", "</think>"],
     "mlcRevision": "f7d3b5969099d8b4ed0f8c9fc5fb2fc71ad00df0",
     "upstream": {
       "repo": "HuggingFaceTB/SmolLM3-3B",
@@ -133,6 +139,18 @@
   },
   {
     "webllmId": "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC",
+    "thinkingBlock": false,
+    "specialStrings": [
+      "<s>",
+      "</s>",
+      "[INST]",
+      "[/INST]",
+      "[TOOL_CALLS]",
+      "[AVAILABLE_TOOLS]",
+      "[/AVAILABLE_TOOLS]",
+      "[SYSTEM_PROMPT]",
+      "[/SYSTEM_PROMPT]"
+    ],
     "mlcRevision": "eebad8da4ac64947d8dc9507007fc0279bf52454",
     "upstream": {
       "repo": "mistralai/Ministral-3-3B-Instruct-2512",

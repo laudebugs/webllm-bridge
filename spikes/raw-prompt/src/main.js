@@ -5,11 +5,10 @@ import { CreateMLCEngine, prebuiltAppConfig } from "@mlc-ai/web-llm";
 import { CONVERSATIONS } from "../cases.mjs";
 import prompts from "../prompts.json";
 
+// Must match the @mlc-ai/web-llm version in package.json; it is recorded with the results.
 const WEBLLM_VERSION = "0.2.89";
 const MAX_TOKENS = 64;
-const FIRST_IDS = 20;
-// The three templates rendered with an empty thinking block; the chat path writes the same block with this flag.
-const THINKING_OFF = new Set(["Qwen3-1.7B-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC", "SmolLM3-3B-q4f16_1-MLC"]);
+const RECORDED_OUTPUT_IDS = 20;
 
 const statusLine = document.getElementById("status");
 const logBox = document.getElementById("log");
@@ -27,10 +26,19 @@ function pinnedAppConfig() {
   return { ...prebuiltAppConfig, model_list: records };
 }
 
-function firstDifference(a, b) {
-  const length = Math.max(a.length, b.length);
+// How many ids to show from each side where two id lists first differ.
+const CONTEXT_IDS = 5;
+
+function firstDifference(webllmIds, referenceIds) {
+  const length = Math.max(webllmIds.length, referenceIds.length);
   for (let i = 0; i < length; i += 1) {
-    if (a[i] !== b[i]) return { index: i, webllm: a.slice(i, i + 5), reference: b.slice(i, i + 5) };
+    if (webllmIds[i] !== referenceIds[i]) {
+      return {
+        index: i,
+        webllm: webllmIds.slice(i, i + CONTEXT_IDS),
+        reference: referenceIds.slice(i, i + CONTEXT_IDS),
+      };
+    }
   }
   return null;
 }
@@ -48,7 +56,7 @@ async function summarise(engine, reply, text) {
     text,
     finishReason: choice.finish_reason,
     usage: reply.usage,
-    firstIds: Array.from(await engine.tokenize(text)).slice(0, FIRST_IDS),
+    firstIds: Array.from(await engine.tokenize(text)).slice(0, RECORDED_OUTPUT_IDS),
   };
 }
 
@@ -62,7 +70,7 @@ async function chatGeneration(engine, model) {
     messages: CONVERSATIONS.plain.messages,
     max_tokens: MAX_TOKENS,
     temperature: 0,
-    ...(THINKING_OFF.has(model.webllmId) ? { extra_body: { enable_thinking: false } } : {}),
+    ...(model.thinkingBlock ? { extra_body: { enable_thinking: false } } : {}),
   });
   return summarise(engine, reply, reply.choices[0].message.content ?? "");
 }
@@ -106,7 +114,8 @@ async function interruptAfterTwoChunks(engine, prompt) {
   } catch (caught) {
     error = String(caught);
   }
-  return { chunks, chunksAfterInterrupt, finishReason, error, next: await nextCallWorks(engine, prompt) };
+  // `next` is the key the committed results use for the follow-up call.
+  return { chunks, chunksAfterInterrupt, finishReason, error, next: await tryNextCall(engine, prompt) };
 }
 
 /** Leaves the stream with `break` (its return()) after two chunks, then checks whether the engine still works. */
@@ -117,10 +126,11 @@ async function returnAfterTwoChunks(engine, prompt) {
     chunks += 1;
     if (chunks === 2) break;
   }
-  return { chunks, next: await nextCallWorks(engine, prompt) };
+  return { chunks, next: await tryNextCall(engine, prompt) };
 }
 
-async function nextCallWorks(engine, prompt) {
+/** Makes one short raw call and reports whether it worked, to show the engine is usable after a stream ends early. */
+async function tryNextCall(engine, prompt) {
   try {
     const reply = await engine.completions.create({ prompt, max_tokens: 4, temperature: 0 });
     return { ok: true, promptTokens: reply.usage?.prompt_tokens, text: reply.choices[0].text };
@@ -154,10 +164,10 @@ async function measure(model, appConfig) {
   result.loadSeconds = (performance.now() - started) / 1000;
   log(`${model.webllmId}: loaded in ${result.loadSeconds.toFixed(1)} s`);
   try {
-    const { tools, plain } = model.prompts;
+    const { tools: toolsPrompt, plain: plainPrompt } = model.prompts;
     result.tokenize = await step(`${model.webllmId} tokenize`, async () => ({
-      tools: await compareTokens(engine, tools.text, tools.ids),
-      plain: await compareTokens(engine, plain.text, plain.ids),
+      tools: await compareTokens(engine, toolsPrompt.text, toolsPrompt.ids),
+      plain: await compareTokens(engine, plainPrompt.text, plainPrompt.ids),
       specials: Object.fromEntries(
         await Promise.all(
           Object.entries(model.specials).map(async ([text, ids]) => [
@@ -168,16 +178,20 @@ async function measure(model, appConfig) {
       ),
     }));
     result.raw = await step(`${model.webllmId} raw generations`, async () => ({
-      toolsNatural: await rawGeneration(engine, tools.text),
-      toolsStopAtCloseTag: await rawGeneration(engine, tools.text, { stop: ["</tool_call>"] }),
-      plain: await rawGeneration(engine, plain.text),
+      toolsNatural: await rawGeneration(engine, toolsPrompt.text),
+      toolsStopAtCloseTag: await rawGeneration(engine, toolsPrompt.text, { stop: ["</tool_call>"] }),
+      plain: await rawGeneration(engine, plainPrompt.text),
     }));
     result.chat = await step(`${model.webllmId} chat generation`, async () => ({
       plain: await chatGeneration(engine, model),
     }));
-    result.streaming = await step(`${model.webllmId} raw streaming`, () => rawStreaming(engine, tools.text));
-    result.interrupt = await step(`${model.webllmId} interrupt`, () => interruptAfterTwoChunks(engine, tools.text));
-    result.earlyReturn = await step(`${model.webllmId} early return`, () => returnAfterTwoChunks(engine, tools.text));
+    result.streaming = await step(`${model.webllmId} raw streaming`, () => rawStreaming(engine, toolsPrompt.text));
+    result.interrupt = await step(`${model.webllmId} interrupt`, () =>
+      interruptAfterTwoChunks(engine, toolsPrompt.text),
+    );
+    result.earlyReturn = await step(`${model.webllmId} early return`, () =>
+      returnAfterTwoChunks(engine, toolsPrompt.text),
+    );
   } finally {
     await engine.unload();
   }
@@ -222,10 +236,10 @@ async function main() {
     return;
   }
   statusLine.textContent = `Done. Saved ${await response.text()}`;
-  document.title = "S2 done";
+  document.title = "Raw-prompt spike done";
 }
 
 main().catch((caught) => {
   statusLine.textContent = `Failed: ${caught}`;
-  document.title = "S2 failed";
+  document.title = "Raw-prompt spike failed";
 });

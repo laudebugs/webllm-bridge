@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Template } from "@huggingface/jinja";
 import { Tokenizer } from "@huggingface/tokenizers";
-import { CONVERSATIONS, FIXED_DATE, MODELS, SPECIAL_STRINGS } from "./cases.mjs";
+import { CONVERSATIONS, FIXED_DATE, MODELS } from "./cases.mjs";
 
 const HERE = import.meta.dirname;
 const CACHE = join(HERE, ".hf");
@@ -75,13 +75,15 @@ export function pythonRepr(value) {
 }
 
 export function renderPrompt(templateSource, tokenizerConfig, conversation, { toolsAsPythonRepr = false } = {}) {
-  const tools = conversation.tools && toolsAsPythonRepr ? conversation.tools.map(pythonRepr) : conversation.tools;
+  const context = { ...conversation };
+  if (toolsAsPythonRepr && conversation.tools) {
+    context.tools = conversation.tools.map(pythonRepr);
+  }
   // @huggingface/jinja defines strftime_now as a global that a render cannot override, so the call is renamed to a
   // function that prints the fixed date.
   const source = templateSource.replaceAll("strftime_now(", "fixed_strftime_now(");
   return new Template(source).render({
-    ...conversation,
-    ...(tools === undefined ? {} : { tools }),
+    ...context,
     add_generation_prompt: true,
     enable_thinking: false,
     bos_token: tokenizerConfig.bos_token ?? "",
@@ -107,10 +109,12 @@ async function main() {
     const tokenizer = new Tokenizer(tokenizerJson, tokenizerConfig);
     const prompts = {};
     for (const [name, conversation] of Object.entries(CONVERSATIONS)) {
-      const text = renderPrompt(template, tokenizerConfig, conversation, model);
+      const text = renderPrompt(template, tokenizerConfig, conversation, {
+        toolsAsPythonRepr: model.toolsAsPythonRepr,
+      });
       prompts[name] = { text, ids: referenceIds(tokenizer, text) };
     }
-    const specials = Object.fromEntries(SPECIAL_STRINGS[model.webllmId].map((s) => [s, referenceIds(tokenizer, s)]));
+    const specials = Object.fromEntries(model.specialStrings.map((s) => [s, referenceIds(tokenizer, s)]));
     out.push({ ...model, prompts, specials });
     console.log(model.webllmId, Object.fromEntries(Object.entries(prompts).map(([k, v]) => [k, v.ids.length])));
   }

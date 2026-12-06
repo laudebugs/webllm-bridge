@@ -13,7 +13,7 @@ test("every special string is one token in the official tokenizer", () => {
   }
 });
 
-test("Qwen3's <tool_call> is token 151657 and its tools prompt is 169 tokens, as the CPU spike measured", () => {
+test("Qwen3's <tool_call> is token 151657 and its tools prompt is 169 tokens, as the CPU-engine spike (spikes/cpu-engine) measured", () => {
   const qwen3 = prompts.find((model) => model.webllmId === "Qwen3-1.7B-q4f16_1-MLC");
   assert.deepEqual(qwen3.specials["<tool_call>"], [151657]);
   assert.equal(qwen3.prompts.tools.ids.length, 169);
