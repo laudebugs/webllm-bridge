@@ -7,6 +7,7 @@
 | `src/` | The library's source; browser and Worker code only, no Node APIs ([ADR 0002](../decisions/0002-typescript-esm-package-on-pnpm.md)) |
 | `src/testing/` | Test helpers published as `webllm-bridge/testing`, such as `FakeEngine`; browser-safe like the rest of `src/` |
 | `src/handlers/` | The format handler contract, its registry, and the streaming helpers every handler shares: the marker holdback and the reasoning splitter |
+| `src/webllm/` | The WebLLM engine adapter, `webllmEngine()`, and the mapping from WebLLM's errors to `BridgeError` kinds. It imports no WebLLM code at run time: the caller passes in an engine it created, and `@mlc-ai/web-llm` is a peer dependency |
 | `test/` | Vitest tests and Node-only test helpers; `test/tsconfig.json` adds Node types |
 | `test/real/` | The CPU real-model tier that `make test-real` runs: an engine that drives llama-server, the pinned `models.json` and its downloader, and record mode ([ADR 0003](../decisions/0003-cpu-engine-for-real-model-tests.md)) |
 | `test/fixtures/` | Recorded real model outputs the tests replay; its README gives each file's source and licence |
