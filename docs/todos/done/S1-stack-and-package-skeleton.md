@@ -27,7 +27,7 @@ The repository builds, type-checks, lints and tests an empty `webllm-bridge` pac
 
 - `docs/decisions/0002-typescript-esm-package-on-pnpm.md` (Status: Proposed) and its row in the decisions index.
 - `package.json` (name `webllm-bridge`, `type: module`, `sideEffects: false`, `exports` for `.` and `./ai-sdk`, `packageManager` pinned to the pnpm version installed, `engines.node` `^22.12.0 || ^24.0.0 || >=26.0.0`), `pnpm-lock.yaml`, `.npmrc` with `save-exact=true`, `.nvmrc` = 22.
-- `tsconfig.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `lib` `ES2024` + `DOM` + `WebWorker`), `tsconfig.build.json` writing `dist/`.
+- `tsconfig.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `lib` `ES2024` + `DOM`; worker code gets its own `WebWorker` config when it arrives), `tsconfig.build.json` writing `dist/`.
 - `biome.json` (2-space indent, double quotes, 120 columns), `vitest.config.ts`.
 - `src/index.ts` exporting nothing but a `VERSION` constant, and one test for it.
 - `Makefile`: `check-code` = typecheck + `biome check`; `test` = `vitest run`; `fmt` = `biome check --write`.
@@ -108,7 +108,7 @@ None beyond choosing versions old enough under the one-week rule.
 
 **What was built:**
 - ADR 0002, still Proposed.
-- `package.json` pinning TypeScript 7.0.2, Vitest 5.1.2, Biome 2.6.9 and `@types/node` 26.6.11, with pnpm 10.34.9 in `packageManager`.
+- `package.json` pinning TypeScript 7.0.2, Vitest 5.1.2, Biome 2.6.9 and `@types/node` 22.20.7 (Node 22's types, to match `.nvmrc` and CI), with pnpm 10.34.9 in `packageManager`.
 - Two type-check configurations: `tsconfig.json` for `src/` with no Node types, and `test/tsconfig.json` for tests with Node types.
 - `tsconfig.build.json` writing `dist/`, plus `biome.json` and `vitest.config.ts`.
 - `src/index.ts` exporting `VERSION`, and a test that keeps it equal to `package.json`'s version.
