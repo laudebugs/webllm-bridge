@@ -27,7 +27,7 @@ test: ## Scaffold script tests, then the package's Vitest suite
 	node --test scripts/test/*.test.mjs
 	pnpm test
 
-test-real: ## Real models on CPU via a pinned llama-server; RECORD=1 or RECORD=force writes fixtures
+test-real: ## Real models on CPU via a pinned llama-server; RECORD=1 writes new fixtures, RECORD=force overwrites
 	RECORD="$(RECORD)" pnpm test:real
 
 build: ## Compile src/ to dist/

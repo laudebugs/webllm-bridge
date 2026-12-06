@@ -1,10 +1,11 @@
 // Downloads the pinned llama-server build and model files, and refuses any file whose SHA-256 differs from the pin.
-// Files are kept under a cache folder between local runs; CI starts each job with an empty one. A cached file is
-// hashed again before use, so a corrupted or swapped file fails the same way a bad download does.
+// Files are kept under a cache folder between local runs; CI starts each job with an empty one. A cached archive or
+// model is hashed again before use, so a corrupted or swapped file fails the same way a bad download does. The
+// unpacked llama.cpp folder is trusted once its archive matches, and its name carries the archive's hash.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
@@ -30,6 +31,7 @@ export interface ModelPins {
   readonly llamaCpp: {
     readonly buildTag: string;
     /** Keyed by `<platform>-<arch>` as Node names them, such as `linux-x64`. */
+    /** Each tarball's `bytes` is recorded for reviewers of a pin update; only the hash is checked. */
     readonly tarballs: Readonly<Record<string, PinnedFile & { readonly bytes: number }>>;
   };
   readonly models: readonly PinnedModel[];
@@ -100,7 +102,7 @@ export async function ensureFile(url: string, pinned: PinnedFile, dir: string): 
 /** Writes the body of `url` to `path`, through a temporary file so an interrupted download never looks complete. */
 async function download(url: string, path: string): Promise<void> {
   const partial = `${path}.partial`;
-  mkdirSync(join(path, ".."), { recursive: true });
+  mkdirSync(dirname(path), { recursive: true });
   let response: Response;
   try {
     response = await fetch(url);

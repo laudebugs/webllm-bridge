@@ -29,7 +29,8 @@ What is the weather in Paris right now?<|im_end|>
 
 `;
 
-// The token count of the same prompt rendered by the official template in the engine spike, so a drift in the
+// The token count of the same prompt rendered by Qwen3's official template in the CPU-engine spike
+// (spikes/cpu-engine/results/container-4vcpu-2026-12-06.json, qwen3-0.6b, case "call"), so a drift in the
 // hand-written copy shows up here rather than as a changed reply.
 const TEMPLATE_PROMPT_TOKENS = 169;
 

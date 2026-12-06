@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { RealModelsContext } from "./global-setup.js";
 import type { PinnedModel } from "./model-store.js";
-import { readRecordMode, recordOutput } from "./record.js";
+import { type RecordMode, readRecordMode, recordOutput } from "./record.js";
 
 // A family no real model uses, so these tests never touch a real fixture.
 const MODEL: PinnedModel = {
@@ -23,7 +23,7 @@ const CONTEXT: RealModelsContext = {
 };
 const FAMILY_DIR = join(import.meta.dirname, "..", "fixtures", "outputs", MODEL.family);
 
-const record = (output: string, mode: "off" | "new" | "force") =>
+const record = (output: string, mode: RecordMode) =>
   recordOutput({ model: MODEL, caseId: "case", prompt: "the prompt", output }, CONTEXT, mode);
 
 const readOutput = (path: string) => (JSON.parse(readFileSync(path, "utf8")) as { output: string }).output;

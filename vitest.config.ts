@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 
 // Two projects: `unit` is the offline suite `make test` runs; `real` runs real models on CPU through a pinned
-// llama-server and runs only under `make test-real`, because it downloads several gigabytes of pinned files.
+// llama-server and runs only under `make test-real`, because it downloads about 2 GB of pinned files.
 export default defineConfig({
   test: {
     projects: [

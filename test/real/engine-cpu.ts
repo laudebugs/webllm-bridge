@@ -65,19 +65,19 @@ export class LlamaServerEngine implements Engine {
       env: { PATH: process.env.PATH ?? "", LANG: "C.UTF-8" },
       stdio: ["ignore", "ignore", "pipe"],
     });
-    const stderr = { tail: "" };
+    const stderrTail = { text: "" };
     server.stderr?.on("data", (chunk: Buffer) => {
-      stderr.tail = (stderr.tail + chunk.toString()).slice(-4000);
+      stderrTail.text = (stderrTail.text + chunk.toString()).slice(-4000);
     });
     // Without a listener, a later 'error' event, such as a failed kill, would crash the test worker.
     server.on("error", (error) => {
-      stderr.tail += `\n${error.message}`;
+      stderrTail.text += `\n${error.message}`;
     });
     const baseUrl = `http://127.0.0.1:${port}`;
     try {
       // Rejects with the spawn error, such as ENOENT, when the binary cannot start.
       await once(server, "spawn");
-      await waitForHealth(baseUrl, server, stderr);
+      await waitForHealth(baseUrl, server, stderrTail);
     } catch (error) {
       await stopProcess(server);
       throw new BridgeError("model-load", `llama-server could not load ${options.modelPath}`, { cause: error });
@@ -85,16 +85,12 @@ export class LlamaServerEngine implements Engine {
     return new LlamaServerEngine(options.id, server, baseUrl, options.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS);
   }
 
-  generate(input: EngineInput, signal?: AbortSignal): AsyncIterable<EngineEvent> {
-    return this.#generate(input, signal);
-  }
-
   /** Stops the server: SIGTERM, then SIGKILL if it has not exited within ten seconds; throws if even that fails. */
   close(): Promise<void> {
     return stopProcess(this.#server);
   }
 
-  async *#generate(input: EngineInput, signal: AbortSignal | undefined): AsyncGenerator<EngineEvent> {
+  async *generate(input: EngineInput, signal?: AbortSignal): AsyncGenerator<EngineEvent> {
     if (input.kind !== "prompt") {
       throw new BridgeError("engine", `LlamaServerEngine "${this.id}" takes raw prompts only`);
     }
@@ -163,7 +159,7 @@ export class LlamaServerEngine implements Engine {
   }
 }
 
-/** Asks the OS for an unused loopback port, so two servers never share one. */
+/** Asks the OS for a loopback port that is free right now; llama-server binds it moments later. */
 async function freePort(): Promise<number> {
   const probe = createServer();
   probe.listen(0, "127.0.0.1");
@@ -178,11 +174,11 @@ function hasExited(child: ChildProcess): boolean {
   return child.exitCode !== null || child.signalCode !== null;
 }
 
-async function waitForHealth(baseUrl: string, server: ChildProcess, stderr: { tail: string }): Promise<void> {
+async function waitForHealth(baseUrl: string, server: ChildProcess, stderrTail: { text: string }): Promise<void> {
   const deadline = performance.now() + HEALTH_TIMEOUT_MS;
   while (performance.now() < deadline) {
     if (hasExited(server)) {
-      throw new Error(`llama-server exited (${server.exitCode ?? server.signalCode}): ${stderr.tail}`);
+      throw new Error(`llama-server exited (${server.exitCode ?? server.signalCode}): ${stderrTail.text}`);
     }
     try {
       // Bounded, so one hung request cannot carry the wait past its deadline.
@@ -195,7 +191,7 @@ async function waitForHealth(baseUrl: string, server: ChildProcess, stderr: { ta
     }
     await new Promise((resolve) => setTimeout(resolve, HEALTH_POLL_MS));
   }
-  throw new Error(`llama-server did not become healthy within ${HEALTH_TIMEOUT_MS / 1000} s: ${stderr.tail}`);
+  throw new Error(`llama-server did not become healthy within ${HEALTH_TIMEOUT_MS / 1000} s: ${stderrTail.text}`);
 }
 
 async function stopProcess(child: ChildProcess): Promise<void> {
