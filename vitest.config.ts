@@ -17,9 +17,9 @@ export default defineConfig({
           name: "real",
           include: ["test/**/*.real.test.ts"],
           globalSetup: ["test/real/global-setup.ts"],
-          // Loading a model and one capped generation each take a few seconds; the engine's own per-call timeout
-          // fails a stuck call first, with a clearer message.
-          testTimeout: 120_000,
+          // Loading a model and one capped generation each take a few seconds. The limit sits above the engine's
+          // 60 s health wait plus its 60 s call timeout, so a stuck call fails with the engine's clearer message.
+          testTimeout: 150_000,
           hookTimeout: 120_000,
           // One llama-server at a time, so cases do not compete for the runner's few CPUs.
           fileParallelism: false,

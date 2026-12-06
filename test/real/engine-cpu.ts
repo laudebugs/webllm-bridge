@@ -48,12 +48,20 @@ export class LlamaServerEngine implements Engine {
   readonly #server: ChildProcess;
   readonly #baseUrl: string;
   readonly #callTimeoutMs: number;
+  readonly #stderrTail: { text: string };
 
-  private constructor(id: string, server: ChildProcess, baseUrl: string, callTimeoutMs: number) {
+  private constructor(
+    id: string,
+    server: ChildProcess,
+    baseUrl: string,
+    callTimeoutMs: number,
+    stderrTail: { text: string },
+  ) {
     this.id = id;
     this.#server = server;
     this.#baseUrl = baseUrl;
     this.#callTimeoutMs = callTimeoutMs;
+    this.#stderrTail = stderrTail;
   }
 
   /** Starts a server for the model and resolves once it reports healthy. */
@@ -81,10 +89,17 @@ export class LlamaServerEngine implements Engine {
       await once(server, "spawn");
       await waitForHealth(baseUrl, server, stderrTail);
     } catch (error) {
-      await stopProcess(server);
-      throw new BridgeError("model-load", `llama-server could not load ${options.modelPath}`, { cause: error });
+      // A failure to stop must not hide why the load failed, so it is only appended to the message.
+      const stopFailure = await stopProcess(server).then(
+        () => "",
+        (stopError: unknown) => `; stopping it also failed: ${String(stopError)}`,
+      );
+      throw new BridgeError("model-load", `llama-server could not load ${options.modelPath}${stopFailure}`, {
+        cause: error,
+      });
     }
-    return new LlamaServerEngine(options.id, server, baseUrl, options.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS);
+    const callTimeoutMs = options.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS;
+    return new LlamaServerEngine(options.id, server, baseUrl, callTimeoutMs, stderrTail);
   }
 
   /** Stops the server: SIGTERM, then SIGKILL if it has not exited within ten seconds; throws if even that fails. */
@@ -148,12 +163,22 @@ export class LlamaServerEngine implements Engine {
   }
 
   async #post<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {
-    const response = await fetch(`${this.#baseUrl}${path}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-      signal,
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${this.#baseUrl}${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        signal,
+      });
+    } catch (error) {
+      // A server that died mid-run shows only as a failed fetch; its exit code and stderr say why.
+      if (hasExited(this.#server)) {
+        const exit = this.#server.exitCode ?? this.#server.signalCode;
+        throw new BridgeError("engine", `llama-server exited (${exit}): ${this.#stderrTail.text}`, { cause: error });
+      }
+      throw error;
+    }
     if (!response.ok) {
       throw new BridgeError("engine", `llama-server ${path} answered ${response.status}: ${await response.text()}`);
     }

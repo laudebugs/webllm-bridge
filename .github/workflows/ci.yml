@@ -90,7 +90,8 @@ jobs:
             exit 1
           fi
           status=0
-          timeout "$remaining" make test-real || status=$?
+          # -k: a child that ignores SIGTERM is killed 30 s later, still inside the hard stop.
+          timeout -k 30 "$remaining" make test-real || status=$?
           echo "job time so far: $(( $(date +%s) - JOB_STARTED_AT )) s"
           if [ "$status" -eq 124 ]; then
             echo "::error::real-models ran past its ${JOB_CAP_SECONDS}-second job cap on $cpu"
