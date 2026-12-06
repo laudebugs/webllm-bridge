@@ -1,4 +1,4 @@
-# Temporary (todo S3): measures the CPU engines on a GitHub-hosted runner. Deleted once the report records the numbers.
+# Record of the temporary workflow S3 ran as .github/workflows/spike-cpu-engine.yml, kept here once the spike ended. It no longer runs.
 name: Spike CPU engine
 
 on:

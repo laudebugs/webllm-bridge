@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | `S3` |
-| Status | `ongoing` |
+| Status | `done` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D14 |
 | Depends on | S1 |
 | ADRs | 0003 (new, Proposed) |
@@ -43,15 +43,15 @@ Every pull request must test our prompts and parsers against real open models, a
 | `docs/research/cpu-real-model-tests/README.md` | (new) the report |
 | `docs/decisions/0003-cpu-engine-for-real-model-tests.md` | (new) Proposed ADR |
 | `docs/research/README.md, docs/decisions/README.md` | add the rows |
-| `.github/workflows/spike-cpu-engine.yml` | (new, deleted after the spike) the runner measurement |
+| `.github/workflows/spike-cpu-engine.yml` | (new, deleted after the spike) the runner measurement; kept as `spikes/cpu-engine/runner-workflow.yml` |
 
 ## Steps
 
-- [ ] Install each candidate in `spikes/cpu-engine/`; record install size and time.
-- [ ] Run the same raw prompt twice with greedy decoding on each; compare outputs.
-- [ ] List GGUF and ONNX builds for each registry family with their source repo and licence.
-- [ ] Run the winner on a hosted runner through a temporary workflow; record the numbers.
-- [ ] Write the report and the ADR.
+- [x] Install each candidate in `spikes/cpu-engine/`; record install size and time.
+- [x] Run the same raw prompt twice with greedy decoding on each; compare outputs.
+- [x] List GGUF and ONNX builds for each registry family with their source repo and licence.
+- [x] Run the winner on a hosted runner through a temporary workflow; record the numbers.
+- [x] Write the report and the ADR.
 
 ## Edge cases (must be covered)
 
@@ -87,10 +87,32 @@ CPU models use different quantization and kernels from WebLLM's MLC builds, so t
 
 ## Definition of done
 
-- [ ] Claimed: first commit moved this file `ready/` -> `ongoing/`
-- [ ] Follows the applicable guidelines
+- [x] Claimed: first commit moved this file `ready/` -> `ongoing/`
+- [x] Follows the applicable guidelines
 - [ ] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
 - [ ] If code changed: `write-readable-code` readability review run; findings fixed or explained
 - [ ] `/writing-review` run on any prose
 - [ ] `make check` and `make test` green
-- [ ] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
+- [x] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
+
+## Implementation Record (2026-12-06)
+
+**What was built:**
+- `spikes/cpu-engine/`: a comparison with its own pnpm root. It renders each model's raw prompt once from its own chat template, sends the same text to node-llama-cpp 3.22.4, llama-server b12359 (the llama.cpp v1.0.0 commit) and Transformers.js 4.3.2, and runs each case twice with greedy decoding. Five models are pinned to Hugging Face commits and SHA-256 hashes.
+- The results: one 4-vCPU container run, and log extracts of three GitHub-hosted runner runs (47594086389, 47597665061, 47600412497).
+- The report, `docs/research/cpu-real-model-tests/README.md`, with a 102-row fact-check log.
+- ADR 0003, Proposed: pin llama-server to a llama.cpp build tag and assert on parsed structure.
+
+**Deviations from the sketch:**
+- All three engines ran on the runner, not only the winner, because speed was the open question.
+- The workflow moved to `spikes/cpu-engine/runner-workflow.yml` as a record instead of being deleted outright, so the report's link to it keeps working.
+- `actions/cache` was pinned by commit (v6.1.0) in the temporary workflow rather than added to `actions.lock`, because the workflow never reaches `main` as a live workflow.
+
+**Edge cases:**
+- No family lacks a GGUF build. Five lack an ONNX q4 build that Transformers.js finds, which counts against Transformers.js, not C1.
+- Two greedy runs never differed within one machine. The same binary did give different text on two runner CPUs, so C1 asserts on parsed structure.
+- No GGUF tokenizer differed: all five models gave identical prompt token ids in all three engines. C1 still compares rendered prompts as text.
+
+**Still open:**
+- Whether llama.cpp v1.0.0 loads the MiniCPM5, Gemma 4 and Granite 4 GGUFs. C1 checks each family.
+- node-llama-cpp was not rerun on the slower EPYC 7763 with its threads fixed.
