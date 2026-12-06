@@ -1,0 +1,90 @@
+name: Spike CPU engine
+
+on:
+  push:
+    branches: [spike/s3-cpu-engine]
+    paths: [spikes/cpu-engine/**, .github/workflows/spike-cpu-engine.yml]
+  workflow_dispatch:
+    inputs:
+      engines:
+        description: Engines to run
+        default: node-llama-cpp,llama-server,transformers.js
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spike-cpu-engine
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: spikes/cpu-engine
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7.1.0
+        with: { node-version-file: .nvmrc }
+      - name: Runner
+        run: nproc; lscpu | grep -E 'Model name|Flags' | cut -c1-200; free -g; df -h "$GITHUB_WORKSPACE" /tmp
+      - name: Install the spike (timed)
+        run: |
+          corepack enable
+          start=$(date +%s)
+          pnpm install --frozen-lockfile
+          echo "install_seconds=$(( $(date +%s) - start ))"
+          du -sh node_modules/.pnpm
+      - name: Where llama.cpp publishes binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # v1.0.0's release carries only nightly-tag.txt, so record which releases carry Linux CPU builds.
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=8' \
+            --jq '.[] | "\(.tag_name) \(.published_at) assets=\(.assets|length) linux-cpu=\([.assets[].name | select(test("(ubuntu|linux)";"i") and test("x64";"i") and (test("vulkan|cuda|rocm|sycl|openvino|arm";"i")|not))] | join(","))"'
+      - name: Download llama-server b12359, the v1.0.0 commit (timed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=$(date +%s)
+          gh release download b12359 -R ggml-org/llama.cpp -p 'llama-b12359-bin-ubuntu-x64.tar.gz' -D /tmp/llama
+          ls -la /tmp/llama
+          tar xzf /tmp/llama/*.tar.gz -C /tmp/llama
+          echo "download_seconds=$(( $(date +%s) - start ))"
+          bin=$(find /tmp/llama -name llama-server -type f | head -1)
+          "$bin" --version
+          du -sh "$(dirname "$bin")"
+          echo "LLAMA_SERVER=$bin" >> "$GITHUB_ENV"
+      - name: Restore the model cache
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: spikes/cpu-engine/.models
+          key: spike-cpu-models-${{ hashFiles('spikes/cpu-engine/models.mjs') }}
+      - name: First pass (downloads on a cache miss)
+        env:
+          ENGINES: ${{ inputs.engines || 'node-llama-cpp,llama-server,transformers.js' }}
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          echo "cache_hit=$CACHE_HIT"
+          start=$(date +%s)
+          node compare.mjs --engines "$ENGINES" --server-bin "$LLAMA_SERVER" --out results/runner-pass1.json
+          echo "pass1_seconds=$(( $(date +%s) - start ))"
+          du -sh .models .models/onnx
+      - name: Second pass (models on disk)
+        env:
+          ENGINES: ${{ inputs.engines || 'node-llama-cpp,llama-server,transformers.js' }}
+        run: |
+          start=$(date +%s)
+          node compare.mjs --engines "$ENGINES" --server-bin "$LLAMA_SERVER" --out results/runner-pass2.json
+          echo "pass2_seconds=$(( $(date +%s) - start ))"
+      - name: Print the results
+        run: |
+          for f in results/runner-pass1.json results/runner-pass2.json; do
+            echo "=== $f"; node -e 'const r=require("./"+process.argv[1]); for (const m of r.models) { console.log(m.id, JSON.stringify(m.download)); for (const e of m.engines) console.log(" ", e.engine, e.info ? JSON.stringify(e.info) : "", e.error ? "ERROR " + e.error.split("\n")[0] : JSON.stringify({ loadMs: e.loadMs, cases: e.cases.map((c) => ({ id: c.id, same: c.identical, tps: c.tokensPerSecond, promptTokens: c.promptTokens, ms: c.runs.map((x) => x.ms), tokens: c.runs.map((x) => x.tokens), text: c.runs[0].text.slice(0, 120) })) })); }' "$f"
+          done
