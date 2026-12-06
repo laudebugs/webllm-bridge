@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (owner, 2026-12-06)
 - **Date:** 2026-12-06
+- **Amended:** 2026-12-06. C1 now plans about 170 cases per job with a per-job time cap, instead of 100. Public repositories get 4-vCPU runners, so the budget was remeasured on one (run 47655616627); see [the report's budget section](../research/cpu-real-model-tests/README.md#plan-about-170-cases-per-job-on-the-public-runner-though-580-fit-in-the-best-case).
 - **Plan:** [build-the-bridge.md, D14](../plans/build-the-bridge.md#4-decisions)
 
 ## Context
