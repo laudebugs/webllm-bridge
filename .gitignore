@@ -24,6 +24,9 @@ target/
 dist/
 coverage/
 
+# Pinned llama-server builds and model files the real-model tests download
+.cache/
+
 # Worktrees created inside the repo, and per-machine agent settings
 .worktrees/
 .claude/settings.local.json
