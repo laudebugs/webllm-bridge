@@ -37,24 +37,34 @@ jobs:
           pnpm install --frozen-lockfile
           echo "install_seconds=$(( $(date +%s) - start ))"
           du -sh node_modules/.pnpm
-      - name: Download llama-server v1.0.0 (timed)
+      - name: Where llama.cpp publishes binaries
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.0.0 -R ggml-org/llama.cpp --json assets --jq '.assets[].name'
-          # The plain CPU build for Linux x64: no GPU backend in the name.
-          asset=$(gh release view v1.0.0 -R ggml-org/llama.cpp --json assets --jq '.assets[].name' \
-            | grep -Ei '(ubuntu|linux)' | grep -Ei '(x64|x86_64|amd64)' \
-            | grep -viE '(vulkan|cuda|rocm|hip|sycl|openvino|kompute|musa|opencl|arm|s390)' | head -1)
-          echo "asset=$asset"
+          # v1.0.0's release carries only nightly-tag.txt, so record which releases carry Linux CPU builds.
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=8' \
+            --jq '.[] | "\(.tag_name) \(.published_at) assets=\(.assets|length) linux-cpu=\([.assets[].name | select(test("(ubuntu|linux)";"i") and test("x64";"i") and (test("vulkan|cuda|rocm|sycl|openvino|arm";"i")|not))] | join(","))"'
+      - name: Restore the llama-server build
+        id: build-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/llama-build
+          key: spike-llama-server-v1.0.0-${{ runner.os }}-${{ runner.arch }}
+      - name: Build llama-server v1.0.0 from source (timed)
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        run: |
           start=$(date +%s)
-          gh release download v1.0.0 -R ggml-org/llama.cpp -p "$asset" -D /tmp/llama
-          ls -la /tmp/llama
-          cd /tmp/llama && for f in *; do case "$f" in *.zip) unzip -q "$f" ;; *.tar.gz) tar xzf "$f" ;; esac; done
-          echo "download_seconds=$(( $(date +%s) - start ))"
-          bin=$(find /tmp/llama -name llama-server -type f | head -1)
-          chmod +x "$bin"; "$bin" --version
-          du -sh "$(dirname "$bin")"
+          git clone -q --depth 1 --branch v1.0.0 https://github.com/ggml-org/llama.cpp /tmp/llama-src
+          cmake -S /tmp/llama-src -B /tmp/llama-build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_HTML=OFF \
+            -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_UI=OFF -DGGML_NATIVE=OFF > /dev/null
+          cmake --build /tmp/llama-build -j "$(nproc)" --target llama-server > /dev/null
+          echo "build_seconds=$(( $(date +%s) - start ))"
+      - name: Locate llama-server
+        run: |
+          bin=/tmp/llama-build/bin/llama-server
+          "$bin" --version
+          du -sh /tmp/llama-build/bin
           echo "LLAMA_SERVER=$bin" >> "$GITHUB_ENV"
       - name: Restore the model cache
         id: cache
