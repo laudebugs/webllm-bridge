@@ -70,7 +70,7 @@ for (const model of models) {
   results.models.push(entry);
   for (const engineName of args.engines.split(",")) {
     const engine = await factories[engineName]();
-    const row = { engine: engineName };
+    const row = { engine: engineName, info: engine.info };
     try {
       const loaded = await engine.load(engineName === "transformers.js" ? model.onnx : gguf.path);
       row.loadMs = Math.round(loaded.loadMs);

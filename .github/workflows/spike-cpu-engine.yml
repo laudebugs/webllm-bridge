@@ -6,6 +6,10 @@ on:
     branches: [spike/s3-cpu-engine]
     paths: [spikes/cpu-engine/**, .github/workflows/spike-cpu-engine.yml]
   workflow_dispatch:
+    inputs:
+      engines:
+        description: Engines to run
+        default: node-llama-cpp,llama-server,transformers.js
 
 permissions:
   contents: read
@@ -44,27 +48,18 @@ jobs:
           # v1.0.0's release carries only nightly-tag.txt, so record which releases carry Linux CPU builds.
           gh api 'repos/ggml-org/llama.cpp/releases?per_page=8' \
             --jq '.[] | "\(.tag_name) \(.published_at) assets=\(.assets|length) linux-cpu=\([.assets[].name | select(test("(ubuntu|linux)";"i") and test("x64";"i") and (test("vulkan|cuda|rocm|sycl|openvino|arm";"i")|not))] | join(","))"'
-      - name: Restore the llama-server build
-        id: build-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: /tmp/llama-build
-          key: spike-llama-server-v1.0.0-${{ runner.os }}-${{ runner.arch }}
-      - name: Build llama-server v1.0.0 from source (timed)
-        if: steps.build-cache.outputs.cache-hit != 'true'
+      - name: Download llama-server b12359, the v1.0.0 commit (timed)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           start=$(date +%s)
-          git clone -q --depth 1 --branch v1.0.0 https://github.com/ggml-org/llama.cpp /tmp/llama-src
-          cmake -S /tmp/llama-src -B /tmp/llama-build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF \
-            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_HTML=OFF \
-            -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_UI=OFF -DGGML_NATIVE=OFF > /dev/null
-          cmake --build /tmp/llama-build -j "$(nproc)" --target llama-server > /dev/null
-          echo "build_seconds=$(( $(date +%s) - start ))"
-      - name: Locate llama-server
-        run: |
-          bin=/tmp/llama-build/bin/llama-server
+          gh release download b12359 -R ggml-org/llama.cpp -p 'llama-b12359-bin-ubuntu-x64.tar.gz' -D /tmp/llama
+          ls -la /tmp/llama
+          tar xzf /tmp/llama/*.tar.gz -C /tmp/llama
+          echo "download_seconds=$(( $(date +%s) - start ))"
+          bin=$(find /tmp/llama -name llama-server -type f | head -1)
           "$bin" --version
-          du -sh /tmp/llama-build/bin
+          du -sh "$(dirname "$bin")"
           echo "LLAMA_SERVER=$bin" >> "$GITHUB_ENV"
       - name: Restore the model cache
         id: cache
@@ -74,20 +69,23 @@ jobs:
           key: spike-cpu-models-${{ hashFiles('spikes/cpu-engine/models.mjs') }}
       - name: First pass (downloads on a cache miss)
         env:
+          ENGINES: ${{ inputs.engines || 'node-llama-cpp,llama-server,transformers.js' }}
           CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
         run: |
           echo "cache_hit=$CACHE_HIT"
           start=$(date +%s)
-          node compare.mjs --server-bin "$LLAMA_SERVER" --out results/runner-pass1.json
+          node compare.mjs --engines "$ENGINES" --server-bin "$LLAMA_SERVER" --out results/runner-pass1.json
           echo "pass1_seconds=$(( $(date +%s) - start ))"
           du -sh .models .models/onnx
       - name: Second pass (models on disk)
+        env:
+          ENGINES: ${{ inputs.engines || 'node-llama-cpp,llama-server,transformers.js' }}
         run: |
           start=$(date +%s)
-          node compare.mjs --server-bin "$LLAMA_SERVER" --out results/runner-pass2.json
+          node compare.mjs --engines "$ENGINES" --server-bin "$LLAMA_SERVER" --out results/runner-pass2.json
           echo "pass2_seconds=$(( $(date +%s) - start ))"
       - name: Print the results
         run: |
           for f in results/runner-pass1.json results/runner-pass2.json; do
-            echo "=== $f"; node -e 'const r=require("./"+process.argv[1]); for (const m of r.models) { console.log(m.id, JSON.stringify(m.download)); for (const e of m.engines) console.log(" ", e.engine, e.error ? "ERROR " + e.error.split("\n")[0] : JSON.stringify({ loadMs: e.loadMs, cases: e.cases.map((c) => ({ id: c.id, same: c.identical, tps: c.tokensPerSecond, promptTokens: c.promptTokens, ms: c.runs.map((x) => x.ms), tokens: c.runs.map((x) => x.tokens), text: c.runs[0].text.slice(0, 120) })) })); }' "$f"
+            echo "=== $f"; node -e 'const r=require("./"+process.argv[1]); for (const m of r.models) { console.log(m.id, JSON.stringify(m.download)); for (const e of m.engines) console.log(" ", e.engine, e.info ? JSON.stringify(e.info) : "", e.error ? "ERROR " + e.error.split("\n")[0] : JSON.stringify({ loadMs: e.loadMs, cases: e.cases.map((c) => ({ id: c.id, same: c.identical, tps: c.tokensPerSecond, promptTokens: c.promptTokens, ms: c.runs.map((x) => x.ms), tokens: c.runs.map((x) => x.tokens), text: c.runs[0].text.slice(0, 120) })) })); }' "$f"
           done

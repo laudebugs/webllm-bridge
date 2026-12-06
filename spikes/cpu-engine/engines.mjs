@@ -14,6 +14,13 @@ export async function nodeLlamaCpp() {
   const llama = await getLlama({ gpu: false });
   return {
     name: "node-llama-cpp",
+    // Recorded because the hosted runner ran this engine far slower than llama-server on the same CPU.
+    info: {
+      buildType: llama.buildType,
+      cpuMathCores: llama.cpuMathCores,
+      maxThreads: llama.maxThreads,
+      systemInfo: llama.systemInfo,
+    },
     async load(ggufPath) {
       const start = now();
       const model = await llama.loadModel({ modelPath: ggufPath });
