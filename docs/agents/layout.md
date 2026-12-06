@@ -8,8 +8,10 @@
 | `src/testing/` | Test helpers published as `webllm-bridge/testing`, such as `FakeEngine`; browser-safe like the rest of `src/` |
 | `src/handlers/` | The format handler contract, its registry, and the streaming helpers every handler shares: the marker holdback and the reasoning splitter |
 | `test/` | Vitest tests and Node-only test helpers; `test/tsconfig.json` adds Node types |
+| `test/real/` | The CPU real-model tier that `make test-real` runs: an engine that drives llama-server, the pinned `models.json` and its downloader, and record mode ([ADR 0003](../decisions/0003-cpu-engine-for-real-model-tests.md)) |
 | `test/fixtures/` | Recorded real model outputs the tests replay; its README gives each file's source and licence |
 | `dist/` | Build output from `make build`; not committed |
+| `.cache/` | The llama.cpp build and models `make test-real` downloads; not committed |
 | `docs/` | Everything written down; see [docs/README.md](../README.md) |
 | `spikes/` | Throwaway measurement projects, one folder each with its own pnpm root and results; never imported by `src/` |
 | `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers, and `extract-webllm-outputs.mjs`, which fills `test/fixtures/` |

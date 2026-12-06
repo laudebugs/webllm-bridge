@@ -1,7 +1,7 @@
 # One task entry point. CI runs exactly these targets, so "green locally" means "green in CI".
 # The package's own targets run through pnpm (ADR 0002); `make install` first on a fresh clone.
 
-.PHONY: help install check check-docs check-code fmt test build todos doctor ci
+.PHONY: help install check check-docs check-code fmt test test-real build todos doctor ci
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -26,6 +26,9 @@ fmt: ## Format the code and apply Biome's safe lint fixes
 test: ## Scaffold script tests, then the package's Vitest suite
 	node --test scripts/test/*.test.mjs
 	pnpm test
+
+test-real: ## Real models on CPU via a pinned llama-server; RECORD=1 writes new fixtures, RECORD=force overwrites
+	RECORD="$(RECORD)" pnpm test:real
 
 build: ## Compile src/ to dist/
 	pnpm build
