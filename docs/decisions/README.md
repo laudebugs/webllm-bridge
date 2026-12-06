@@ -11,3 +11,4 @@ One file per hard-to-reverse decision. Agents must not assume a decision that is
 | ADR | Decision | Status | Plan |
 |---|---|---|---|
 | [0001](0001-record-decisions-as-adrs.md) | Record decisions as ADRs | Accepted | n/a |
+| [0002](0002-typescript-esm-package-on-pnpm.md) | Build an ESM-only TypeScript package with pnpm, Vitest and Biome | Proposed | [build-the-bridge D9](../plans/build-the-bridge.md#4-decisions) |

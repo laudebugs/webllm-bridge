@@ -38,11 +38,11 @@ Makefile                            single task entry point; CI runs the same ta
 docs/                               everything written down; every folder has a README index
   agents/ decisions/ plans/ todos/{ready,ongoing,done}/ bugs/
   research/ guidelines/ standards/ guides/ reference/
+src/                                the library (browser and Worker code; no Node APIs)
+test/                               Vitest tests and Node-only test helpers
 scripts/                            repo tooling (todo board, doc-index check, worktree helpers)
 .github/                            workflows, dependabot, PR and issue templates
 ```
-
-Add your source folders here, one line each.
 
 ## Thirteen working agreements
 
