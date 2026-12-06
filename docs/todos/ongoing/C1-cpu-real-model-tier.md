@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ID | `C1` |
-| Status | `ready` |
+| Status | `ongoing` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D14 |
 | Depends on | S3, B1 |
 | ADRs | [0003](../../decisions/0003-cpu-engine-for-real-model-tests.md) |
