@@ -1,0 +1,222 @@
+[
+  {
+    "webllmId": "Qwen3-1.7B-q4f16_1-MLC",
+    "thinkingBlock": true,
+    "specialStrings": ["<|im_start|>", "<|im_end|>", "<tool_call>", "</tool_call>", "<think>", "</think>"],
+    "mlcRevision": "80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc",
+    "upstream": {
+      "repo": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "templateFile": null,
+    "prompts": {
+      "tools": {
+        "text": "<|im_start|>system\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"The city name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Paris right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "ids": [
+          151644, 8948, 198, 2, 13852, 271, 2610, 1231, 1618, 825, 476, 803, 5746, 311, 7789, 448, 279, 1196, 3239, 382,
+          2610, 525, 3897, 448, 729, 32628, 2878, 366, 15918, 1472, 15918, 29, 11874, 9492, 510, 27, 15918, 397, 4913,
+          1313, 788, 330, 1688, 497, 330, 1688, 788, 5212, 606, 788, 330, 455, 69364, 497, 330, 4684, 788, 330, 1949,
+          279, 1482, 9104, 369, 264, 3283, 10465, 330, 13786, 788, 5212, 1313, 788, 330, 1700, 497, 330, 13193, 788,
+          5212, 8926, 788, 5212, 1313, 788, 330, 917, 497, 330, 4684, 788, 330, 785, 3283, 829, 9207, 2137, 330, 6279,
+          788, 4383, 8926, 1341, 3417, 532, 522, 15918, 1339, 2461, 1817, 729, 1618, 11, 470, 264, 2951, 1633, 448, 729,
+          829, 323, 5977, 2878, 220, 151657, 151658, 11874, 9492, 510, 151657, 198, 4913, 606, 788, 366, 1688, 11494,
+          8066, 330, 16370, 788, 366, 2116, 56080, 40432, 31296, 151658, 151645, 198, 151644, 872, 198, 3838, 374, 279,
+          9104, 304, 12095, 1290, 1431, 30, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271
+        ]
+      },
+      "plain": {
+        "text": "<|im_start|>system\nYou are a concise assistant.<|im_end|>\n<|im_start|>user\nWhat is 2 + 2? Reply with the number only.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "ids": [
+          151644, 8948, 198, 2610, 525, 264, 63594, 17847, 13, 151645, 198, 151644, 872, 198, 3838, 374, 220, 17, 488,
+          220, 17, 30, 17841, 448, 279, 1372, 1172, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271
+        ]
+      }
+    },
+    "specials": {
+      "<|im_start|>": [151644],
+      "<|im_end|>": [151645],
+      "<tool_call>": [151657],
+      "</tool_call>": [151658],
+      "<think>": [151667],
+      "</think>": [151668]
+    }
+  },
+  {
+    "webllmId": "Qwen3.5-2B-q4f16_1-MLC",
+    "thinkingBlock": true,
+    "specialStrings": ["<|im_start|>", "<|im_end|>", "<tool_call>", "</tool_call>", "<think>", "</think>"],
+    "mlcRevision": "dd74e9c8a20c4546df85c844103bff87b6dcacad",
+    "upstream": {
+      "repo": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+    },
+    "templateFile": "chat_template.jinja",
+    "prompts": {
+      "tools": {
+        "text": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"The city name\"}}, \"required\": [\"city\"]}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nWhat is the weather in Paris right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "ids": [
+          248045, 8678, 198, 2, 13455, 271, 2523, 599, 2528, 310, 279, 2614, 5568, 25, 271, 27, 15449, 29, 198, 4754,
+          1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 447, 67017, 487, 328, 4532, 763, 328, 1882,
+          279, 1428, 8831, 364, 264, 3177, 10152, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763,
+          5046, 8656, 763, 5046, 1267, 763, 328, 889, 487, 328, 4532, 763, 328, 760, 3177, 803, 8934, 2069, 328, 6081,
+          763, 4241, 8656, 1293, 72964, 198, 510, 15449, 29, 271, 2592, 488, 4992, 310, 1562, 264, 709, 25835, 9559,
+          303, 279, 2614, 3443, 440, 5486, 19900, 25, 271, 248058, 198, 27, 1628, 28, 8422, 8901, 1224, 29, 198, 27,
+          15704, 28, 8422, 24109, 62, 16, 29, 198, 927, 62, 16, 198, 510, 15704, 29, 198, 27, 15704, 28, 8422, 24109,
+          62, 17, 29, 198, 1919, 369, 279, 869, 364, 279, 2018, 5555, 198, 8761, 628, 9111, 198, 34493, 4965, 198, 510,
+          15704, 29, 198, 510, 1628, 29, 198, 248059, 271, 27, 95328, 29, 198, 92065, 25, 198, 12, 5534, 6526, 26834,
+          1732, 279, 5024, 3443, 25, 449, 8906, 361, 1628, 28, 1076, 1419, 1628, 29, 2424, 1902, 381, 23283, 2785, 220,
+          248058, 248059, 11535, 9212, 198, 12, 12296, 4868, 26834, 381, 5024, 198, 12, 1394, 1189, 3300, 9801, 31626,
+          364, 678, 709, 1562, 303, 5629, 3992, 54588, 279, 709, 1562, 11, 694, 4045, 1238, 198, 12, 1368, 1017, 369,
+          874, 709, 1562, 2420, 11, 4087, 279, 3296, 1040, 4472, 440, 678, 1428, 6337, 321, 635, 524, 3184, 279, 1156,
+          883, 709, 6526, 198, 510, 95328, 29, 248046, 198, 248045, 846, 198, 3710, 369, 279, 8831, 303, 11751, 1245,
+          1381, 30, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
+        ]
+      },
+      "plain": {
+        "text": "<|im_start|>system\nYou are a concise assistant.<|im_end|>\n<|im_start|>user\nWhat is 2 + 2? Reply with the number only.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        "ids": [
+          248045, 8678, 198, 2523, 513, 264, 61446, 17313, 13, 248046, 198, 248045, 846, 198, 3710, 369, 220, 17, 478,
+          220, 17, 30, 17308, 440, 279, 1324, 1132, 13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271
+        ]
+      }
+    },
+    "specials": {
+      "<|im_start|>": [248045],
+      "<|im_end|>": [248046],
+      "<tool_call>": [248058],
+      "</tool_call>": [248059],
+      "<think>": [248068],
+      "</think>": [248069]
+    }
+  },
+  {
+    "webllmId": "SmolLM3-3B-q4f16_1-MLC",
+    "thinkingBlock": true,
+    "specialStrings": ["<|im_start|>", "<|im_end|>", "<tool_call>", "</tool_call>", "<think>", "</think>"],
+    "mlcRevision": "f7d3b5969099d8b4ed0f8c9fc5fb2fc71ad00df0",
+    "upstream": {
+      "repo": "HuggingFaceTB/SmolLM3-3B",
+      "revision": "a07cc9a04f16550a088caea529712d1d335b0ac1"
+    },
+    "templateFile": "chat_template.jinja",
+    "toolsAsPythonRepr": true,
+    "prompts": {
+      "tools": {
+        "text": "<|im_start|>system\n## Metadata\n\nKnowledge Cutoff Date: June 2025\nToday Date: 06 December 2026\nReasoning Mode: /no_think\n\n## Custom Instructions\n\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face.\n\n### Tools\n\nYou may call one or more functions to assist with the user query.\nYou are provided with function signatures within <tools></tools> XML tags:\n\n<tools>\n{'type': 'function', 'function': {'name': 'get_weather', 'description': 'Get the current weather for a city.', 'parameters': {'type': 'object', 'properties': {'city': {'type': 'string', 'description': 'The city name'}}, 'required': ['city']}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>\n\n<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n",
+        "ids": [
+          128011, 9125, 198, 567, 34689, 271, 81434, 356, 28540, 2696, 25, 5651, 220, 2366, 20, 198, 15724, 2696, 25,
+          220, 2705, 6790, 220, 2366, 21, 198, 26197, 287, 14904, 25, 611, 2201, 5978, 771, 271, 567, 8572, 39397, 271,
+          2675, 527, 264, 11190, 15592, 18328, 7086, 4487, 337, 11237, 11, 16572, 555, 473, 36368, 19109, 382, 14711,
+          14173, 271, 2675, 1253, 1650, 832, 477, 810, 5865, 311, 7945, 449, 279, 1217, 3319, 627, 2675, 527, 3984, 449,
+          734, 33728, 2949, 366, 16297, 1500, 16297, 29, 12138, 9681, 1473, 27, 16297, 397, 13922, 1337, 1232, 364,
+          1723, 518, 364, 1723, 1232, 5473, 609, 1232, 364, 456, 70464, 518, 364, 4789, 1232, 364, 1991, 279, 1510,
+          9282, 369, 264, 3363, 16045, 364, 14105, 1232, 5473, 1337, 1232, 364, 1735, 518, 364, 13495, 1232, 5473, 9103,
+          1232, 5473, 1337, 1232, 364, 928, 518, 364, 4789, 1232, 364, 791, 3363, 836, 8439, 2186, 364, 6413, 1232,
+          2570, 9103, 663, 3500, 534, 524, 16297, 1363, 2520, 1855, 734, 1650, 11, 471, 264, 3024, 1665, 449, 734, 836,
+          323, 6105, 2949, 220, 128015, 128016, 12138, 9681, 512, 128015, 198, 5018, 609, 794, 366, 1723, 11753, 8226,
+          330, 16774, 794, 366, 2164, 57180, 41532, 32396, 128016, 271, 128012, 198, 128011, 882, 198, 3923, 374, 279,
+          9282, 304, 12366, 1314, 1457, 30, 128012, 198, 128011, 78191, 198, 128002, 271, 128003, 198
+        ]
+      },
+      "plain": {
+        "text": "<|im_start|>system\n## Metadata\n\nKnowledge Cutoff Date: June 2025\nToday Date: 06 December 2026\nReasoning Mode: /no_think\n\n## Custom Instructions\n\nYou are a concise assistant.\n\n<|im_start|>user\nWhat is 2 + 2? Reply with the number only.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n",
+        "ids": [
+          128011, 9125, 198, 567, 34689, 271, 81434, 356, 28540, 2696, 25, 5651, 220, 2366, 20, 198, 15724, 2696, 25,
+          220, 2705, 6790, 220, 2366, 21, 198, 26197, 287, 14904, 25, 611, 2201, 5978, 771, 271, 567, 8572, 39397, 271,
+          2675, 527, 264, 64694, 18328, 382, 128011, 882, 198, 3923, 374, 220, 17, 489, 220, 17, 30, 18321, 449, 279,
+          1396, 1193, 13, 128012, 198, 128011, 78191, 198, 128002, 271, 128003, 198
+        ]
+      }
+    },
+    "specials": {
+      "<|im_start|>": [128011],
+      "<|im_end|>": [128012],
+      "<tool_call>": [128015],
+      "</tool_call>": [128016],
+      "<think>": [128002],
+      "</think>": [128003]
+    }
+  },
+  {
+    "webllmId": "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC",
+    "thinkingBlock": false,
+    "specialStrings": [
+      "<s>",
+      "</s>",
+      "[INST]",
+      "[/INST]",
+      "[TOOL_CALLS]",
+      "[AVAILABLE_TOOLS]",
+      "[/AVAILABLE_TOOLS]",
+      "[SYSTEM_PROMPT]",
+      "[/SYSTEM_PROMPT]"
+    ],
+    "mlcRevision": "eebad8da4ac64947d8dc9507007fc0279bf52454",
+    "upstream": {
+      "repo": "mistralai/Ministral-3-3B-Instruct-2512",
+      "revision": "d07744a1b69c36ce86636d90ac03c7ca710d40d4"
+    },
+    "templateFile": "chat_template.jinja",
+    "prompts": {
+      "tools": {
+        "text": "<s>[SYSTEM_PROMPT]You are Ministral-3-3B-Instruct-2512, a Large Language Model (LLM) created by Mistral AI, a French startup headquartered in Paris.\nYou power an AI assistant called Le Chat.\nYour knowledge base was last updated on 2023-10-01.\nThe current date is 2026-12-06.\n\nWhen you're not sure about some information or when the user's request requires up-to-date or specific data, you must use the available tools to fetch the information. Do not hesitate to use tools whenever they can provide a more accurate or complete response. If no relevant tools are available, then clearly state that you don't have the information and avoid making up anything.\nIf the user's question is not clear, ambiguous, or does not provide enough context for you to accurately answer the question, you do not try to answer it right away and you rather ask the user to clarify their request (e.g. \"What are some good restaurants around me?\" => \"Where are you?\" or \"When is the next flight to Tokyo\" => \"Where do you travel from?\").\nYou are always very attentive to dates, in particular you try to resolve dates (e.g. \"yesterday\" is 2026-12-05) and when asked about information at specific dates, you discard information that is at another date.\nYou follow these instructions in all languages, and always respond to the user in the language they use or request.\nNext sections describe the capabilities that you have.\n\n# WEB BROWSING INSTRUCTIONS\n\nYou cannot perform any web search or access internet to open URLs, links etc. If it seems like the user is expecting you to do so, you clarify the situation and ask the user to copy paste the text directly in the chat.\n\n# MULTI-MODAL INSTRUCTIONS\n\nYou have the ability to read images, but you cannot generate images. You also cannot read nor transcribe audio files or videos.\n\n# TOOL CALLING INSTRUCTIONS\n\nYou may have access to tools that you can use to fetch information or perform actions. You must use these tools in the following situations:\n\n1. When the request requires up-to-date information.\n2. When the request requires specific data that you do not have in your knowledge base.\n3. When the request involves actions that you cannot perform without tools.\n\nAlways prioritize using tools to provide the most accurate and helpful response. If tools are not available, inform the user that you cannot perform the requested action at the moment.[/SYSTEM_PROMPT][AVAILABLE_TOOLS][{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current weather for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"The city name\"}}, \"required\": [\"city\"]}}}][/AVAILABLE_TOOLS][INST]What is the weather in Paris right now?[/INST]",
+        "ids": [
+          1, 17, 4568, 1584, 29478, 2784, 1045, 1051, 1045, 1051, 1066, 47926, 8166, 1045, 1050, 1053, 1049, 1050, 1044,
+          1261, 43520, 26242, 11512, 1319, 23947, 1077, 1041, 6254, 1536, 42301, 2784, 26554, 1044, 1261, 8689, 53862,
+          3518, 125609, 1294, 6993, 1626, 4568, 4053, 1420, 26554, 27089, 4418, 2301, 38680, 1626, 16994, 7807, 4469,
+          1486, 3804, 12220, 1408, 1032, 1050, 1048, 1050, 1051, 1045, 1049, 1048, 1045, 1048, 1049, 1626, 1784, 3519,
+          5451, 1395, 1032, 1050, 1048, 1050, 1054, 1045, 1049, 1050, 1045, 1048, 1054, 1338, 7651, 1636, 6185, 1605,
+          5257, 2314, 2269, 3686, 1505, 2200, 1278, 3330, 1681, 4546, 10867, 2015, 6793, 43546, 1505, 4811, 2181, 1044,
+          1636, 4016, 2210, 1278, 5178, 12589, 1317, 15273, 1278, 3686, 1046, 5469, 1605, 89786, 1317, 2210, 12589,
+          26119, 2127, 1710, 5234, 1261, 2081, 18501, 1505, 7662, 4005, 1046, 3367, 1836, 11157, 12589, 1584, 5178,
+          1044, 2430, 11904, 3468, 1455, 1636, 2607, 2405, 1736, 1278, 3686, 1321, 10035, 6187, 2015, 7211, 1626, 5475,
+          1278, 3330, 1681, 4098, 1395, 1605, 6133, 1044, 61103, 1044, 1505, 3120, 1605, 5234, 6171, 5315, 1394, 1636,
+          1317, 32181, 4832, 1278, 4098, 1044, 1636, 1653, 1605, 3352, 1317, 4832, 1494, 3169, 5109, 1321, 1636, 6153,
+          4237, 1278, 3330, 1317, 38695, 2034, 4546, 1319, 1101, 3596, 1046, 1429, 7493, 1584, 2269, 3683, 40378, 3879,
+          1639, 10555, 2297, 1429, 17507, 1584, 1636, 10555, 1505, 1429, 7651, 1395, 1278, 4275, 18034, 1317, 23286,
+          1034, 2297, 1429, 17507, 1653, 1636, 10601, 1562, 10555, 4342, 4568, 1584, 5282, 3435, 41132, 1556, 1317,
+          18814, 1044, 1294, 4369, 1636, 3352, 1317, 18507, 18814, 1319, 1101, 3596, 1046, 1429, 1121, 32430, 1034,
+          1395, 1032, 1050, 1048, 1050, 1054, 1045, 1049, 1050, 1045, 1048, 1053, 1041, 1321, 2200, 6136, 2314, 3686,
+          1513, 4811, 18814, 1044, 1636, 89782, 3686, 1455, 1395, 1513, 3866, 5451, 1626, 4568, 2685, 2576, 15776, 1294,
+          1747, 18085, 1044, 1321, 5282, 9148, 1317, 1278, 3330, 1294, 1278, 7278, 2127, 2210, 1505, 4546, 1626, 12961,
+          14275, 12293, 1278, 28946, 1455, 1636, 1736, 1338, 1035, 1488, 34112, 1398, 4755, 20266, 9774, 7236, 36967,
+          1085, 15749, 1083, 1267, 4568, 6560, 3142, 2258, 7430, 6123, 1505, 4731, 18259, 1317, 3432, 76064, 1044,
+          14440, 6704, 1046, 3367, 1494, 7444, 2479, 1278, 3330, 1395, 39322, 1636, 1317, 1653, 1878, 1044, 1636, 38695,
+          1278, 8516, 1321, 4237, 1278, 3330, 1317, 9441, 31944, 1278, 3403, 7655, 1294, 1278, 21666, 1338, 1035, 1373,
+          15373, 1073, 5036, 7460, 4286, 7236, 36967, 1085, 15749, 1083, 1267, 4568, 1736, 1278, 8727, 1317, 3346, 8061,
+          1044, 1809, 1636, 6560, 10616, 8061, 1046, 3213, 2095, 6560, 3346, 6685, 2148, 13089, 16023, 7309, 1505,
+          26612, 1338, 1035, 18580, 8568, 58135, 9774, 7236, 36967, 1085, 15749, 1083, 1267, 4568, 2188, 1736, 4731,
+          1317, 12589, 1455, 1636, 1710, 2210, 1317, 15273, 3686, 1505, 3142, 10636, 1046, 3213, 4016, 2210, 2576,
+          12589, 1294, 1278, 3629, 19599, 2100, 1049, 1046, 4925, 1278, 4546, 10867, 2015, 6793, 43546, 3686, 1626,
+          1050, 1046, 4925, 1278, 4546, 10867, 4811, 2181, 1455, 1636, 1653, 1605, 1736, 1294, 2143, 7807, 4469, 1626,
+          1051, 1046, 4925, 1278, 4546, 19263, 10636, 1455, 1636, 6560, 3142, 3816, 12589, 1338, 82158, 54628, 2033,
+          2505, 12589, 1317, 5234, 1278, 2725, 18501, 1321, 20351, 4005, 1046, 3367, 12589, 1584, 1605, 5178, 1044,
+          3037, 1278, 3330, 1455, 1636, 6560, 3142, 1278, 24130, 5263, 1513, 1278, 4735, 1046, 18, 5, 1091, 19227, 4994,
+          2811, 1429, 5165, 1897, 1429, 5165, 2811, 16753, 2391, 2811, 1429, 1689, 1095, 45629, 1897, 1429, 14653, 2811,
+          1429, 4147, 1278, 3519, 17253, 1394, 1261, 5970, 39249, 1429, 26204, 2811, 16753, 4994, 2811, 1429, 6371,
+          1897, 1429, 48649, 2811, 16753, 29363, 2811, 16753, 4994, 2811, 1429, 3607, 1897, 1429, 14653, 2811, 1429,
+          1784, 5970, 2564, 1034, 47579, 1429, 15760, 2811, 12161, 29363, 4964, 2821, 27028, 6, 3, 7493, 1395, 1278,
+          17253, 1294, 6993, 3169, 3246, 1063, 4
+        ]
+      },
+      "plain": {
+        "text": "<s>[SYSTEM_PROMPT]You are a concise assistant.[/SYSTEM_PROMPT][INST]What is 2 + 2? Reply with the number only.[/INST]",
+        "ids": [
+          1, 17, 4568, 1584, 1261, 104335, 27089, 1046, 18, 3, 7493, 1395, 1032, 1050, 1867, 1032, 1050, 1063, 124963,
+          1454, 1278, 2782, 2342, 1046, 4
+        ]
+      }
+    },
+    "specials": {
+      "<s>": [1],
+      "</s>": [2],
+      "[INST]": [3],
+      "[/INST]": [4],
+      "[TOOL_CALLS]": [9],
+      "[AVAILABLE_TOOLS]": [5],
+      "[/AVAILABLE_TOOLS]": [6],
+      "[SYSTEM_PROMPT]": [17],
+      "[/SYSTEM_PROMPT]": [18]
+    }
+  }
+]

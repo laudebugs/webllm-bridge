@@ -17,6 +17,7 @@ Add each topic below in the same PR.
 |---|---|
 | [open-model-tool-calling](open-model-tool-calling/README.md) | How any open model in WebLLM can do OpenAI-compatible tool calling: WebLLM's limits, each family's tool-call format, prior art, reliability evidence and our earlier measurements |
 | [cpu-real-model-tests](cpu-real-model-tests/README.md) | Which CPU engine runs real open models in CI on every pull request: node-llama-cpp, a pinned llama-server and Transformers.js compared on determinism, tokenizers, cross-machine text, speed on a hosted runner, install and download cost, model availability per family and a per-PR budget |
+| [raw-prompt-path](raw-prompt-path/README.md) | Whether WebLLM's raw-prompt path sends each official chat template token for token, and how its stop strings and streaming behave, on four models |
 | [scaffold-origins](scaffold-origins/README.md) | What three prior projects did, and what this scaffold took from each |
 
 ## Cite, date, and say what was not verified

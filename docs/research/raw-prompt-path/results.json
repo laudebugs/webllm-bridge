@@ -1,0 +1,676 @@
+{
+  "startedAt": "2026-12-06T17:57:22.686Z",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "gpu": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "device": "",
+      "description": ""
+    },
+    "webllm": "0.2.89"
+  },
+  "models": [
+    {
+      "webllmId": "Qwen3-1.7B-q4f16_1-MLC",
+      "mlcRevision": "80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc",
+      "upstream": {
+        "repo": "Qwen/Qwen3-1.7B",
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      },
+      "loadSeconds": 45.068700000047684,
+      "tokenize": {
+        "tools": {
+          "webllmLength": 169,
+          "referenceLength": 169,
+          "identical": true,
+          "difference": null
+        },
+        "plain": {
+          "webllmLength": 37,
+          "referenceLength": 37,
+          "identical": true,
+          "difference": null
+        },
+        "specials": {
+          "<|im_start|>": {
+            "webllm": [151644],
+            "reference": [151644]
+          },
+          "<|im_end|>": {
+            "webllm": [151645],
+            "reference": [151645]
+          },
+          "<tool_call>": {
+            "webllm": [151657],
+            "reference": [151657]
+          },
+          "</tool_call>": {
+            "webllm": [151658],
+            "reference": [151658]
+          },
+          "<think>": {
+            "webllm": [151667],
+            "reference": [151667]
+          },
+          "</think>": {
+            "webllm": [151668],
+            "reference": [151668]
+          }
+        }
+      },
+      "raw": {
+        "toolsNatural": {
+          "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 20,
+            "prompt_tokens": 169,
+            "total_tokens": 189,
+            "extra": {
+              "e2e_latency_s": 5.318,
+              "prefill_tokens_per_s": 42.16356469187902,
+              "decode_tokens_per_s": 14.613136440011687,
+              "time_to_first_token_s": 4.008200000047684,
+              "time_per_output_token_s": 0.06843157894987807
+            }
+          },
+          "firstIds": [
+            151657, 198, 4913, 606, 788, 330, 455, 69364, 497, 330, 16370, 788, 5212, 8926, 788, 330, 59604, 95642,
+            151658
+          ]
+        },
+        "toolsStopAtCloseTag": {
+          "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 19,
+            "prompt_tokens": 169,
+            "total_tokens": 188,
+            "extra": {
+              "e2e_latency_s": 0.903,
+              "prefill_tokens_per_s": 330.078125,
+              "decode_tokens_per_s": 46.5356774013998,
+              "time_to_first_token_s": 0.512,
+              "time_per_output_token_s": 0.021488888866371583
+            }
+          },
+          "firstIds": [
+            151657, 198, 4913, 606, 788, 330, 455, 69364, 497, 330, 16370, 788, 5212, 8926, 788, 330, 59604, 95642
+          ]
+        },
+        "plain": {
+          "text": "4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 37,
+            "total_tokens": 39,
+            "extra": {
+              "e2e_latency_s": 0.174,
+              "prefill_tokens_per_s": 241.04234527687296,
+              "decode_tokens_per_s": 48.309178910886075,
+              "time_to_first_token_s": 0.1535,
+              "time_per_output_token_s": 0.020699999928474426
+            }
+          },
+          "firstIds": [19]
+        }
+      },
+      "chat": {
+        "plain": {
+          "text": "<think>\n\n</think>\n\n4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 37,
+            "total_tokens": 39,
+            "extra": {
+              "e2e_latency_s": 0.172,
+              "prefill_tokens_per_s": 245.68393090400025,
+              "decode_tokens_per_s": 50,
+              "time_to_first_token_s": 0.15060000002384186,
+              "time_per_output_token_s": 0.02
+            }
+          },
+          "firstIds": [151667, 271, 151668, 271, 19]
+        }
+      },
+      "streaming": {
+        "chunks": 22,
+        "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
+        "finishReason": "stop",
+        "usage": {
+          "completion_tokens": 20,
+          "prompt_tokens": 169,
+          "total_tokens": 189,
+          "extra": {
+            "e2e_latency_s": 0.926,
+            "prefill_tokens_per_s": 341.3451827749176,
+            "decode_tokens_per_s": 44.69536575617518,
+            "time_to_first_token_s": 0.49510000002384186,
+            "time_per_output_token_s": 0.022373684230603673
+          }
+        }
+      },
+      "interrupt": {
+        "chunks": 3,
+        "chunksAfterInterrupt": 1,
+        "finishReason": "abort",
+        "error": null,
+        "next": {
+          "ok": true,
+          "promptTokens": 169,
+          "text": "<tool_call>\n{\"name"
+        }
+      },
+      "earlyReturn": {
+        "chunks": 2,
+        "next": {
+          "ok": true,
+          "promptTokens": 169,
+          "text": "<tool_call>\n{\"name"
+        }
+      }
+    },
+    {
+      "webllmId": "Qwen3.5-2B-q4f16_1-MLC",
+      "mlcRevision": "dd74e9c8a20c4546df85c844103bff87b6dcacad",
+      "upstream": {
+        "repo": "Qwen/Qwen3.5-2B",
+        "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+      },
+      "loadSeconds": 34.8695,
+      "tokenize": {
+        "tools": {
+          "webllmLength": 288,
+          "referenceLength": 288,
+          "identical": true,
+          "difference": null
+        },
+        "plain": {
+          "webllmLength": 37,
+          "referenceLength": 37,
+          "identical": true,
+          "difference": null
+        },
+        "specials": {
+          "<|im_start|>": {
+            "webllm": [248045],
+            "reference": [248045]
+          },
+          "<|im_end|>": {
+            "webllm": [248046],
+            "reference": [248046]
+          },
+          "<tool_call>": {
+            "webllm": [248058],
+            "reference": [248058]
+          },
+          "</tool_call>": {
+            "webllm": [248059],
+            "reference": [248059]
+          },
+          "<think>": {
+            "webllm": [248068],
+            "reference": [248068]
+          },
+          "</think>": {
+            "webllm": [248069],
+            "reference": [248069]
+          }
+        }
+      },
+      "raw": {
+        "toolsNatural": {
+          "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 26,
+            "prompt_tokens": 288,
+            "total_tokens": 314,
+            "extra": {
+              "e2e_latency_s": 8.426,
+              "prefill_tokens_per_s": 64.99808165418982,
+              "decode_tokens_per_s": 6.410092049274494,
+              "time_to_first_token_s": 4.430899999976158,
+              "time_per_output_token_s": 0.15600399999141693
+            }
+          },
+          "firstIds": [
+            248058, 198, 27, 1628, 27362, 67017, 29, 198, 27, 15704, 28, 8656, 29, 198, 57590, 198, 510, 15704, 29, 198
+          ]
+        },
+        "toolsStopAtCloseTag": {
+          "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 25,
+            "prompt_tokens": 288,
+            "total_tokens": 313,
+            "extra": {
+              "e2e_latency_s": 2.502,
+              "prefill_tokens_per_s": 225.75840714057773,
+              "decode_tokens_per_s": 19.654409955931875,
+              "time_to_first_token_s": 1.2757000000476837,
+              "time_per_output_token_s": 0.05087916667262713
+            }
+          },
+          "firstIds": [
+            248058, 198, 27, 1628, 27362, 67017, 29, 198, 27, 15704, 28, 8656, 29, 198, 57590, 198, 510, 15704, 29, 198
+          ]
+        },
+        "plain": {
+          "text": "4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 37,
+            "total_tokens": 39,
+            "extra": {
+              "e2e_latency_s": 0.26,
+              "prefill_tokens_per_s": 170.58552330136965,
+              "decode_tokens_per_s": 23.64066189856,
+              "time_to_first_token_s": 0.21689999997615814,
+              "time_per_output_token_s": 0.042300000071525574
+            }
+          },
+          "firstIds": [19]
+        }
+      },
+      "chat": {
+        "plain": {
+          "text": "<think>\n\n</think>\n\n4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 37,
+            "total_tokens": 39,
+            "extra": {
+              "e2e_latency_s": 0.261,
+              "prefill_tokens_per_s": 169.41391943241365,
+              "decode_tokens_per_s": 23.980815320299893,
+              "time_to_first_token_s": 0.21839999997615814,
+              "time_per_output_token_s": 0.04170000004768372
+            }
+          },
+          "firstIds": [248068, 271, 248069, 271, 19]
+        }
+      },
+      "streaming": {
+        "chunks": 28,
+        "text": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</function>\n</tool_call>",
+        "finishReason": "stop",
+        "usage": {
+          "completion_tokens": 26,
+          "prompt_tokens": 288,
+          "total_tokens": 314,
+          "extra": {
+            "e2e_latency_s": 2.391,
+            "prefill_tokens_per_s": 236.53088041586784,
+            "decode_tokens_per_s": 21.529452292059858,
+            "time_to_first_token_s": 1.2176000000238418,
+            "time_per_output_token_s": 0.04644799999713897
+          }
+        }
+      },
+      "interrupt": {
+        "chunks": 3,
+        "chunksAfterInterrupt": 1,
+        "finishReason": "abort",
+        "error": null,
+        "next": {
+          "ok": true,
+          "promptTokens": 288,
+          "text": "<tool_call>\n<function"
+        }
+      },
+      "earlyReturn": {
+        "chunks": 2,
+        "next": {
+          "ok": true,
+          "promptTokens": 288,
+          "text": "<tool_call>\n<function"
+        }
+      }
+    },
+    {
+      "webllmId": "SmolLM3-3B-q4f16_1-MLC",
+      "mlcRevision": "f7d3b5969099d8b4ed0f8c9fc5fb2fc71ad00df0",
+      "upstream": {
+        "repo": "HuggingFaceTB/SmolLM3-3B",
+        "revision": "a07cc9a04f16550a088caea529712d1d335b0ac1"
+      },
+      "loadSeconds": 54.78889999997616,
+      "tokenize": {
+        "tools": {
+          "webllmLength": 223,
+          "referenceLength": 223,
+          "identical": true,
+          "difference": null
+        },
+        "plain": {
+          "webllmLength": 71,
+          "referenceLength": 71,
+          "identical": true,
+          "difference": null
+        },
+        "specials": {
+          "<|im_start|>": {
+            "webllm": [128011],
+            "reference": [128011]
+          },
+          "<|im_end|>": {
+            "webllm": [128012],
+            "reference": [128012]
+          },
+          "<tool_call>": {
+            "webllm": [128015],
+            "reference": [128015]
+          },
+          "</tool_call>": {
+            "webllm": [128016],
+            "reference": [128016]
+          },
+          "<think>": {
+            "webllm": [128002],
+            "reference": [128002]
+          },
+          "</think>": {
+            "webllm": [128003],
+            "reference": [128003]
+          }
+        }
+      },
+      "raw": {
+        "toolsNatural": {
+          "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 20,
+            "prompt_tokens": 223,
+            "total_tokens": 243,
+            "extra": {
+              "e2e_latency_s": 4.833,
+              "prefill_tokens_per_s": 59.12923582791795,
+              "decode_tokens_per_s": 17.958412096275225,
+              "time_to_first_token_s": 3.771399999976158,
+              "time_per_output_token_s": 0.05568421053258996
+            }
+          },
+          "firstIds": [
+            128015, 198, 5018, 609, 794, 330, 456, 70464, 498, 330, 16774, 794, 5324, 9103, 794, 330, 60704, 96742,
+            128016
+          ]
+        },
+        "toolsStopAtCloseTag": {
+          "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 19,
+            "prompt_tokens": 223,
+            "total_tokens": 242,
+            "extra": {
+              "e2e_latency_s": 1.713,
+              "prefill_tokens_per_s": 193.2074164042794,
+              "decode_tokens_per_s": 32.345013490946364,
+              "time_to_first_token_s": 1.1541999999284744,
+              "time_per_output_token_s": 0.030916666653421195
+            }
+          },
+          "firstIds": [
+            128015, 198, 5018, 609, 794, 330, 456, 70464, 498, 330, 16774, 794, 5324, 9103, 794, 330, 60704, 96742
+          ]
+        },
+        "plain": {
+          "text": "4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 71,
+            "total_tokens": 73,
+            "extra": {
+              "e2e_latency_s": 0.44,
+              "prefill_tokens_per_s": 172.33009708737865,
+              "decode_tokens_per_s": 36.36363636363637,
+              "time_to_first_token_s": 0.412,
+              "time_per_output_token_s": 0.0275
+            }
+          },
+          "firstIds": [19]
+        }
+      },
+      "chat": {
+        "plain": {
+          "text": "<think>\n\n</think>\n\n4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 59,
+            "total_tokens": 61,
+            "extra": {
+              "e2e_latency_s": 0.341,
+              "prefill_tokens_per_s": 189.64963032940662,
+              "decode_tokens_per_s": 34.24657542635294,
+              "time_to_first_token_s": 0.31110000002384186,
+              "time_per_output_token_s": 0.029199999928474427
+            }
+          },
+          "firstIds": [128002, 271, 128003, 271, 19]
+        }
+      },
+      "streaming": {
+        "chunks": 22,
+        "text": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>",
+        "finishReason": "stop",
+        "usage": {
+          "completion_tokens": 20,
+          "prompt_tokens": 223,
+          "total_tokens": 243,
+          "extra": {
+            "e2e_latency_s": 1.744,
+            "prefill_tokens_per_s": 195.49399490723076,
+            "decode_tokens_per_s": 31.671945338066838,
+            "time_to_first_token_s": 1.1407000000476837,
+            "time_per_output_token_s": 0.03157368419672314
+          }
+        }
+      },
+      "interrupt": {
+        "chunks": 3,
+        "chunksAfterInterrupt": 1,
+        "finishReason": "abort",
+        "error": null,
+        "next": {
+          "ok": true,
+          "promptTokens": 223,
+          "text": "<tool_call>\n{\"name"
+        }
+      },
+      "earlyReturn": {
+        "chunks": 2,
+        "next": {
+          "ok": true,
+          "promptTokens": 223,
+          "text": "<tool_call>\n{\"name"
+        }
+      }
+    },
+    {
+      "webllmId": "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC",
+      "mlcRevision": "eebad8da4ac64947d8dc9507007fc0279bf52454",
+      "upstream": {
+        "repo": "mistralai/Ministral-3-3B-Instruct-2512",
+        "revision": "d07744a1b69c36ce86636d90ac03c7ca710d40d4"
+      },
+      "loadSeconds": 51.575399999976156,
+      "tokenize": {
+        "tools": {
+          "webllmLength": 622,
+          "referenceLength": 622,
+          "identical": true,
+          "difference": null
+        },
+        "plain": {
+          "webllmLength": 25,
+          "referenceLength": 25,
+          "identical": true,
+          "difference": null
+        },
+        "specials": {
+          "<s>": {
+            "webllm": [1],
+            "reference": [1]
+          },
+          "</s>": {
+            "webllm": [2],
+            "reference": [2]
+          },
+          "[INST]": {
+            "webllm": [3],
+            "reference": [3]
+          },
+          "[/INST]": {
+            "webllm": [4],
+            "reference": [4]
+          },
+          "[TOOL_CALLS]": {
+            "webllm": [9],
+            "reference": [9]
+          },
+          "[AVAILABLE_TOOLS]": {
+            "webllm": [5],
+            "reference": [5]
+          },
+          "[/AVAILABLE_TOOLS]": {
+            "webllm": [6],
+            "reference": [6]
+          },
+          "[SYSTEM_PROMPT]": {
+            "webllm": [17],
+            "reference": [17]
+          },
+          "[/SYSTEM_PROMPT]": {
+            "webllm": [18],
+            "reference": [18]
+          }
+        }
+      },
+      "raw": {
+        "toolsNatural": {
+          "text": "I can only provide weather information for cities that are within my knowledge cutoff date (which is up to **2022-106**). Since my knowledge is limited to that date, I don’t have the most recent data available for Paris. Could you please provide the specific date you’re asking about? If",
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 622,
+            "total_tokens": 686,
+            "extra": {
+              "e2e_latency_s": 10.76,
+              "prefill_tokens_per_s": 92.75137561456665,
+              "decode_tokens_per_s": 15.675541179397856,
+              "time_to_first_token_s": 6.706099999904633,
+              "time_per_output_token_s": 0.0637936507936508
+            }
+          },
+          "firstIds": [
+            1073, 1710, 2342, 5234, 17253, 3686, 1394, 16500, 1455, 1584, 3746, 2036, 7807, 59379, 5451, 1319, 11018,
+            1395, 2015, 1317
+          ]
+        },
+        "toolsStopAtCloseTag": {
+          "text": "I can only provide weather information for cities that are within my knowledge cutoff date (which is up to **2022-106**). Since my knowledge is limited to that date, I don’t have the most recent data available for Paris. Could you please provide the specific date you’re asking about? If",
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 622,
+            "total_tokens": 686,
+            "extra": {
+              "e2e_latency_s": 6.218,
+              "prefill_tokens_per_s": 159.9917689151538,
+              "decode_tokens_per_s": 27.200898056916227,
+              "time_to_first_token_s": 3.8876999999284743,
+              "time_per_output_token_s": 0.03676349206954714
+            }
+          },
+          "firstIds": [
+            1073, 1710, 2342, 5234, 17253, 3686, 1394, 16500, 1455, 1584, 3746, 2036, 7807, 59379, 5451, 1319, 11018,
+            1395, 2015, 1317
+          ]
+        },
+        "plain": {
+          "text": "4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 25,
+            "total_tokens": 27,
+            "extra": {
+              "e2e_latency_s": 0.232,
+              "prefill_tokens_per_s": 122.60912213302221,
+              "decode_tokens_per_s": 35.97122308328207,
+              "time_to_first_token_s": 0.20389999997615815,
+              "time_per_output_token_s": 0.027799999952316284
+            }
+          },
+          "firstIds": [1052]
+        }
+      },
+      "chat": {
+        "plain": {
+          "text": "4",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 28,
+            "total_tokens": 30,
+            "extra": {
+              "e2e_latency_s": 0.216,
+              "prefill_tokens_per_s": 147.91336497316647,
+              "decode_tokens_per_s": 37.87878791299624,
+              "time_to_first_token_s": 0.1893000000715256,
+              "time_per_output_token_s": 0.02639999997615814
+            }
+          },
+          "firstIds": [1052]
+        }
+      },
+      "streaming": {
+        "chunks": 66,
+        "text": "I can only provide weather information for cities that are within my knowledge cutoff date (which is up to **2022-106**). Since my knowledge is limited to that date, I don’t have the most recent data available for Paris. Could you please provide the specific date you’re asking about? If",
+        "finishReason": "length",
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 622,
+          "total_tokens": 686,
+          "extra": {
+            "e2e_latency_s": 6.132,
+            "prefill_tokens_per_s": 161.42846019987834,
+            "decode_tokens_per_s": 27.856384852640673,
+            "time_to_first_token_s": 3.853100000023842,
+            "time_per_output_token_s": 0.0358984127082522
+          }
+        }
+      },
+      "interrupt": {
+        "chunks": 3,
+        "chunksAfterInterrupt": 1,
+        "finishReason": "abort",
+        "error": null,
+        "next": {
+          "ok": true,
+          "promptTokens": 622,
+          "text": "I can only provide"
+        }
+      },
+      "earlyReturn": {
+        "chunks": 2,
+        "next": {
+          "ok": true,
+          "promptTokens": 622,
+          "text": "I can only provide"
+        }
+      }
+    }
+  ],
+  "finishedAt": "2026-12-06T18:01:51.860Z"
+}
