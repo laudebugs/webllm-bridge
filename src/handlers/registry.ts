@@ -10,7 +10,7 @@ export interface RegisterOptions {
 
 /** A set of format handlers by id. */
 export interface HandlerRegistry {
-  /** Adds a handler. Throws if one with the same id is registered, unless `replace` is true. */
+  /** Adds a handler. Throws on an empty id, or if one with the same id is registered, unless `replace` is true. */
   register(handler: FormatHandler, options?: RegisterOptions): void;
   /** The handler registered under `id`, if any. */
   get(id: string): FormatHandler | undefined;
@@ -21,6 +21,9 @@ export function createHandlerRegistry(): HandlerRegistry {
   const handlers = new Map<string, FormatHandler>();
   return {
     register(handler, options = {}) {
+      if (handler.id.trim() === "") {
+        throw new Error("A format handler needs a non-empty id");
+      }
       if (handlers.has(handler.id) && options.replace !== true) {
         throw new Error(`A format handler with id "${handler.id}" is already registered; pass { replace: true }`);
       }

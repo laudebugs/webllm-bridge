@@ -109,13 +109,14 @@ The contract may grow when B6 or B7 meet a format it cannot express; change it t
 - `src/handlers/reasoning.ts`: `ReasoningSplitter`, which takes a leading reasoning block off the reply with any pair of markers. It trims the whitespace around the block and at the start of the content after it. Its `endsAt` option lists markers, such as the format's tool-call opener, that also end the block, so a call a model starts without closing its reasoning still reaches the parser.
 - `src/handlers/registry.ts`: `createHandlerRegistry`, and `registerHandler` and `getHandler` on a default registry.
 - `test/fixtures/webllm-spike-outputs.json`: 198 raw outputs from eleven model builds in buildanagent's in-browser spike, ten under WebLLM and one under Transformers.js, written by `scripts/extract-webllm-outputs.mjs`. Every output with a `<tool_call>` opener or a closing `</think>` with no opening one is kept, plus up to 12 others per model. Each entry names its model, revision, engine and date (plan D14).
-- 52 tests in `test/handlers/`.
+- 56 tests in `test/handlers/`.
 
 **Changes from the Scope sketch, and additions:**
 - `render` returns `readonly EngineMessage[] | string`, and `constraint` returns B1's `EngineConstraint`.
 - The handler's `thinking` part is `reasoning: ReasoningSpec`, so the contract says "reasoning" throughout. It holds the markers and a `canDisable` flag. `render` applies the switch itself, through `RenderInput.enableReasoning`, because each family switches reasoning off its own way.
 - `ResultTurn` keeps `ipython`, but an engine's chat messages have no such role, so a handler that needs one renders a raw prompt.
-- `ReasoningSplitter` takes a `startsInside` option for templates that open the reasoning block in the prompt, so the reply starts inside it. An opening marker the model repeats there is dropped.
+- `ReasoningSplitter` takes a `startsInside` option for templates that open the reasoning block in the prompt, so the reply starts inside it. An opening marker the model repeats there is dropped. `ReasoningSpec.startsInside` tells a handler's parser to set it.
+- A `ReasoningSplitter` reads one reply and throws if used after `end`; a parser is made per reply.
 - A reply that ends inside the reasoning block is all reasoning, whatever the finish reason. `StreamParser.end` takes no finish reason, because the reasoning it would reclassify has already streamed; `endsAt` catches a call inside the block instead.
 - Only a leading reasoning block counts. A `<think>` block later in the reply stays content, as in buildanagent's `reasoning.ts`. SmolLM3 sometimes writes `</think>` after an answer; that stays content too.
 - A duplicate id throws a plain `Error`, since registering twice is a programming mistake, not a failed request.

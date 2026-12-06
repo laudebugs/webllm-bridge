@@ -3,9 +3,10 @@
 //   node scripts/extract-webllm-outputs.mjs ../buildanagent
 // It keeps each distinct output once, in the order the recordings hold them: every hard case (see isHardCase), plus
 // up to PER_MODEL other outputs per model. Each entry carries the model, its revision, the engine and the date.
+// The recordings are read from the last commit on buildanagent's main branch that changed them, not from the working
+// tree, so the fixture's link names exactly the commit its outputs came from.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { writeFileSync } from "node:fs";
 
 const RUN_DIR = "docs/research/book/tool-calling-spike-run";
 const FILES = [
@@ -31,12 +32,19 @@ function engineOf(record) {
   throw new Error(`unknown runtime ${runtime} in ${record.key}`);
 }
 
-function collectOutputs(checkout) {
+function readAtCommit(checkout, commit, file) {
+  return execFileSync("git", ["-C", checkout, "show", `${commit}:${RUN_DIR}/${file}`], {
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+}
+
+function collectOutputs(checkout, commit) {
   const seen = new Set();
   const ordinaryPerModel = new Map();
   const outputs = [];
   for (const file of FILES) {
-    for (const line of readFileSync(join(checkout, RUN_DIR, file), "utf8").split("\n")) {
+    for (const line of readAtCommit(checkout, commit, file).split("\n")) {
       if (line === "") continue;
       const record = JSON.parse(line);
       for (const exchange of record.exchanges ?? []) {
@@ -62,7 +70,7 @@ function collectOutputs(checkout) {
   return outputs;
 }
 
-// The last commit on buildanagent's main branch that changed the recordings, so the link outlives any local branch.
+// The last commit on buildanagent's main branch that changed the recordings. Fetch origin first if it may be stale.
 function recordingsCommit(checkout) {
   return execFileSync("git", ["-C", checkout, "log", "-1", "--format=%H", "origin/main", "--", RUN_DIR], {
     encoding: "utf8",
@@ -74,9 +82,10 @@ if (checkout === undefined) {
   console.error("usage: node scripts/extract-webllm-outputs.mjs <buildanagent checkout>");
   process.exit(1);
 }
-const outputs = collectOutputs(checkout);
+const commit = recordingsCommit(checkout);
+const outputs = collectOutputs(checkout, commit);
 const fixture = {
-  source: `https://github.com/laudebugs/buildanagent/tree/${recordingsCommit(checkout)}/${RUN_DIR}`,
+  source: `https://github.com/laudebugs/buildanagent/tree/${commit}/${RUN_DIR}`,
   licence: "CC-BY-4.0, by the buildanagent authors; see test/fixtures/README.md",
   outputs,
 };

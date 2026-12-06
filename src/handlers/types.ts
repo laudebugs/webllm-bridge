@@ -26,6 +26,11 @@ export interface ReasoningMarkers {
 export interface ReasoningSpec {
   /** The markers around a reasoning block, or undefined for a format that never reasons in the open. */
   readonly markers?: ReasoningMarkers;
+  /**
+   * Whether the chat template opens the reasoning block in the prompt, so the reply starts inside it. The handler's
+   * parser passes it to `ReasoningSplitter` as `startsInside`. Defaults to false.
+   */
+  readonly startsInside?: boolean;
   /** Whether `RenderInput.enableReasoning: false` turns reasoning off. */
   readonly canDisable: boolean;
 }
@@ -45,7 +50,7 @@ export type ParsedEvent =
   | { readonly type: "tool-call-end"; readonly index: number };
 
 /**
- * Reads one streamed reply. Feed each text delta to `push` and call `end` once the engine finishes; together they
+ * Reads one streamed reply; make a new parser for each reply. Feed each text delta to `push` and call `end` once the engine finishes; together they
  * return the same events, joined, however the reply was split into deltas.
  */
 export interface StreamParser {

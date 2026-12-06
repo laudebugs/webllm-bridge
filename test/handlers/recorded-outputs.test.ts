@@ -62,11 +62,13 @@ describe("recorded outputs", () => {
     }
   });
 
-  it("reads each closed leading block's trimmed text as the reasoning", () => {
-    const closed = fixture.outputs.filter((output) => /^\s*<think>[\s\S]*?<\/think>/.test(output.raw));
-    expect(closed.length).toBeGreaterThan(0);
-    for (const output of closed) {
-      const block = /^\s*<think>([\s\S]*?)<\/think>/.exec(output.raw)?.[1]?.trim() ?? "";
+  it("reads each ended leading block's trimmed text as the reasoning", () => {
+    // A block ends at its closing marker or, through endsAt, at a tool-call opener, whichever comes first.
+    const blockEnd = /^\s*<think>([\s\S]*?)(?:<\/think>|<tool_call>)/;
+    const ended = fixture.outputs.filter((output) => blockEnd.test(output.raw));
+    expect(ended.length).toBeGreaterThan(0);
+    for (const output of ended) {
+      const block = blockEnd.exec(output.raw)?.[1]?.trim() ?? "";
       const reasoning = read([output.raw]).filter((event) => event.type === "reasoning");
       expect(reasoning, output.source).toEqual(block === "" ? [] : [{ type: "reasoning", text: block }]);
     }

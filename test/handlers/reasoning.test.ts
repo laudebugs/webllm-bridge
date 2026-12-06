@@ -72,6 +72,18 @@ describe("ReasoningSplitter", () => {
     expect(split(["  Still going"], { startsInside: true })).toEqual([{ type: "reasoning", text: "Still going" }]);
   });
 
+  it("rejects markers whose opening and closing strings are the same", () => {
+    expect(() => new ReasoningSplitter({ open: "|", close: "|" })).toThrow("listed twice");
+  });
+
+  it("throws when pushed to after the reply ended", () => {
+    const splitter = new ReasoningSplitter(THINK);
+    splitter.end();
+
+    expect(() => splitter.push("<think>")).toThrow("already ended");
+    expect(() => splitter.end()).toThrow("already ended");
+  });
+
   it("streams reasoning before the block closes", () => {
     const splitter = new ReasoningSplitter(THINK);
 

@@ -36,7 +36,7 @@ type ReasoningState =
  * Splits a leading reasoning block off a streamed reply. Reasoning is trimmed of the whitespace around it, as is the
  * start of the content after the block. A reply that ends inside the block is all reasoning, whatever the finish
  * reason, so give `endsAt` the format's tool-call opener. A closing marker at the very start, with no opening one, is
- * an empty block, as Qwen3 and SmolLM3 sometimes write.
+ * an empty block, as Qwen3 and SmolLM3 sometimes write. One splitter reads one reply: after `end`, it throws.
  */
 export class ReasoningSplitter {
   readonly #markers: ReasoningMarkers;
@@ -48,6 +48,7 @@ export class ReasoningSplitter {
   // that may still become an ending marker, with the whitespace before it, which is trimmed if the block ends there.
   #pending = "";
   #reasoningStarted = false;
+  #ended = false;
 
   /** Throws a `RangeError` for an empty marker, or for a marker that occurs inside another. */
   constructor(markers: ReasoningMarkers, options: ReasoningSplitterOptions = {}) {
@@ -59,6 +60,7 @@ export class ReasoningSplitter {
 
   /** Reads one delta and returns the reasoning and content it settles. */
   push(delta: string): ReasoningEvent[] {
+    this.#assertNotEnded();
     const events: ReasoningEvent[] = [];
     this.#read(delta, events);
     return events;
@@ -66,6 +68,8 @@ export class ReasoningSplitter {
 
   /** Ends the reply and returns whatever is still held back. */
   end(): ReasoningEvent[] {
+    this.#assertNotEnded();
+    this.#ended = true;
     const held = this.#pending;
     this.#pending = "";
     if (this.#state === "reasoning" || (this.#state === "start" && this.#startsInside)) {
@@ -74,6 +78,12 @@ export class ReasoningSplitter {
       return events;
     }
     return held === "" ? [] : [{ type: "content", text: held }];
+  }
+
+  #assertNotEnded(): void {
+    if (this.#ended) {
+      throw new Error("ReasoningSplitter has already ended its reply; make a new one for the next reply");
+    }
   }
 
   #read(delta: string, events: ReasoningEvent[]): void {

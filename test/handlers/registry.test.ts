@@ -30,6 +30,10 @@ describe("createHandlerRegistry", () => {
     expect(() => registry.register(handler("hermes-json"))).toThrow('"hermes-json" is already registered');
   });
 
+  it("throws on an empty id", () => {
+    expect(() => createHandlerRegistry().register(handler(" "))).toThrow("non-empty id");
+  });
+
   it("replaces a handler when asked to", () => {
     const registry = createHandlerRegistry();
     const replacement = handler("hermes-json");

@@ -79,6 +79,10 @@ describe("MarkerHoldback", () => {
     expect(() => new MarkerHoldback(["abc", "b"])).toThrow(RangeError);
   });
 
+  it("rejects a marker listed twice", () => {
+    expect(() => assertStreamableMarkers([TOOL_CALL, TOOL_CALL])).toThrow("listed twice");
+  });
+
   it("accepts markers that overlap without one containing the other", () => {
     expect(() => assertStreamableMarkers([TOOL_CALL, "</tool_call>", "ab", "bc"])).not.toThrow();
   });
