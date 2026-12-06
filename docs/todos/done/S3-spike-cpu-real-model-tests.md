@@ -97,6 +97,8 @@ CPU models use different quantization and kernels from WebLLM's MLC builds, so t
 
 ## Implementation Record (2026-12-06)
 
+**Outcome:** llama-server pinned to build tag b12359 won, and ADR 0003 (Proposed) asks the owner to accept it so C1 can start. Neither rival lost on output; both lost on install size and control.
+
 **What was built:**
 - `spikes/cpu-engine/`: a comparison with its own pnpm root. It renders each model's raw prompt once from its own chat template, sends the same text to node-llama-cpp 3.22.4, llama-server b12359 (the llama.cpp v1.0.0 commit) and Transformers.js 4.3.2, and runs each case twice with greedy decoding. Five models are pinned to Hugging Face commits and SHA-256 hashes.
 - The results: one 4-vCPU container run, and log extracts of three GitHub-hosted runner runs (47594086389, 47597665061, 47600412497).

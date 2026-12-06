@@ -28,7 +28,7 @@ C1 runs real models through `llama-server` pinned to llama.cpp build tag b12359,
 - **Budget.** Plan about 100 cases per job for the slow runner CPU (mean 3.3 seconds per case, about 40 seconds of fixed cost), and check that llama.cpp loads each family's GGUF before adding it. The spike did not load MiniCPM5, Gemma 4 or Granite 4.
 - **Fixtures.** Every recorded fixture carries the model revision, the llama.cpp build tag and the runner's CPU model.
 
-The owner's acceptance of this record lets C1 start. If C1's own first runs find that llama.cpp cannot load a family, that family's real-model cases run only in the WebGPU tier (C2).
+Accepting this record lets C1 start. If C1's own first runs find that llama.cpp cannot load a family, that family's real-model cases run only in the WebGPU tier (C2).
 
 ## Consequences
 
@@ -41,7 +41,7 @@ The owner's acceptance of this record lets C1 start. If C1's own first runs find
 
 ## Alternatives considered
 
-- **node-llama-cpp.** It produced the same text as llama-server and, with its threads set to the CPU count, the same speed. It lost on four counts. Its install is 663 MB under pnpm because every platform's binary package arrives, it needs `onlyBuiltDependencies`, its typings expose no lazy-grammar or trigger option (only GBNF and JSON-schema grammars), and its llama.cpp version is tied to its own releases (v1.0.0 for 3.22.4), so pinning a build means waiting for a node-llama-cpp release. Its default of four threads on a two-vCPU runner was a pitfall that cost a factor of ten, and it would need a regression test to stay fixed.
+- **node-llama-cpp.** It produced the same text as llama-server and, with its threads set to the CPU count, the same speed. It lost on four counts. Its install is 663 MB under pnpm because every platform's binary package arrives, it needs `onlyBuiltDependencies`, its typings expose no lazy-grammar or trigger option (only GBNF and JSON-schema grammars), and its llama.cpp version is tied to its own releases (v1.0.0 for 3.22.4), so pinning a build means waiting for a node-llama-cpp release. Its default of four threads on a two-vCPU runner cost a factor of ten, and keeping that fixed would need a regression test.
 - **Transformers.js in Node.** It is pure npm and Apache-2.0, but ONNX q4 weights are a different quantization from the Q4_K_M files that llama.cpp runs, and they changed Qwen3 0.6B from a tool call to a prose answer. Four registry families have no ONNX q4 file that it finds by default (Qwen3 4B, Qwen2.5 3B, Hermes 3 and MiniCPM5 2B), and its first model load took up to 42.8 seconds on the runner.
 - **Building llama-server from source in CI.** The build took 509 seconds on the runner, which is most of a ten-minute budget. The prebuilt tarball downloads in one second.
 - **Caching the models.** Restoring the 5.8 GB cache took 60 to 107 seconds, longer than downloading the five GGUF files (12.2 seconds). C1 adds a cache only if Hugging Face downloads prove slow or unreliable, which the single afternoon of measurements could not test.
