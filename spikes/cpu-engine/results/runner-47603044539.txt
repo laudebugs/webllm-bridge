@@ -1,0 +1,60 @@
+success
+1 Set up job success 2026-12-06T03:24:04Z 2026-12-06T03:24:05Z
+2 Run actions/checkout@v7.0.1 success 2026-12-06T03:24:05Z 2026-12-06T03:24:06Z
+3 Run actions/setup-node@v7.1.0 success 2026-12-06T03:24:06Z 2026-12-06T03:24:07Z
+4 Runner success 2026-12-06T03:24:07Z 2026-12-06T03:24:07Z
+5 Install the spike (timed) success 2026-12-06T03:24:07Z 2026-12-06T03:24:31Z
+6 Where llama.cpp publishes binaries success 2026-12-06T03:24:31Z 2026-12-06T03:24:32Z
+7 Download llama-server b12359, the v1.0.0 commit (timed) success 2026-12-06T03:24:32Z 2026-12-06T03:24:33Z
+8 Restore the model cache success 2026-12-06T03:24:33Z 2026-12-06T03:24:33Z
+9 First pass (downloads on a cache miss) success 2026-12-06T03:24:33Z 2026-12-06T03:29:23Z
+10 Second pass (models on disk) success 2026-12-06T03:29:23Z 2026-12-06T03:33:59Z
+11 Print the results success 2026-12-06T03:33:59Z 2026-12-06T03:33:59Z
+20 Post Restore the model cache success 2026-12-06T03:33:59Z 2026-12-06T03:35:00Z
+21 Post Run actions/setup-node@v7.1.0 success 2026-12-06T03:35:00Z 2026-12-06T03:35:00Z
+22 Post Run actions/checkout@v7.0.1 success 2026-12-06T03:35:00Z 2026-12-06T03:35:00Z
+23 Complete job success 2026-12-06T03:35:00Z 2026-12-06T03:35:01Z
+Model name:                              AMD EPYC 7763 64-Core Processor
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc 
+install_seconds=24
+1.4G	node_modules/.pnpm
+-rw-r--r--  1 runner runner 23311084 Dec  6 03:24 llama-b12359-bin-ubuntu-x64.tar.gz
+download_seconds=1
+version: 1.0.0-dev (build 12359, commit b1b770d90)
+57M	/tmp/llama/llama-b12359
+cache_hit=
+qwen3-0.6b node-llama-cpp: load 1463 ms | call: same, 7.8 tok/s end to end, prompt 169, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 0.5 tok/s end to end, prompt 174, "4"
+qwen3-0.6b llama-server: load 1152 ms | call: same, 7.8 tok/s end to end, prompt 169, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 1 tok/s end to end, prompt 174, "4"
+qwen3-0.6b transformers.js: load 7785 ms | call: same, 2.8 tok/s end to end, prompt 169, "The weather in Paris right now is sunny with a light breeze." | answer: same, 2 tok/s end to end, prompt 174, "2 + 2 = 4"
+qwen3.5-0.8b node-llama-cpp: load 1928 ms | call: same, 5.3 tok/s end to end, prompt 288, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.3 tok/s end to end, prompt 293, "4"
+qwen3.5-0.8b llama-server: load 1264 ms | call: same, 4.5 tok/s end to end, prompt 288, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.5 tok/s end to end, prompt 293, "4"
+qwen3.5-0.8b transformers.js: load 3913 ms | call: same, 2.7 tok/s end to end, prompt 288, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.8 tok/s end to end, prompt 293, "4\n"
+smollm2-360m node-llama-cpp: load 509 ms | call: same, 25.2 tok/s end to end, prompt 39, "I'm sorry, as an AI, I don't have real-time access to current weather data. I ca" | answer: same, 9.2 tok/s end to end, prompt 45, "2 + 2 = 4"
+smollm2-360m llama-server: load 548 ms | call: same, 20 tok/s end to end, prompt 39, "I'm sorry, as an AI, I don't have real-time access to current weather data. I ca" | answer: same, 10.1 tok/s end to end, prompt 45, "2 + 2 = 4"
+smollm2-360m transformers.js: load 3058 ms | call: same, 12.5 tok/s end to end, prompt 39, "I'm sorry, but as an AI, I don't have real-time access to current weather data. " | answer: same, 8.2 tok/s end to end, prompt 45, "2 + 2 = 4"
+lfm2.5-350m node-llama-cpp: load 680 ms | call: same, 14.9 tok/s end to end, prompt 95, "[get_weather(city=\"Paris\")]" | answer: same, 8.2 tok/s end to end, prompt 101, "The number is 4."
+lfm2.5-350m llama-server: load 547 ms | call: same, 15.1 tok/s end to end, prompt 95, "[get_weather(city=\"Paris\")]" | answer: same, 8.9 tok/s end to end, prompt 101, "The number is 4."
+lfm2.5-350m transformers.js: load 1712 ms | call: same, 8 tok/s end to end, prompt 95, "[get_weather(city=\"Paris\")]" | answer: same, 5.8 tok/s end to end, prompt 101, "The number is 4."
+llama3.2-1b node-llama-cpp: load 1811 ms | call: same, 3.6 tok/s end to end, prompt 192, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 6.4 tok/s end to end, prompt 197, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"pa"
+llama3.2-1b llama-server: load 1385 ms | call: same, 3.5 tok/s end to end, prompt 192, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 6 tok/s end to end, prompt 197, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"pa"
+llama3.2-1b transformers.js: load 11993 ms | call: same, 2.2 tok/s end to end, prompt 192, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 2.5 tok/s end to end, prompt 197, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}"
+wrote results/runner-pass1.json
+pass1_seconds=290
+5.8G	.models
+qwen3-0.6b node-llama-cpp: load 1434 ms | call: same, 8 tok/s end to end, prompt 169, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 0.5 tok/s end to end, prompt 174, "4"
+qwen3-0.6b llama-server: load 1052 ms | call: same, 8 tok/s end to end, prompt 169, "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>" | answer: same, 1 tok/s end to end, prompt 174, "4"
+qwen3-0.6b transformers.js: load 7249 ms | call: same, 2.8 tok/s end to end, prompt 169, "The weather in Paris right now is sunny with a light breeze." | answer: same, 2 tok/s end to end, prompt 174, "2 + 2 = 4"
+qwen3.5-0.8b node-llama-cpp: load 2032 ms | call: same, 5.2 tok/s end to end, prompt 288, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.3 tok/s end to end, prompt 293, "4"
+qwen3.5-0.8b llama-server: load 1299 ms | call: same, 5.1 tok/s end to end, prompt 288, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.5 tok/s end to end, prompt 293, "4"
+qwen3.5-0.8b transformers.js: load 2942 ms | call: same, 2.8 tok/s end to end, prompt 288, "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n</functio" | answer: same, 0.8 tok/s end to end, prompt 293, "4\n"
+smollm2-360m node-llama-cpp: load 592 ms | call: same, 25 tok/s end to end, prompt 39, "I'm sorry, as an AI, I don't have real-time access to current weather data. I ca" | answer: same, 9.1 tok/s end to end, prompt 45, "2 + 2 = 4"
+smollm2-360m llama-server: load 454 ms | call: same, 25 tok/s end to end, prompt 39, "I'm sorry, as an AI, I don't have real-time access to current weather data. I ca" | answer: same, 10.3 tok/s end to end, prompt 45, "2 + 2 = 4"
+smollm2-360m transformers.js: load 1524 ms | call: same, 11.3 tok/s end to end, prompt 39, "I'm sorry, but as an AI, I don't have real-time access to current weather data. " | answer: same, 6.5 tok/s end to end, prompt 45, "2 + 2 = 4"
+lfm2.5-350m node-llama-cpp: load 656 ms | call: same, 14.7 tok/s end to end, prompt 95, "[get_weather(city=\"Paris\")]" | answer: same, 8.2 tok/s end to end, prompt 101, "The number is 4."
+lfm2.5-350m llama-server: load 556 ms | call: same, 15.1 tok/s end to end, prompt 95, "[get_weather(city=\"Paris\")]" | answer: same, 8.9 tok/s end to end, prompt 101, "The number is 4."
+lfm2.5-350m transformers.js: load 643 ms | call: same, 8 tok/s end to end, prompt 95, "[get_weather(city=\"Paris\")]" | answer: same, 5.6 tok/s end to end, prompt 101, "The number is 4."
+llama3.2-1b node-llama-cpp: load 1731 ms | call: same, 3.6 tok/s end to end, prompt 192, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 6.3 tok/s end to end, prompt 197, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"pa"
+llama3.2-1b llama-server: load 1371 ms | call: same, 3.5 tok/s end to end, prompt 192, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 6 tok/s end to end, prompt 197, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}; {\"name\": \"add\", \"pa"
+llama3.2-1b transformers.js: load 17627 ms | call: same, 2.5 tok/s end to end, prompt 192, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\"}}" | answer: same, 2.5 tok/s end to end, prompt 197, "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"New York\"}}"
+wrote results/runner-pass2.json
+pass2_seconds=276
