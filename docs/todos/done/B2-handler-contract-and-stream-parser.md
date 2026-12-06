@@ -109,7 +109,7 @@ The contract may grow when B6 or B7 meet a format it cannot express; change it t
 - `src/handlers/reasoning.ts`: `ReasoningSplitter`, which takes a leading reasoning block off the reply with any pair of markers. It trims the whitespace around the block and at the start of the content after it.
 - `src/handlers/registry.ts`: `createHandlerRegistry`, and `registerHandler` and `getHandler` on a default registry.
 - `test/fixtures/webllm-spike-outputs.json`: 187 raw outputs from eleven models in buildanagent's WebLLM spike, written by `scripts/extract-webllm-outputs.mjs`. Every output with a `<tool_call>` opener or a closing `</think>` with no opening one is kept, and at most 12 others per model.
-- 58 tests in `test/handlers/`.
+- 39 tests in `test/handlers/`.
 
 **Changes from the Scope sketch, and additions:**
 - `render` returns `readonly EngineMessage[] | string`, and `constraint` returns B1's `EngineConstraint`.
