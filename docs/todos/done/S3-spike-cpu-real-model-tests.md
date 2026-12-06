@@ -119,7 +119,7 @@ The report, ADR 0003 and the fact-check log are corrected: the Transformers.js d
 - Two greedy runs never differed within one machine. The same binary did give different text on two runner CPUs, so C1 asserts on parsed structure.
 - No GGUF tokenizer differed: all five models gave identical prompt token ids in all three engines. C1 still compares rendered prompts as text.
 
-**The public-runner remeasure:** once the repository went public, run 5 measured llama-server at a mean of 0.98 seconds per case on the 4-vCPU runner (an EPYC 9V74), so ADR 0003 now plans about 190 cases per job with a per-job time cap, which fits even at the slowest 7763 mean measured (3.0 seconds per case), instead of 100.
+**The public-runner remeasure:** once the repository went public, run 5 measured llama-server at a mean of 0.98 seconds per case on the 4-vCPU runner (an EPYC 9V74), so ADR 0003 now plans about 170 cases per job with a per-job time cap, which fits even at the slowest mean measured on any runner (3.3 seconds per case on the 7763), instead of 100.
 
 **Still open:**
 - Whether llama.cpp v1.0.0 loads the MiniCPM5, Gemma 4 and Granite 4 GGUFs. C1 checks each family.
