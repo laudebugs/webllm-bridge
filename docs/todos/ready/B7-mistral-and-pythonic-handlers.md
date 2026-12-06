@@ -53,6 +53,10 @@ Ministral 3 calls tools as `[TOOL_CALLS]name[ARGS]{json}` and takes results in `
 - [ ] Oracle tests for each preset.
 - [ ] Add the registry entries for each preset.
 
+## Real-model tests (plan D14)
+
+Add cases to `test/real/` that send this handler's rendered prompt to LFM2.5 350M and Ministral 3 3B (nightly only if it exceeds the per-PR budget) on the CPU tier (C1), with greedy decoding, for: no tools; one call; two parallel calls where the family allows; a result followed by a final answer. Assert on parsed structure: the call's name, that its arguments pass the tool's schema, and that no tag leaks into content. Record every output as a fixture. Add the same cases to C2's WebLLM suite once C2 exists.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |
@@ -84,7 +88,7 @@ None.
 
 ## Risks and open questions
 
-No recorded outputs exist for these formats, so parser fixtures are hand-written until M0 or a later measurement records real ones.
+No recorded outputs exist yet for these formats; this todo records them on the CPU tier before writing parser tests, so no parser fixture is hand-written.
 
 ## Definition of done
 

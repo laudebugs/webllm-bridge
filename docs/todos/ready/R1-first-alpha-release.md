@@ -5,7 +5,7 @@
 | ID | `R1` |
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §1 |
-| Depends on | B10b, B12, M3b |
+| Depends on | B10b, B12, C2, M3b |
 | ADRs | None |
 | Branch | `chore/r1-first-alpha` |
 | PR title | `chore(release): publish webllm-bridge 0.1.0-alpha.0` |
@@ -61,7 +61,7 @@ Publish the first alpha to npm under the `alpha` dist-tag, with a README that sa
 
 ## Acceptance criteria
 
-`npm view webllm-bridge@alpha` shows 0.1.0-alpha.0, and both examples run in Chrome on the owner's machine.
+`npm view webllm-bridge@alpha` shows 0.1.0-alpha.0, the CPU tier is green, C2's WebLLM suite passed on the release commit, and both examples run in Chrome on the owner's machine.
 
 ## Tests
 

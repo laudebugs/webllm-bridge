@@ -53,6 +53,10 @@ Qwen3.5 calls tools as `<tool_call><function=NAME><parameter=P>value</parameter>
 - [ ] Rerun M1's `scripts/parser-recovery.ts` on the Qwen3.5 and MiniCPM5 failures and add the rows to its report.
 - [ ] Add the registry entries for both presets.
 
+## Real-model tests (plan D14)
+
+Add cases to `test/real/` that send this handler's rendered prompt to Qwen3.5 0.8B and MiniCPM5 2B on the CPU tier (C1), with greedy decoding, for: no tools; one call; two parallel calls where the family allows; a result followed by a final answer. Assert on parsed structure: the call's name, that its arguments pass the tool's schema, and that no tag leaks into content. Record every output as a fixture. Add the same cases to C2's WebLLM suite once C2 exists.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

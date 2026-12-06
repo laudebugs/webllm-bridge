@@ -1,0 +1,96 @@
+# S3: Choose the CPU engine for real-model tests in CI
+
+| Field | Value |
+|---|---|
+| ID | `S3` |
+| Status | `ready` |
+| Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D14 |
+| Depends on | S1 |
+| ADRs | 0003 (new, Proposed) |
+| Branch | `spike/s3-cpu-engine` |
+| PR title | `docs(spike): choose a CPU engine for real-model tests in CI` |
+| Size | S |
+| PR | — |
+
+## Goal
+
+Every pull request must test our prompts and parsers against real open models, and a normal CI runner cannot run WebLLM. This spike picks the CPU engine that runs the same model families in CI, and measures whether a useful test set fits a GitHub-hosted runner's time, disk and memory.
+
+## Context
+
+- 2026-12-05: headless Chromium 158 with SwiftShader gives a WebGPU adapter without `shader-f16`; WebLLM 0.2.89 loaded Qwen3-0.6B-q4f32_1 and SmolLM2-360M-q4f32_1 on it, then lost the GPU device as soon as generation started, after about 7 minutes per try. Only the `q4f32` builds can even load there. So CI needs a CPU engine.
+- llama.cpp (MIT) runs GGUF builds on CPU, takes a raw prompt, and supports GBNF and lazy grammars ([report, prior art](../../research/open-model-tool-calling/README.md#llamacpp-vllm-and-ollama-already-solved-the-per-family-registry)). Transformers.js 4.x runs ONNX builds on CPU in Node.
+- The owner chose CPU tests in CI on every PR, plus WebLLM on a self-hosted GPU runner (2026-12-06).
+
+## Scope
+
+**In scope:**
+
+- Compare `node-llama-cpp` (Node binding), a pinned `llama-server` binary driven over HTTP, and Transformers.js in Node, on: install size and time, a raw-prompt API, greedy determinism across two runs, GGUF or ONNX availability for each family the registry targets, and licences.
+- For the winner, measure on a GitHub-hosted `ubuntu-latest` runner: model download size and cache hit, load time, and tokens per second for Qwen3 0.6B, Qwen3.5 0.8B, SmolLM2 360M, LFM2.5 350M and Llama 3.2 1B at Q4_K_M.
+- Estimate a per-PR budget: which models and how many cases fit in 10 minutes of CI.
+- A report in `docs/research/cpu-real-model-tests/README.md` and an ADR draft for the choice.
+
+**Out of scope** (name the todo that covers it):
+
+- The test tier itself (C1).
+
+## Target files
+
+| File | Change |
+|---|---|
+| `spikes/cpu-engine/` | (new) the comparison scripts |
+| `docs/research/cpu-real-model-tests/README.md` | (new) the report |
+| `docs/decisions/0003-cpu-engine-for-real-model-tests.md` | (new) Proposed ADR |
+| `docs/research/README.md, docs/decisions/README.md` | add the rows |
+| `.github/workflows/spike-cpu-engine.yml` | (new, deleted after the spike) the runner measurement |
+
+## Steps
+
+- [ ] Install each candidate in `spikes/cpu-engine/`; record install size and time.
+- [ ] Run the same raw prompt twice with greedy decoding on each; compare outputs.
+- [ ] List GGUF and ONNX builds for each registry family with their source repo and licence.
+- [ ] Run the winner on a hosted runner through a temporary workflow; record the numbers.
+- [ ] Write the report and the ADR.
+
+## Edge cases (must be covered)
+
+| Input | Expected |
+|---|---|
+| A family with no GGUF or ONNX build | the report lists it; C1 covers it only through C2 |
+| Two greedy runs differ | the report says so and C1 asserts on parsed structure, not exact text |
+| A model whose GGUF tokenizer differs from its WebLLM build | noted; C1 compares rendered prompts as text, not token ids |
+
+## Acceptance criteria
+
+The report names one engine with measured numbers on a hosted runner, and the ADR is drafted.
+
+## Tests
+
+None in CI beyond the temporary workflow.
+
+## Verification
+
+```sh
+node spikes/cpu-engine/compare.mjs
+make check
+make test
+```
+
+## Docs to update
+
+The research and decisions indexes.
+
+## Risks and open questions
+
+CPU models use different quantization and kernels from WebLLM's MLC builds, so they test prompt and parser compatibility, not WebLLM's pass rate.
+
+## Definition of done
+
+- [ ] Claimed: first commit moved this file `ready/` -> `ongoing/`
+- [ ] Follows the applicable guidelines
+- [ ] `/code-review` run per `AGENTS.md`; findings and fixes in commit messages
+- [ ] If code changed: `write-readable-code` readability review run; findings fixed or explained
+- [ ] `/writing-review` run on any prose
+- [ ] `make check` and `make test` green
+- [ ] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added

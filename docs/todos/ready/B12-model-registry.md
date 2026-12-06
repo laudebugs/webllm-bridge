@@ -18,7 +18,7 @@ A model registry maps WebLLM model ids to what the bridge needs: the handler and
 
 ## Context
 
-- Plan D1, D4 and D5. The owner's licence decision is needed before this todo starts; ask it as soon as the plan is accepted.
+- Plan D1, D4 and D5. The owner decided on 2026-12-06 that the bridge targets any open-weight model, community licences included ("Any open-weight model"); each entry still records its licence, and the README's results table shows it.
 - WebLLM 0.2.89's prebuilt list has about 30 models of 4B or less ([report](../../research/open-model-tool-calling/README.md#webllms-tool-path-is-a-hermes-only-gate-but-its-lower-layers-are-open)).
 
 ## Scope
@@ -27,7 +27,7 @@ A model registry maps WebLLM model ids to what the bridge needs: the handler and
 
 - `src/registry.ts`: `ModelEntry { id, handler, preset, strategy: 'envelope' | 'native', thinking, contextWindow, licence, measured?: { passRate, interval, runs, date, setup } }`, `resolveModel(id, { allowUnmeasured?, ...overrides })`, `registerModel(entry)`.
 - Plan D1: `resolveModel` throws for an entry with no `measured` field unless `allowUnmeasured: true`, so code cannot use an unmeasured model by accident.
-- 0.1 entries for the WebLLM 0.2.89 builds of Qwen3 (0.6B, 1.7B, 4B), Qwen2.5 (1.5B, 3B), SmolLM3 3B and, if the licence decision allows, Hermes-3-Llama-3.2-3B on hermes-json; and Qwen3.5 2B, MiniCPM5 2B and Ministral 3 3B on the envelope.
+- 0.1 entries for the WebLLM 0.2.89 builds of Qwen3 (0.6B, 1.7B, 4B), Qwen2.5 (1.5B, 3B), SmolLM3 3B Hermes-3-Llama-3.2-3B on hermes-json; and Qwen3.5 2B, MiniCPM5 2B, Ministral 3 3B, Llama 3.2 1B and 3B, Gemma 3 1B and LFM2.5 1.2B on the envelope until their own handlers exist.
 - Qwen3 1.7B and 4B default to `envelope` with the `qwen` preset, since that is what passed.
 
 **Out of scope** (name the todo that covers it):
@@ -44,7 +44,6 @@ A model registry maps WebLLM model ids to what the bridge needs: the handler and
 
 ## Steps
 
-- [ ] Record the owner's licence decision in their words in the PR.
 - [ ] Write the registry and entries from WebLLM 0.2.89's `prebuiltAppConfig`.
 - [ ] Test that every entry's handler and preset exist and every id is in WebLLM 0.2.89's list.
 
@@ -78,7 +77,7 @@ None.
 
 ## Risks and open questions
 
-None beyond the licence decision.
+Community licences (Llama, Gemma 3, LFM) carry use restrictions; the README states each model's licence and links its terms.
 
 ## Definition of done
 

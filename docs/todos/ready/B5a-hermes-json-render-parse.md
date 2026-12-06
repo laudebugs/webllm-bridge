@@ -5,7 +5,7 @@
 | ID | `B5a` |
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D4, D12 |
-| Depends on | B2, B3 |
+| Depends on | B2, B3, C1 |
 | ADRs | None |
 | Branch | `feat/b5a-hermes-json` |
 | PR title | `feat(handlers): render and parse the hermes-json format` |
@@ -47,6 +47,10 @@ Most small tool-capable models (Qwen2.5, Qwen3, Hermes, SmolLM3 in XML-tools mod
 - [ ] Add presets for Qwen2.5, Hermes and Granite 4 from their pinned templates (pin Granite 4's in this PR if B3 did not).
 - [ ] Write the streaming parser on B2's holdback.
 - [ ] Test each preset's prompt against the oracle.
+
+## Real-model tests (plan D14)
+
+Add cases to `test/real/` that send this handler's rendered prompt to Qwen3 0.6B and Qwen2.5 0.5B on the CPU tier (C1), with greedy decoding, for: no tools; one call; two parallel calls where the family allows; a result followed by a final answer. Assert on parsed structure: the call's name, that its arguments pass the tool's schema, and that no tag leaks into content. Record every output as a fixture. Add the same cases to C2's WebLLM suite once C2 exists.
 
 ## Edge cases (must be covered)
 

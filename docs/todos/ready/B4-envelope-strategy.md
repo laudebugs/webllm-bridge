@@ -5,7 +5,7 @@
 | ID | `B4` |
 | Status | `ready` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D5, D12 |
-| Depends on | B2, B3 |
+| Depends on | B2, B3, C1 |
 | ADRs | None |
 | Branch | `feat/b4-envelope` |
 | PR title | `feat(handlers): add the JSON envelope strategy` |
@@ -53,6 +53,10 @@ The envelope strategy writes the tools into the system prompt, constrains the re
 - [ ] Write the incremental string reader with an every-split test.
 - [ ] Port the bridge's tests; add tests on recorded outputs.
 - [ ] Register it as handler id `envelope`.
+
+## Real-model tests (plan D14)
+
+Add cases to `test/real/` that send this handler's rendered prompt to Qwen3 0.6B and SmolLM2 360M on the CPU tier (C1), with greedy decoding, for: no tools; one call; two parallel calls where the family allows; a result followed by a final answer. Assert on parsed structure: the call's name, that its arguments pass the tool's schema, and that no tag leaks into content. Record every output as a fixture. Add the same cases to C2's WebLLM suite once C2 exists.
 
 ## Edge cases (must be covered)
 

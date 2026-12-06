@@ -45,6 +45,10 @@ Build the `structural_tag` constraint for hermes-json for each tool choice: lazy
 - [ ] Write the tree for `auto`, `required`, a named tool and `parallel: false`.
 - [ ] Snapshot each tree; check each compiles.
 
+## Real-model tests (plan D14)
+
+Constraints need WebLLM's xgrammar, so their real-model cases go in C2's WebLLM suite: for Qwen3 1.7B, `auto` with a prose question (expects an answer), `auto` with a tool question (expects a call), `required` and a named tool. Until C2 runs, the PR records these as pending.
+
 ## Edge cases (must be covered)
 
 | Input | Expected |

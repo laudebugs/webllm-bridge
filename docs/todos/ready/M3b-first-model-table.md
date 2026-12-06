@@ -27,7 +27,7 @@ Fill the results table for 0.1: full runs for each 0.1 registry entry on its def
 **In scope:**
 
 - `docs/research/first-model-table/hypotheses.md`, committed before the runs.
-- Full runs for Qwen3 0.6B, Qwen2.5 1.5B and 3B, SmolLM3 3B, Hermes-3-Llama-3.2-3B (if licensed), Qwen3.5 2B, MiniCPM5 2B and Ministral 3 3B, plus the Qwen3 rows from M3a.
+- Full runs for Qwen3 0.6B, Qwen2.5 1.5B and 3B, SmolLM3 3B, Hermes-3-Llama-3.2-3B, Llama 3.2 3B, Gemma 3 1B, LFM2.5 1.2B, Qwen3.5 2B, MiniCPM5 2B and Ministral 3 3B, plus the Qwen3 rows from M3a.
 - A section on per-turn timing and the context window.
 
 **Out of scope** (name the todo that covers it):

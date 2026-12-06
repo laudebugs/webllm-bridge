@@ -50,7 +50,7 @@
 - [ ] Write a typed stub of the parts of `MLCEngine` the adapter uses, from 0.2.89's `.d.ts`.
 - [ ] Write the adapter and the error mapping.
 - [ ] Test streaming, abort, usage and each error against the stub.
-- [ ] Owner check: run one generation per constraint kind on a real model in Chrome and record the result in the PR.
+- [ ] Owner check: run one generation per constraint kind on a real model in Chrome and record the result in the PR; C2 turns this check into the nightly WebLLM suite.
 
 ## Edge cases (must be covered)
 

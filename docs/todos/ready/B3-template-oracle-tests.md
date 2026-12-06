@@ -51,7 +51,7 @@ Each handler's prompt must match what the model was trained on. This todo pins t
 ## Steps
 
 - [ ] Read S2's report and note the chosen path in the PR description.
-- [ ] Fetch each file at a fixed revision; record revision and SHA-256 in `pins.json`. Hermes-3-Llama-3.2-3B is under the Llama licence: pin it only if the owner's licence decision (B12) allows it.
+- [ ] Fetch each file at a fixed revision; record revision and SHA-256 in `pins.json`. Hermes-3-Llama-3.2-3B is under the Llama licence; the owner included community-licensed models on 2026-12-06, so pin it and record its licence in `pins.json`.
 - [ ] Build the comparison for the chosen path.
 - [ ] Write the hash test and one Qwen3 smoke test.
 - [ ] Write the notices.
@@ -85,7 +85,7 @@ make test
 
 ## Risks and open questions
 
-Meta and Google repos are gated; this todo pins only ungated mirrors the owner approves.
+Meta and Google repos are gated; this todo pins ungated mirrors and records the mirror and the original repo in `pins.json`.
 
 ## Definition of done
 
