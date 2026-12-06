@@ -6,12 +6,12 @@ import { dirname, join } from "node:path";
 import type { RealModelsContext } from "./global-setup.js";
 import type { PinnedModel } from "./model-store.js";
 
-const OUTPUTS_DIR = join(import.meta.dirname, "..", "fixtures", "outputs");
+export const OUTPUTS_DIR = join(import.meta.dirname, "..", "fixtures", "outputs");
 
 /** `off` writes nothing, `new` writes only fixtures that do not exist yet, and `force` overwrites. */
 export type RecordMode = "off" | "new" | "force";
 
-/** Reads the RECORD environment variable's value. */
+/** Parses a value of the RECORD environment variable; an unknown value throws rather than silently recording. */
 export function readRecordMode(value: string | undefined): RecordMode {
   if (value === undefined || value === "" || value === "0") {
     return "off";
@@ -33,16 +33,17 @@ export interface RecordedCase {
 }
 
 /**
- * Writes one case's real output to `test/fixtures/outputs/<family>/<model>/<case>.json` when record mode asks for
- * it, and returns the path written, or `undefined` when it wrote nothing.
+ * Writes one case's real output to `<outputsDir>/<family>/<model>/<case>.json` when record mode asks for it, and
+ * returns the path written, or `undefined` when it wrote nothing.
  */
 export function recordOutput(
   recorded: RecordedCase,
   context: RealModelsContext,
   mode: RecordMode = readRecordMode(process.env.RECORD),
+  outputsDir: string = OUTPUTS_DIR,
 ): string | undefined {
   const { model, caseId, prompt, output } = recorded;
-  const path = join(OUTPUTS_DIR, model.family, model.id, `${caseId}.json`);
+  const path = join(outputsDir, model.family, model.id, `${caseId}.json`);
   if (mode === "off" || (mode === "new" && existsSync(path))) {
     return undefined;
   }

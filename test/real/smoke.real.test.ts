@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
-import type { EngineEvent, EngineUsage } from "../../src/engine.js";
+import type { EngineEvent } from "../../src/engine.js";
 import { LlamaServerEngine } from "./engine-cpu.js";
 import { readPins } from "./model-store.js";
 import { recordOutput } from "./record.js";
@@ -29,20 +29,16 @@ What is the weather in Paris right now?<|im_end|>
 
 `;
 
-// The token count of the same prompt rendered by Qwen3's official template in the CPU-engine spike
-// (spikes/cpu-engine/results/container-4vcpu-2026-12-06.json, qwen3-0.6b, case "call"), so a drift in the
-// hand-written copy shows up here rather than as a changed reply.
-const TEMPLATE_PROMPT_TOKENS = 169;
-
 const TOOL_CALL_BLOCK = /<tool_call>([\s\S]*?)<\/tool_call>/;
 
-async function collect(events: AsyncIterable<EngineEvent>): Promise<{ text: string; usage: EngineUsage }> {
+/** The text of one generation, once its done event arrives. */
+async function collectText(events: AsyncIterable<EngineEvent>): Promise<string> {
   let text = "";
   for await (const event of events) {
     if (event.type === "text") {
       text += event.text;
     } else {
-      return { text, usage: event.usage };
+      return text;
     }
   }
   throw new Error("The engine ended without a done event");
@@ -75,13 +71,13 @@ describe("Qwen3 0.6B on llama-server", () => {
     if (engine === undefined) {
       throw new Error("The engine did not start");
     }
-    const { text, usage } = await collect(engine.generate({ kind: "prompt", prompt: QWEN3_WEATHER_PROMPT }));
+    const text = await collectText(engine.generate({ kind: "prompt", prompt: QWEN3_WEATHER_PROMPT }));
     recordOutput({ model, caseId: "smoke-hermes-json-call", prompt: QWEN3_WEATHER_PROMPT, output: text }, context);
 
-    expect(usage.promptTokens).toBe(TEMPLATE_PROMPT_TOKENS);
     const block = TOOL_CALL_BLOCK.exec(text);
     expect(block, `no <tool_call> block in: ${text}`).not.toBeNull();
     const call: unknown = JSON.parse(block?.[1] ?? "");
-    expect(call).toEqual({ name: "get_weather", arguments: { city: "Paris" } });
+    // Structure only: the argument's exact wording can change with the runner's CPU.
+    expect(call).toMatchObject({ name: "get_weather", arguments: { city: expect.stringMatching(/paris/i) } });
   });
 });

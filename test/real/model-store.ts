@@ -21,6 +21,7 @@ export interface PinnedModel extends PinnedFile {
   readonly id: string;
   /** The model family, which names the fixture folder its recorded outputs go in. */
   readonly family: string;
+  /** Recorded so a reviewer can check the licence before a model joins the set. */
   readonly licence: string;
   readonly repo: string;
   readonly revision: string;
@@ -30,8 +31,10 @@ export interface PinnedModel extends PinnedFile {
 export interface ModelPins {
   readonly llamaCpp: {
     readonly buildTag: string;
-    /** Keyed by `<platform>-<arch>` as Node names them, such as `linux-x64`. */
-    /** Each tarball's `bytes` is recorded for reviewers of a pin update; only the hash is checked. */
+    /**
+     * Keyed by `<platform>-<arch>` as Node names them, such as `linux-x64`. Each tarball's `bytes` is recorded for
+     * reviewers of a pin update; only the hash is checked.
+     */
     readonly tarballs: Readonly<Record<string, PinnedFile & { readonly bytes: number }>>;
   };
   readonly models: readonly PinnedModel[];

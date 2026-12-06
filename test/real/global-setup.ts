@@ -43,7 +43,11 @@ export default async function setup(project: TestProject): Promise<void> {
 }
 
 function readServerVersion(serverBin: string): string {
-  const run = spawnSync(serverBin, ["--version"], { encoding: "utf8" });
+  // An allowlisted environment, as for the server itself: the binary needs nothing from ours.
+  const run = spawnSync(serverBin, ["--version"], {
+    encoding: "utf8",
+    env: { PATH: process.env.PATH ?? "", LANG: "C.UTF-8" },
+  });
   const output = `${run.stdout}${run.stderr}`;
   const line = output.split("\n").find((text) => /\bversion\b/i.test(text));
   if (line === undefined) {

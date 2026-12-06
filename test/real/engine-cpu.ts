@@ -14,6 +14,8 @@ const DEFAULT_CALL_TIMEOUT_MS = 60_000;
 const CONTEXT_WINDOW = 4096;
 const HEALTH_POLL_MS = 100;
 const HEALTH_TIMEOUT_MS = 60_000;
+// One /health request; a server that is still loading answers 503 at once, so a request this slow has hung.
+const HEALTH_REQUEST_TIMEOUT_MS = 1_000;
 const STOP_TIMEOUT_MS = 10_000;
 
 export interface LlamaServerEngineOptions {
@@ -182,7 +184,7 @@ async function waitForHealth(baseUrl: string, server: ChildProcess, stderrTail: 
     }
     try {
       // Bounded, so one hung request cannot carry the wait past its deadline.
-      const response = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(HEALTH_POLL_MS * 10) });
+      const response = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(HEALTH_REQUEST_TIMEOUT_MS) });
       if (response.ok) {
         return;
       }

@@ -1,11 +1,11 @@
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { RealModelsContext } from "./global-setup.js";
 import type { PinnedModel } from "./model-store.js";
 import { type RecordMode, readRecordMode, recordOutput } from "./record.js";
 
-// A family no real model uses, so these tests never touch a real fixture.
 const MODEL: PinnedModel = {
   id: "record-test-model",
   family: "record-test-family",
@@ -21,10 +21,12 @@ const CONTEXT: RealModelsContext = {
   llamaCppVersion: "version: 0 (test)",
   modelPaths: {},
 };
-const FAMILY_DIR = join(import.meta.dirname, "..", "fixtures", "outputs", MODEL.family);
+// A temporary folder, so these tests never write into the real fixtures.
+const OUTPUTS_DIR = mkdtempSync(join(tmpdir(), "record-test-"));
+const FAMILY_DIR = join(OUTPUTS_DIR, MODEL.family);
 
 const record = (output: string, mode: RecordMode) =>
-  recordOutput({ model: MODEL, caseId: "case", prompt: "the prompt", output }, CONTEXT, mode);
+  recordOutput({ model: MODEL, caseId: "case", prompt: "the prompt", output }, CONTEXT, mode, OUTPUTS_DIR);
 
 const readOutput = (path: string) => (JSON.parse(readFileSync(path, "utf8")) as { output: string }).output;
 
