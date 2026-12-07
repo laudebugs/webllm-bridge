@@ -3,14 +3,14 @@
 | Field | Value |
 |---|---|
 | ID | `M0` |
-| Status | `ready` |
+| Status | `done` |
 | Plan | [build-the-bridge.md](../../plans/build-the-bridge.md), §4 D5, §5 |
 | Depends on | S1 |
 | ADRs | None |
 | Branch | `docs/m0-format-choice` |
 | PR title | `docs(research): run the format-by-choice 2x2 on the existing spike` |
 | Size | M |
-| PR | — |
+| PR | #14 |
 
 ## Goal
 
@@ -45,13 +45,20 @@ Before this repo builds any handler, answer the question that decides how many i
 | `docs/research/README.md` | add the row |
 | `docs/plans/build-the-bridge.md` | update D5 and §5 from the outcome |
 
+## Owner decisions (2026-12-06)
+
+Asked in the session: where the two missing cells' spike changes live, and whether the runs may use this Mac's GPU.
+
+- **Where the spike changes live.** The owner chose "buildanagent branch (Recommended)". My reading: the cells go on a branch in buildanagent beside the spike they extend, and the hypotheses, raw results and report land here.
+- **Downloads and machine time.** The owner chose "Yes, run it (Recommended)". My reading: I may run all the screens and the full runs that the rule calls for, in a headed Chrome with WebGPU on the owner's Mac. The models are public, nothing is paid and no key is used.
+
 ## Steps
 
-- [ ] Ask the owner where the spike changes live and get their typed yes for the downloads and machine time.
-- [ ] Write and commit the hypotheses.
-- [ ] Add the two missing cells to the spike, with offline tests in the spike's own suite.
-- [ ] Run the screens, then the full runs the rule calls for.
-- [ ] Write the report with Wilson intervals; propose plan changes.
+- [x] Ask the owner where the spike changes live and get their typed yes for the downloads and machine time.
+- [x] Write and commit the hypotheses.
+- [x] Add the two missing cells to the spike, with offline tests in the spike's own suite.
+- [x] Run the screens, then the full runs the rule calls for.
+- [x] Write the report with Wilson intervals; propose plan changes.
 
 ## Edge cases (must be covered)
 
@@ -94,3 +101,22 @@ Needs the owner's machine and a decision on where the spike changes live. If Min
 - [ ] `/writing-review` run on any prose
 - [ ] `make check` and `make test` green
 - [ ] Moved `ongoing/` -> `done/` in the last work commit; plan updated; Implementation Record added
+
+## Implementation Record (2026-12-07)
+
+**Outcome:** the forced choice moved no model. The format moved two: the envelope beat the native format on Qwen3.5 2B under a forced choice (40% against 15% of 95 runs, with non-overlapping Wilson intervals), and MiniCPM5 2B's native pairs led at screen level only. No pair passed; the best full run reached 40%. The plan keeps 0.1 as written, keeps B6 and B7 in 0.2, and keeps D5's lazy native strategy. The [report](../../research/format-choice-experiment/README.md) has every rate and interval.
+
+**What was built:**
+- `docs/research/format-choice-experiment/hypotheses.md`, committed in `7760ddd` before any run. Its only later change is the link to this todo, which moved from `ongoing/` to `done/`.
+- The two missing cells, on buildanagent's spike, as owner-approved branch `todo/T95-format-choice-cells` (buildanagent PR #589): `--choice forced|lazy` gives all 12 model-cell pairs one command each. SmolLM3 gains an envelope cell, framed the way its WebLLM build frames prompts. Offline tests cover each new constraint and parser, and pin the earlier Hermes constraint byte for byte.
+- 12 screens of 19 runs, and full runs of 95 for Qwen3.5's four pairs, the model whose screens spread widest. Raw results are in `results/`, one JSON line per run.
+- The report, a research index row, and plan D5 and §5.
+
+**Changes from the Scope sketch:**
+- The cells came out as 12 pairs, not 3 × 4 new cells: five pairs already existed in the spike, and seven were new.
+- Fourteen screen runs were set aside as harness failures and rerun, each with its reason, in `results/excluded/`. The report shows why the first of six `GrammarMatcherInitError` runs was probably the pair's own; counting it changes no decision.
+- The hypotheses' outcome rules have a gap: none covers one model with a screen-level native lead while another favours the envelope. The report says so, and reads it as no change to the plan.
+
+**Checked:** each rate and interval was computed from the JSONL files. The hypotheses commit predates every result commit. **Reviews:** two code-review rounds and a readability review on buildanagent PR #589, with every finding fixed or explained there. A writing review of the hypotheses before the run, and of this report and the plan change.
+
+**Still open:** merging buildanagent PR #589 is the owner's call. The runs used worktrees pinned at `e69319ad` and `3ac69340`, so the results do not depend on it.
