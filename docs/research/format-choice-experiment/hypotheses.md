@@ -1,7 +1,7 @@
 # Format or forced choice: hypotheses and decision rules for the 2×2, fixed before any run
 
 - **Date:** 2026-12-06, committed before the first run of the experiment. Nothing here changes after that run; a result that contradicts a prediction is reported as a contradiction.
-- **Todo:** [M0](../../todos/ongoing/M0-format-choice-experiment.md)
+- **Todo:** [M0](../../todos/done/M0-format-choice-experiment.md)
 - **Plan:** [build-the-bridge.md](../../plans/build-the-bridge.md), D4, D5, D6 and §5
 
 When a small model fails to call a tool, is the prompt format to blame, or the forced choice between a call and an answer? buildanagent's native bridge changed both at once, so its mixed results cannot say ([research report, §Only a generic JSON envelope](../open-model-tool-calling/README.md#only-a-generic-json-envelope-on-qwen3-has-passed-so-far)). This experiment crosses the two factors on three models and runs every cell on the same harness and machine, within days of each other.
