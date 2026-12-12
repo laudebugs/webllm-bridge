@@ -40,7 +40,7 @@
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@mlc-ai/web-llm": "0.2.89",
     "@types/node": "22.20.7",
     "typescript": "7.0.2",
