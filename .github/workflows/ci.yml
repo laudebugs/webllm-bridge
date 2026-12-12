@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with: { node-version-file: .nvmrc }
       - run: make check-docs
 
@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with: { node-version-file: .nvmrc }
       # Corepack installs the pnpm version that package.json's packageManager pins.
       - run: corepack enable
@@ -74,7 +74,7 @@ jobs:
         run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with: { node-version-file: .nvmrc }
       - run: corepack enable
       - run: make install
